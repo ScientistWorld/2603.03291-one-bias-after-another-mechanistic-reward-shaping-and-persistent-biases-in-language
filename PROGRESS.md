@@ -9,14 +9,16 @@
 - Container setup with GPU support
 - All briefing documentation (problem, evaluation, method, overview)
 - Reference scores from paper organized by experiment
+- All Python packages installed to /home/user/pypkgs (~5.1 GB)
+- GSM8K and MMLU datasets available
 
 ## Results
 
-Not yet evaluated — pending GPU job execution.
+Not yet evaluated — GPU job running.
 
 ## Remaining
 
-- First GPU job to verify method executes end-to-end
+- First GPU job completion to verify method executes end-to-end
 - Length bias evaluation (core claim)
 - Uncertainty bias evaluation
 - Position bias evaluation
@@ -24,9 +26,10 @@ Not yet evaluated — pending GPU job execution.
 
 ## Issues
 
-- Login node has limited disk space (~64MB on root filesystem)
-- Installing packages to container overlay via setup.sh (should work)
-- Reward model download requires huggingface_hub (pending setup.sh completion)
+- Login node GPFS filesystem (gpfs Princeton cluster): torch._C hangs on import (~25s timeout)
+- This is specific to the login node. Compute nodes are expected to have proper CUDA + local filesystem
+- Workaround: set PYTHONPATH="" and use sys.path.insert() at top of Python scripts
+- Root filesystem is 64MB (full) — all packages installed to /home/user/pypkgs on GPFS
 
 ## Deviations from Paper
 
