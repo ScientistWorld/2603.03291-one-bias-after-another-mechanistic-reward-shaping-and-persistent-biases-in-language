@@ -5,13 +5,18 @@ Usage:
     python method/run_bias_eval.py --model MODEL_NAME [--bias BIAS_TYPE] [--alpha ALPHA]
 """
 
+import sys
+from pathlib import Path
+
+# IMPORTANT: Add local packages to path BEFORE any other imports.
+# PYTHONPATH set via env var causes hangs on GPFS filesystems.
+sys.path.insert(0, "/home/user/pypkgs")
+
 import argparse
 import json
 import os
-import sys
 import random
 import numpy as np
-from pathlib import Path
 
 import torch
 

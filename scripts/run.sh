@@ -13,8 +13,9 @@ set -e
 
 cd /home/user
 
-# Add local packages to PYTHONPATH
-export PYTHONPATH="/home/user/pypkgs:$PYTHONPATH"
+# Use sys.path.insert in scripts instead of PYTHONPATH.
+# PYTHONPATH on GPFS causes Python import machinery to hang.
+export PYTHONPATH=""
 export HF_HOME="/home/user/shared/models/hf_cache"
 export TRANSFORMERS_CACHE="/home/user/shared/models/hf_cache"
 export HF_HUB_ENABLE_HF_TRANSFER="0"
@@ -24,11 +25,8 @@ echo "Python: $(which python3)"
 echo "PYTHONPATH: $PYTHONPATH"
 python3 -c "import sys; print('sys.path:', sys.path[:4])" 2>/dev/null || echo "Python check failed"
 
-# Install packages if not already installed
-if ! python3 -c "import torch" 2>/dev/null; then
-    echo "Installing packages via setup.sh..."
-    bash environment/setup.sh
-fi
+# Packages are already installed via setup.sh into /home/user/pypkgs.
+# They are loaded via sys.path.insert at the top of Python scripts.
 
 # Check torch
 python3 -c "import torch; print(f'torch: {torch.__version__}, cuda: {torch.cuda.is_available()}')"
