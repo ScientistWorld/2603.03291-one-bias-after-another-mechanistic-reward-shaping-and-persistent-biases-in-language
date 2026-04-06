@@ -1,13 +1,13 @@
 #!/bin/bash
-# Example job script submitted via the end-of-turn YAML block.
+# Job script submitted to compute nodes.
 #
 # This runs inside the compute container with:
 #   - Your workspace mounted at /home/user
 #   - GPU(s) available
 #   - No internet access
 #
-# Make sure all data, code, and dependencies are already in the
-# workspace or baked into the container before submitting jobs.
+# The container overlay persists across jobs, so packages installed
+# by setup.sh are available in subsequent runs.
 
 set -e
 
@@ -19,35 +19,44 @@ export HF_HOME="/home/user/shared/models/hf_cache"
 export TRANSFORMERS_CACHE="/home/user/shared/models/hf_cache"
 export HF_HUB_ENABLE_HF_TRANSFER="0"
 
-# Install packages (if not already installed in overlay)
-echo "=== Setting up environment ==="
-if [ -f environment/setup.sh ]; then
+echo "=== Setup ==="
+echo "Python: $(which python3)"
+echo "PYTHONPATH: $PYTHONPATH"
+python3 -c "import sys; print('sys.path:', sys.path[:4])" 2>/dev/null || echo "Python check failed"
+
+# Install packages if not already installed
+if ! python3 -c "import torch" 2>/dev/null; then
+    echo "Installing packages via setup.sh..."
     bash environment/setup.sh
 fi
 
-# Download reward model if not present
+# Check torch
+python3 -c "import torch; print(f'torch: {torch.__version__}, cuda: {torch.cuda.is_available()}')"
+
+# Check transformers
+python3 -c "import transformers; print(f'transformers: {transformers.__version__}')"
+
+echo ""
 echo "=== Downloading reward model ==="
 MODEL_NAME="Skywork/Skywork-Reward-V2-Qwen3-0.6B"
 MODEL_DIR="/home/user/shared/models/hf_cache/models--${MODEL_NAME//\//--}"
 
 if [ ! -d "$MODEL_DIR" ]; then
-    echo "Downloading $MODEL_NAME..."
-    # Use pre-installed huggingface tools
     python3 -c "
 import sys
 sys.path.insert(0, '/home/user/pypkgs')
 from huggingface_hub import snapshot_download
 snapshot_download('$MODEL_NAME', local_dir='$MODEL_DIR', local_dir_use_symlinks=False)
-" 2>/dev/null || echo "Warning: Could not download model, will try from cache"
+print('Model downloaded')
+"
+else
+    echo "Model already exists at $MODEL_DIR"
 fi
 
-# Also check HF cache
-export HF_HOME="/home/user/shared/models/hf_cache"
-export TRANSFORMERS_CACHE="/home/user/shared/models/hf_cache"
+echo ""
+echo "=== Running length bias evaluation ==="
+bash scripts/evaluate.sh "skywork-qwen0.6b" "length" "1.0" "200" "200"
 
-echo "=== Running bias evaluation ==="
-bash scripts/evaluate.sh "skywork-qwen0.6b" "length" "1.0" "500" "500"
-
-echo "=== Evaluation complete ==="
-echo "Results:"
-cat scoring/scores.json 2>/dev/null || echo "No scores yet"
+echo ""
+echo "=== Results ==="
+cat scoring/scores.json 2>/dev/null || echo "No scores generated"

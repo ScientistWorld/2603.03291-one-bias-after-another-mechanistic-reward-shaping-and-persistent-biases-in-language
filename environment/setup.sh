@@ -5,9 +5,8 @@
 # inside the container with a persistent overlay. Changes persist across
 # job submissions without rebuilding the container.
 #
-# IMPORTANT: Install to /home/user/pypkgs which has ~900GB available.
-# The system Python at /usr/local has only ~64MB and fills up quickly.
-# PYTHONPATH is set in container.def to include /home/user/pypkgs.
+# IMPORTANT: Install to /home/user/pypkgs which has ample space.
+# The system Python at /usr/local has limited space.
 
 set -e
 
@@ -19,7 +18,8 @@ pip install --target="$PYPATH" \
     torch \
     torchvision \
     torchaudio \
-    --index-url https://download.pytorch.org/whl/cu121
+    --index-url https://download.pytorch.org/whl/cu121 \
+    --ignore-installed
 
 # HuggingFace ecosystem
 pip install --target="$PYPATH" \
@@ -29,10 +29,12 @@ pip install --target="$PYPATH" \
     accelerate \
     sentencepiece \
     protobuf \
-    pandas
+    pandas \
+    --ignore-installed
 
 # For data processing
 pip install --target="$PYPATH" \
     tqdm \
     numpy \
-    scipy
+    scipy \
+    --ignore-installed
