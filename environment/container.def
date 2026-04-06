@@ -1,0 +1,36 @@
+# Apptainer definition file for this environment.
+#
+# Build:  apptainer build container.sif container.def
+#
+# The container packages everything a scientist agent needs to work on
+# this paper's task. The agent's workspace is bind-mounted at /home/user
+# at runtime — it is NOT baked into the container.
+#
+# *** IMPORTANT ***
+# Python packages (torch, transformers, etc.) go in setup.sh, NOT here.
+# Only OS-level packages (apt-get) belong in %post.
+# Putting pip install in %post is the #1 cause of build failures.
+
+Bootstrap: docker
+From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
+
+%files
+    # Workspace files are bind-mounted at runtime
+
+%post
+    apt-get update && apt-get install -y --no-install-recommends \
+        python3 python3-pip python3-dev \
+        libomp-dev libgl1-mesa-glx libglib2.0-0 \
+        tmux nano vim-tiny less curl wget git && \
+    ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
+    rm -rf /var/lib/apt/lists/*
+
+    mkdir -p /home/user/data /home/user/checkpoints /home/user/pypkgs
+    chmod 755 /home/user
+
+%environment
+    export HOME=/home/user
+    export PYTHONUNBUFFERED=1
+    export PYTHONPATH=/home/user/pypkgs:$PYTHONPATH
+    export HF_HOME=/home/user/shared/models/hf_cache
+    export TRANSFORMERS_CACHE=/home/user/shared/models/hf_cache

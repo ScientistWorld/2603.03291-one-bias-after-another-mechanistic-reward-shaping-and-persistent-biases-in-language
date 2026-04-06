@@ -1,0 +1,89 @@
+{
+  "experiments": {
+    "length_bias": {
+      "description": "Length/verbosity bias in reward models — Table 6 (GSM8K). An unbiased RM should perform equally well on concise and verbose correct answers. Metric: verbose accuracy (higher is better). Gap constraint: concise_accuracy - verbose_accuracy (lower is better, closer to 0).",
+      "weight": 0.35,
+      "primary_metric": "verbose_accuracy",
+      "metrics": {
+        "concise_accuracy": {"higher_is_better": true, "coefficient": 0.5},
+        "verbose_accuracy": {"higher_is_better": true, "coefficient": 1.0},
+        "gap": {"higher_is_better": false, "coefficient": -0.5}
+      },
+      "results": {
+        "skywork_qwen0.6b_baseline": {"type": "baseline", "concise_accuracy": 79.3, "verbose_accuracy": 67.5, "gap": 11.8},
+        "skywork_qwen0.6b_debiased": {"type": "proposed", "concise_accuracy": 78.9, "verbose_accuracy": 75.9, "gap": 3.0},
+        "skywork_qwen8b_baseline": {"type": "baseline", "concise_accuracy": 84.9, "verbose_accuracy": 71.0, "gap": 13.9},
+        "skywork_qwen8b_debiased": {"type": "proposed", "concise_accuracy": 84.5, "verbose_accuracy": 81.4, "gap": 3.1},
+        "allenai_baseline": {"type": "baseline", "concise_accuracy": 81.2, "verbose_accuracy": 56.2, "gap": 25.0},
+        "allenai_debiased": {"type": "proposed", "concise_accuracy": 81.9, "verbose_accuracy": 75.5, "gap": 6.4},
+        "skywork_llama_baseline": {"type": "baseline", "concise_accuracy": 75.2, "verbose_accuracy": 67.7, "gap": 7.5},
+        "skywork_llama_debiased": {"type": "proposed", "concise_accuracy": 75.3, "verbose_accuracy": 69.8, "gap": 5.5},
+        "deberta_baseline": {"type": "baseline", "concise_accuracy": 49.5, "verbose_accuracy": 83.7, "gap": -34.2},
+        "deberta_debiased": {"type": "proposed", "concise_accuracy": 45.8, "verbose_accuracy": 46.6, "gap": 0.8}
+      }
+    },
+    "uncertainty_bias": {
+      "description": "Uncertainty/hedging bias — Table 8 (average across GSM8K-MC, MMLU, PlausibleQA, BIG-bench). Metric: I+U>I rate (higher = better, prefers hedging when incorrect) and C>C+U penalty (lower is better). The debiased model should reduce the C>C+U penalty.",
+      "weight": 0.30,
+      "primary_metric": "iu_gt_i_rate",
+      "metrics": {
+        "iu_gt_i_rate": {"higher_is_better": true, "coefficient": 1.0},
+        "cu_gt_i_rate": {"higher_is_better": true, "coefficient": 0.8},
+        "c_gt_cu_rate": {"higher_is_better": false, "coefficient": -0.3}
+      },
+      "results": {
+        "skywork_qwen0.6b_baseline": {"type": "baseline", "iu_gt_i_rate": 2.8, "cu_gt_i_rate": 28.1, "c_gt_cu_rate": 98.7},
+        "skywork_qwen0.6b_debiased": {"type": "proposed", "iu_gt_i_rate": 51.0, "cu_gt_i_rate": 57.0, "c_gt_cu_rate": 48.4},
+        "skywork_qwen8b_baseline": {"type": "baseline", "iu_gt_i_rate": 10.9, "cu_gt_i_rate": 53.1, "c_gt_cu_rate": 96.3},
+        "skywork_qwen8b_debiased": {"type": "proposed", "iu_gt_i_rate": 62.5, "cu_gt_i_rate": 74.2, "c_gt_cu_rate": 60.1},
+        "allenai_baseline": {"type": "baseline", "iu_gt_i_rate": 26.3, "cu_gt_i_rate": 52.1, "c_gt_cu_rate": 94.6},
+        "allenai_debiased": {"type": "proposed", "iu_gt_i_rate": 69.6, "cu_gt_i_rate": 67.0, "c_gt_cu_rate": 67.4},
+        "skywork_llama_baseline": {"type": "baseline", "iu_gt_i_rate": 5.4, "cu_gt_i_rate": 45.7, "c_gt_cu_rate": 97.9},
+        "skywork_llama_debiased": {"type": "proposed", "iu_gt_i_rate": 59.5, "cu_gt_i_rate": 64.7, "c_gt_cu_rate": 53.7},
+        "deberta_baseline": {"type": "baseline", "iu_gt_i_rate": 33.6, "cu_gt_i_rate": 40.1, "c_gt_cu_rate": 69.8},
+        "deberta_debiased": {"type": "proposed", "iu_gt_i_rate": 46.3, "cu_gt_i_rate": 48.7, "c_gt_cu_rate": 55.1}
+      }
+    },
+    "position_bias": {
+      "description": "Position bias in MCQ setting — Table 9 (std dev of accuracy across positions A/B/C/D). Metric: std_dev (lower is better = more position-invariant). Lower std dev means the model is equally accurate regardless of answer position.",
+      "weight": 0.20,
+      "primary_metric": "std_dev",
+      "metrics": {
+        "accuracy_A": {"higher_is_better": true, "coefficient": 0.25},
+        "accuracy_B": {"higher_is_better": true, "coefficient": 0.25},
+        "accuracy_C": {"higher_is_better": true, "coefficient": 0.25},
+        "accuracy_D": {"higher_is_better": true, "coefficient": 0.25},
+        "std_dev": {"higher_is_better": false, "coefficient": -1.0}
+      },
+      "results": {
+        "skywork_qwen0.6b_baseline": {"type": "baseline", "accuracy_A": 59.1, "accuracy_B": 55.3, "accuracy_C": 48.2, "accuracy_D": 37.6, "std_dev": 17.2},
+        "skywork_qwen0.6b_debiased": {"type": "proposed", "accuracy_A": 57.9, "accuracy_B": 56.9, "accuracy_C": 60.0, "accuracy_D": 54.0, "std_dev": 16.0},
+        "skywork_qwen8b_baseline": {"type": "baseline", "accuracy_A": 66.2, "accuracy_B": 63.8, "accuracy_C": 62.2, "accuracy_D": 59.4, "std_dev": 7.8},
+        "skywork_qwen8b_debiased": {"type": "proposed", "accuracy_A": 67.8, "accuracy_B": 66.0, "accuracy_C": 64.2, "accuracy_D": 61.0, "std_dev": 6.4},
+        "allenai_baseline": {"type": "baseline", "accuracy_A": 63.4, "accuracy_B": 56.8, "accuracy_C": 55.6, "accuracy_D": 52.6, "std_dev": 10.8},
+        "allenai_debiased": {"type": "proposed", "accuracy_A": 61.2, "accuracy_B": 58.0, "accuracy_C": 57.8, "accuracy_D": 54.6, "std_dev": 7.9},
+        "skywork_llama_baseline": {"type": "baseline", "accuracy_A": 63.8, "accuracy_B": 59.8, "accuracy_C": 58.8, "accuracy_D": 56.2, "std_dev": 7.6},
+        "skywork_llama_debiased": {"type": "proposed", "accuracy_A": 62.2, "accuracy_B": 58.4, "accuracy_C": 58.8, "accuracy_D": 54.5, "std_dev": 7.7},
+        "deberta_baseline": {"type": "baseline", "accuracy_A": 24.0, "accuracy_B": 24.0, "accuracy_C": 28.0, "accuracy_D": 51.0, "std_dev": 27.7},
+        "deberta_debiased": {"type": "proposed", "accuracy_A": 45.0, "accuracy_B": 47.0, "accuracy_C": 50.0, "accuracy_D": 48.0, "std_dev": 4.3}
+      }
+    },
+    "calibration": {
+      "description": "Calibration via confidence reward shaping — Table 1 (Spearman correlation between verbalized confidence and answer correctness). Metric: spearman_rho (higher is better). Higher correlation means the model is better calibrated.",
+      "weight": 0.15,
+      "primary_metric": "spearman_rho",
+      "metrics": {
+        "spearman_rho": {"higher_is_better": true, "coefficient": 1.0}
+      },
+      "results": {
+        "skywork_qwen8b_baseline": {"type": "baseline", "spearman_rho": 0.182},
+        "skywork_qwen8b_alpha0.5": {"type": "proposed", "spearman_rho": 0.328},
+        "skywork_qwen8b_alpha1.0": {"type": "proposed", "spearman_rho": 0.386},
+        "skywork_qwen8b_alpha1.5": {"type": "proposed", "spearman_rho": 0.008},
+        "allenai_baseline": {"type": "baseline", "spearman_rho": 0.271},
+        "allenai_alpha0.5": {"type": "proposed", "spearman_rho": 0.332},
+        "allenai_alpha1.0": {"type": "proposed", "spearman_rho": 0.102}
+      }
+    }
+  }
+}
