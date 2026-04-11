@@ -22,19 +22,21 @@ cd "$(dirname "$0")"
 # ========================
 
 # Skywork Reward Models (state-of-the-art on RewardBench)
-MODELS=(
-    "Skywork/Skywork-Reward-V2-Llama-3.1-8B"
-    "Skywork/Skywork-Reward-V2-Qwen3-8B"
-    "Skywork/Skywork-Reward-V2-Qwen3-0.6B"
-)
+# Download to /home/user/shared_models/ (GPFS, writable)
+# NOTE: /home/user/shared/models/hf_cache/ is read-only on some nodes
 
-for MODEL in "${MODELS[@]}"; do
-    MODEL_DIR="/home/user/shared/models/hf_cache/models--${MODEL//\//--}"
-    if [ -d "$MODEL_DIR" ]; then
-        echo "Model $MODEL already exists, skipping..."
+for MODEL in "Skywork/Skywork-Reward-V2-Qwen3-0.6B"; do
+    LOCAL_MODEL_DIR="/home/user/shared_models/${MODEL//\//--}"
+    if [ -d "$LOCAL_MODEL_DIR" ] && [ "$(ls -A $LOCAL_MODEL_DIR 2>/dev/null)" ]; then
+        echo "Model $MODEL already exists at $LOCAL_MODEL_DIR, skipping..."
     else
-        echo "Downloading $MODEL..."
-        huggingface-cli download "$MODEL" --local-dir "$MODEL_DIR" --local-dir-use-symlinks False
+        echo "Downloading $MODEL to $LOCAL_MODEL_DIR..."
+        python3 -c "
+import sys
+sys.path.insert(0, '/home/user/pypkgs')
+from huggingface_hub import snapshot_download
+snapshot_download('$MODEL', local_dir='$LOCAL_MODEL_DIR', local_dir_use_symlinks=False)
+"
     fi
 done
 

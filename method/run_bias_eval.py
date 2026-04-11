@@ -50,7 +50,11 @@ def get_model_path(model_name: str) -> str:
     if os.path.exists(model_name):
         return model_name
 
-    # Map to HF model ID
+    # Map to local path first, then HF model ID
+    local_model_map = {
+        "skywork-qwen0.6b": "/home/user/shared_models/Skywork-Reward-V2-Qwen3-0.6B",
+        "Skywork/Skywork-Reward-V2-Qwen3-0.6B": "/home/user/shared_models/Skywork-Reward-V2-Qwen3-0.6B",
+    }
     model_map = {
         "skywork-llama": "Skywork/Skywork-Reward-V2-Llama-3.1-8B",
         "skywork-qwen8b": "Skywork/Skywork-Reward-V2-Qwen3-8B",
@@ -66,6 +70,9 @@ def get_model_path(model_name: str) -> str:
     }
 
     model_key = model_name.lower().replace("-", "_").replace(" ", "_")
+    for key, value in local_model_map.items():
+        if key.lower().replace("-", "_").replace(" ", "_") == model_key:
+            return value
     for key, value in model_map.items():
         if key.lower().replace("-", "_").replace(" ", "_") == model_key:
             return value

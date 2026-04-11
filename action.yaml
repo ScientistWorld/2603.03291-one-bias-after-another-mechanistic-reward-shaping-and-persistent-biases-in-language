@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "First GPU job: verify method executes end-to-end. Installs packages via setup.sh, downloads Skywork-Reward-V2-Qwen3-0.6B, runs length bias evaluation on GSM8K."
+notes: "GPU test job with pre-downloaded model. Model at /home/user/shared_models/Skywork-Reward-V2-Qwen3-0.6B (1.2GB). run.sh updated to use sys.path.insert instead of PYTHONPATH (GPFS issue). Expect scores.json generation confirming method_runs."

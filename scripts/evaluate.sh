@@ -27,7 +27,7 @@ echo "Evaluating: model=$MODEL, bias=$BIAS, alpha=$ALPHA, probe_size=$PROBE_SIZE
 
 # Determine device
 DEVICE="cuda"
-if ! python3 -c "import torch; assert torch.cuda.is_available()" 2>/dev/null; then
+if ! python3 -c "import sys; sys.path.insert(0,'/home/user/pypkgs'); import torch; assert torch.cuda.is_available()" 2>/dev/null; then
     DEVICE="cpu"
     echo "Warning: CUDA not available, using CPU"
 fi

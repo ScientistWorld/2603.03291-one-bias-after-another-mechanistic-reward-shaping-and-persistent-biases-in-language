@@ -9,47 +9,40 @@
 # The container overlay persists across jobs, so packages installed
 # by setup.sh are available in subsequent runs.
 
-set -e
-
 cd /home/user
 
-# Use sys.path.insert in scripts instead of PYTHONPATH.
-# PYTHONPATH on GPFS causes Python import machinery to hang.
+# IMPORTANT: Use sys.path.insert in Python, NOT PYTHONPATH env var.
+# PYTHONPATH on GPFS causes torch._C to hang on import.
 export PYTHONPATH=""
 export HF_HOME="/home/user/shared/models/hf_cache"
 export TRANSFORMERS_CACHE="/home/user/shared/models/hf_cache"
 export HF_HUB_ENABLE_HF_TRANSFER="0"
 
-echo "=== Setup ==="
+echo "=== Environment ==="
 echo "Python: $(which python3)"
-echo "PYTHONPATH: $PYTHONPATH"
-python3 -c "import sys; print('sys.path:', sys.path[:4])" 2>/dev/null || echo "Python check failed"
+echo "Checking packages..."
+python3 -c "import sys; sys.path.insert(0,'/home/user/pypkgs'); import torch; print('  torch:', torch.__version__, '| CUDA:', torch.cuda.is_available())" || echo "  torch import failed (this is OK if packages are in overlay)"
 
-# Packages are already installed via setup.sh into /home/user/pypkgs.
-# They are loaded via sys.path.insert at the top of Python scripts.
-
-# Check torch
-python3 -c "import torch; print(f'torch: {torch.__version__}, cuda: {torch.cuda.is_available()}')"
-
-# Check transformers
-python3 -c "import transformers; print(f'transformers: {transformers.__version__}')"
-
+# Model is pre-downloaded at /home/user/shared_models/
 echo ""
-echo "=== Downloading reward model ==="
-MODEL_NAME="Skywork/Skywork-Reward-V2-Qwen3-0.6B"
-MODEL_DIR="/home/user/shared/models/hf_cache/models--${MODEL_NAME//\//--}"
-
-if [ ! -d "$MODEL_DIR" ]; then
+echo "Model: /home/user/shared_models/Skywork-Reward-V2-Qwen3-0.6B"
+if [ -d "/home/user/shared_models/Skywork-Reward-V2-Qwen3-0.6B" ] && [ "$(ls -A /home/user/shared_models/Skywork-Reward-V2-Qwen3-0.6B 2>/dev/null)" ]; then
+    echo "  Model found! ($(du -sh /home/user/shared_models/Skywork-Reward-V2-Qwen3-0.6B 2>/dev/null | cut -f1))"
+else
+    echo "  Model MISSING! Will try to download..."
     python3 -c "
 import sys
 sys.path.insert(0, '/home/user/pypkgs')
 from huggingface_hub import snapshot_download
-snapshot_download('$MODEL_NAME', local_dir='$MODEL_DIR', local_dir_use_symlinks=False)
-print('Model downloaded')
+snapshot_download('Skywork/Skywork-Reward-V2-Qwen3-0.6B', local_dir='/home/user/shared_models/Skywork-Reward-V2-Qwen3-0.6B', local_dir_use_symlinks=False)
 "
-else
-    echo "Model already exists at $MODEL_DIR"
 fi
+
+# Datasets
+echo ""
+echo "Datasets:"
+ls /home/user/shared/datasets/gsm8k/ >/dev/null 2>&1 && echo "  GSM8K: found" || echo "  GSM8K: MISSING"
+ls /home/user/shared/datasets/mmlu/ >/dev/null 2>&1 && echo "  MMLU: found" || echo "  MMLU: MISSING"
 
 echo ""
 echo "=== Running length bias evaluation ==="
@@ -57,4 +50,10 @@ bash scripts/evaluate.sh "skywork-qwen0.6b" "length" "1.0" "200" "200"
 
 echo ""
 echo "=== Results ==="
-cat scoring/scores.json 2>/dev/null || echo "No scores generated"
+if [ -f "scoring/scores.json" ]; then
+    echo "SUCCESS:"
+    cat scoring/scores.json
+else
+    echo "FAILURE: scores.json not generated"
+    exit 1
+fi
