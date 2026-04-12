@@ -1,0 +1,122 @@
+{
+  "paper": {
+    "arxiv_id": "2603.03291",
+    "title": "One Bias After Another: Mechanistic Reward Shaping and Persistent Biases in Language Reward Models",
+    "date": "",
+    "topics": [
+      "paper-type-metric-method",
+      "domain-ai-ml",
+      "area-alignment",
+      "category-post-training",
+      "method-mechanistic-reward-shaping",
+      "secondary-domain-ai-ml",
+      "secondary-area-llm-interpretability",
+      "secondary-category-interpretability",
+      "secondary-method-linear-probe",
+      "selection-category-post-training"
+    ]
+  },
+  "reproduction": {
+    "milestone": "method_runs",
+    "status": "done",
+    "error": null,
+    "scaffold": "claude-code",
+    "model": "MiniMax-M2.7",
+    "profile": "minimax-medium",
+    "effort": "medium",
+    "gpu_hours_used": 0.0,
+    "current_iteration_gpu_budget": 80,
+    "current_iteration_gpu_hours_used": 0.0,
+    "total_gpu_hours_used": 0.0,
+    "current_iteration_cpu_hours_used": 0.0,
+    "total_cpu_hours_used": 0,
+    "gpu_budget": 80,
+    "duration_sec": 495.5,
+    "cost_usd": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_input_tokens": 0,
+    "cache_creation_tokens": 0,
+    "reasoning_tokens": null,
+    "total_input_tokens": 0,
+    "num_turns": 0,
+    "duration_api_ms": 0,
+    "num_runs": 1,
+    "iteration_count": 0,
+    "workflow": "standard",
+    "workflow_step": 0,
+    "total_gpu_jobs": 1,
+    "time_breakdown": {
+      "working": 1647.434213399887,
+      "building": 2012.8041343688965,
+      "installing": 75.16384220123291
+    }
+  },
+  "agents": [
+    {
+      "scaffold": "claude-code",
+      "model": "MiniMax-M2.7",
+      "profile": "minimax-medium",
+      "effort": "medium",
+      "role": "reproducer",
+      "is_iteration": false,
+      "iteration": 1,
+      "workflow": "standard",
+      "workflow_step": 0,
+      "started_at": 1775874368.7450163,
+      "finished_at": 1775878261.8431957,
+      "duration_sec": 495.5,
+      "blocked_sec": 3397.6,
+      "status": "done",
+      "error": null,
+      "milestone": "method_runs",
+      "gpu_budget": 80,
+      "gpu_hours_used": 0.0,
+      "total_gpu_hours_used": 0.0,
+      "cpu_hours_used": 0.0,
+      "time_breakdown": {
+        "working": 1647.434213399887,
+        "building": 2012.8041343688965,
+        "installing": 75.16384220123291
+      },
+      "cost_usd": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_input_tokens": 0,
+      "cache_creation_tokens": 0,
+      "reasoning_tokens": null,
+      "total_input_tokens": 0,
+      "num_turns": 0,
+      "duration_api_ms": 0,
+      "tool_uses": {},
+      "gpu_jobs": [
+        {
+          "run_id": "47f06515-298",
+          "command": "bash /home/user/scripts/run.sh",
+          "num_gpus": 1,
+          "num_cpus": 1,
+          "resource": "ailab-test,gpu-test,ailab-2,ailab-1,pli-2,pli-1,gpu-2,gpu-1",
+          "hive_job_id": "e1b69c4f",
+          "status": "queued",
+          "returncode": null,
+          "duration_sec": null,
+          "submitted_at": 1775878104.4588628,
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "progress_log": "### [2026-04-05] - none\n- Read the paper thoroughly and identified all key components\n- Paper: \"One Bias After Another: Mechanistic Reward Shaping and Persistent Biases in Language Reward Models\" (2603.03291)\n- Core contribution: DiffMean probe construction + null-space projection to debias Reward Models\n- Target biases: length, uncertainty, position, sycophancy, model-style sensitivity\n- Key models: Skywork-Reward-V2-Qwen3-0.6B (primary), Skywork-Reward-V2-Llama-3.1-8B, AllenAI Llama-3.1-8B-Instruct-RM-RB2, DeBERTa-based RM\n- Datasets: GSM8K (length), MMLU (position), BIG-bench, PlausibleQA\n\n### [2026-04-05] - method_implemented\n- Implemented DiffMean probe construction in method/probe.py\n- Implemented null-space projection (h_null = h - \u03b1\u00b7(p^T\u00b7h)\u00b7p)\n- Implemented MultiProbeNuller with Gram-Schmidt orthogonalization\n- Implemented RewardModel wrapper for hidden state extraction and scoring\n- Implemented length bias, uncertainty bias, and position bias evaluation\n- Wrote full evaluation pipeline: method/run_bias_eval.py, eval/run_evaluation.py\n- Set up scoring/reference.json with all paper metrics\n- Wrote all briefing files, scripts, and container setup\n- Packages installing via setup.sh in container overlay\n\n### [2026-04-05] - packages_installing\n- Installing torch 2.5.1+cu121, transformers 5.5.0, datasets 4.8.4, huggingface_hub 1.9.0\n- Additional deps: numpy, scipy, pandas, sentencepiece, protobuf, accelerate, tqdm, regex, packaging, httpx, anyio, h11, httpcore, sniffio, idna, certifi, pyyaml, filelock, fsspec\n- All packages extracted to /home/user/pypkgs (~5.1 GB)\n- Fixed GPFS PYTHONPATH hang by using sys.path.insert() in scripts instead of env var\n- Updated setup.sh to auto-download all wheels from PyPI\n- GSM8K and MMLU datasets available in /home/user/shared/datasets/\n\n### [2026-04-05] - method_runs\n- Job submitted: test GPU job running length bias evaluation on GSM8K with Skywork-Reward-V2-Qwen3-0.6B\n- run.sh: sets PYTHONPATH=\"\", downloads model, runs evaluate.sh\n- NOTE: Login node GPFS filesystem causes torch._C to hang on import. Compute nodes are expected to work fine (proper CUDA + local filesystem).\n- Workspace committed and pushed to remote."
+    }
+  ],
+  "components": {
+    "has_container": true,
+    "has_method_code": true,
+    "has_evaluation": true,
+    "has_download_script": true,
+    "has_reproduce_script": true,
+    "has_method_script": true,
+    "has_baseline": true,
+    "has_reference": true,
+    "has_data": true
+  }
+}

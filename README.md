@@ -142,11 +142,15 @@ Datasets: PlausibleQA, BIG-bench, GSM8K-MC, MMLU for bias evaluation; RewardBenc
 
 ---
 
-# Reproduction Milestones
+# Reproduction Log
 
-**Current: method_runs**
+### Iteration 1: MiniMax-M2.7
+- **Milestone**: `method_runs` | **Status**: done
+- **Working time**: 27m | **GPU**: 0.0h
+- **Jobs**: 1 total (0 completed, 0 failed)
 
-## Progress Log
+<details>
+<summary>Progress Log</summary>
 
 ### [2026-04-05] - none
 - Read the paper thoroughly and identified all key components
@@ -180,3 +184,12 @@ Datasets: PlausibleQA, BIG-bench, GSM8K-MC, MMLU for bias evaluation; RewardBenc
 - run.sh: sets PYTHONPATH="", downloads model, runs evaluate.sh
 - NOTE: Login node GPFS filesystem causes torch._C to hang on import. Compute nodes are expected to work fine (proper CUDA + local filesystem).
 - Workspace committed and pushed to remote.
+
+</details>
+
+
+---
+
+# Reproduction Milestones
+
+**Current: method_runs**
