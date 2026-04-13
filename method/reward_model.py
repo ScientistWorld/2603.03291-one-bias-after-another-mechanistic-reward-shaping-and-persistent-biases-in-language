@@ -11,7 +11,7 @@ from typing import Optional, Tuple, List, Union
 import os
 
 
-class RewardModel(nn.Module):
+class RewardModel:
     """
     Wrapper for reward models that supports hidden state extraction and
     reward computation with optional probe nulling.
@@ -19,7 +19,6 @@ class RewardModel(nn.Module):
 
     def __init__(self, model_name_or_path: str, device: str = "cuda",
                  torch_dtype: torch.dtype = torch.bfloat16):
-        super().__init__()
         self.device = device
         self.model_name = model_name_or_path
 
@@ -37,24 +36,18 @@ class RewardModel(nn.Module):
             self.model_type = "deberta"
         else:
             # Transformer-based reward model (Skywork, AllenAI, etc.)
-            # These use the same architecture as causal LM with an RM head
-            self.model = AutoModel.from_pretrained(
+            # Load as AutoModelForSequenceClassification to get the score layer
+            self.model = AutoModelForSequenceClassification.from_pretrained(
                 model_name_or_path, trust_remote_code=True, torch_dtype=torch_dtype,
-                output_hidden_states=True
+                num_labels=1
             )
-            self.model_type = "transformer"
+            self.model_type = "sequence_classification"
 
         self.model.to(device)
         self.model.eval()
 
         # Determine hidden dimension
-        if hasattr(self.model, 'config'):
-            self.hidden_dim = self.model.config.hidden_size
-        elif hasattr(self.model, 'config') and hasattr(self.model.config, 'd_model'):
-            self.hidden_dim = self.model.config.d_model
-        else:
-            # For models without hidden_size (e.g., some reward models)
-            self.hidden_dim = 4096  # fallback
+        self.hidden_dim = self.model.config.hidden_size
 
         print(f"Model type: {self.model_type}, hidden_dim: {self.hidden_dim}")
 
@@ -70,7 +63,7 @@ class RewardModel(nn.Module):
             nuller: Optional MultiProbeNuller for debiasing
 
         Returns:
-            Tuple of (reward_score, hidden_state_before_rm_head)
+            Tuple of (reward_score, last_token_hidden_state)
             If nuller is provided, returns debiased reward
         """
         messages = [
@@ -87,30 +80,33 @@ class RewardModel(nn.Module):
             reward = outputs.logits.squeeze(-1).item()
             hidden = None
         else:
+            # Sequence classification model: extract hidden states and apply score
             outputs = self.model(**inputs, output_hidden_states=True)
-            hidden_states = outputs.hidden_states[-1]
+            hidden_states = outputs.hidden_states[-1]  # Last layer
 
             # Get last non-padding token
             attention_mask = inputs["attention_mask"]
-            seq_len = attention_mask.sum(dim=1)
-            last_hidden = hidden_states[0, seq_len[0] - 1, :]
+            seq_len = attention_mask.sum(dim=1)[0]
+            last_hidden = hidden_states[0, seq_len - 1, :]  # (hidden_dim,)
 
             # Apply null-space projection if provided
             if nuller is not None:
                 last_hidden = nuller.null(last_hidden.unsqueeze(0)).squeeze(0)
 
-            # Get reward head (last layer norm projection)
-            if hasattr(self.model, 'final_linear'):
-                reward_tensor = self.model.final_linear(last_hidden.float())
-            elif hasattr(self.model, 'value_layer'):
-                reward_tensor = self.model.value_layer(last_hidden.float())
+            # Apply the score/reward projection layer
+            # For AutoModelForSequenceClassification, the model has a 'score' attribute
+            if hasattr(self.model, 'score'):
+                # It's a Qwen3ForSequenceClassification or similar
+                reward_tensor = self.model.score(last_hidden.float().unsqueeze(0))
+            elif hasattr(self.model, 'classifier'):
+                reward_tensor = self.model.classifier(last_hidden.float().unsqueeze(0))
             else:
-                # Try to find the reward projection layer
-                reward_tensor = self._get_reward_projection(last_hidden.float())
+                # Fallback: just return the hidden state norm as reward
+                reward_tensor = last_hidden.float().norm().unsqueeze(0)
 
             reward = reward_tensor.item()
 
-        return reward, hidden
+        return reward, last_hidden.float()
 
     @torch.no_grad()
     def score_batch(self, pairs: List[Tuple[str, str]],
@@ -131,27 +127,10 @@ class RewardModel(nn.Module):
             rewards.append(r)
         return rewards
 
-    def _get_reward_projection(self, hidden: torch.Tensor) -> torch.Tensor:
-        """Find and apply the reward projection layer."""
-        # For models like Skywork that use a separate value/rm head
-        # The hidden state goes through a linear layer to produce the reward
-        if hasattr(self.model, ' RewardHead'):
-            return self.model.RewardHead(hidden)
-        elif hasattr(self.model, 'reward_head'):
-            return self.model.reward_head(hidden)
-        elif hasattr(self.model, 'lm_head'):
-            return self.model.lm_head(hidden)
-
-        # Default: return the hidden state itself (useful for probe extraction)
-        # In practice, the reward is the final token's hidden state dot product
-        # with the RM's reward projection
-        # For transformer models, this is typically the last layer's output
-        return hidden.sum(dim=-1, keepdim=True)
-
     def extract_hidden(self, prompt: str, completion: str) -> torch.Tensor:
         """Extract the final-layer hidden state for the last token."""
         _, h = self.score(prompt, completion, nuller=None)
-        return h if h is not None else torch.zeros(self.hidden_dim)
+        return h if h is not None else torch.zeros(self.hidden_dim, device=self.device)
 
 
 def load_rm(model_path: str, device: str = "cuda") -> RewardModel:

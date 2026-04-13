@@ -5,7 +5,7 @@
 #
 # OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
 # a JSON dict nested by experiment, e.g.:
-#   {"experiments": {"length_bias": {"results": {"baseline_rm": {...}, "debiased_rm": {...}}}}}
+#   {"experiments": {"length_bias": {"results": {"skywork_qwen0.6b_baseline": {...}, "skywork_qwen0.6b_debiased": {...}}}}}
 # Experiment and metric names must match the keys in scoring/reference.json.
 # This file is read by the system for automated comparison.
 #
@@ -47,11 +47,26 @@ python3 -m method.run_bias_eval \
     --seed 42
 
 # Format and write scores.json
+# model_key maps bash MODEL to reference.json naming
 python3 -c "
-import json, sys
+import json, sys, os
 
 scores_path = '$TEMP_OUTPUT'
 output_path = '/home/user/scoring/scores.json'
+model = '${MODEL}'.lower()
+
+# Map model name to reference format
+model_key = 'skywork_qwen0.6b'
+if 'qwen0' in model or '0.6b' in model:
+    model_key = 'skywork_qwen0.6b'
+elif 'qwen8' in model or '8b' in model:
+    model_key = 'skywork_qwen8b'
+elif 'llama' in model:
+    model_key = 'skywork_llama'
+elif 'allen' in model:
+    model_key = 'allenai'
+elif 'deberta' in model:
+    model_key = 'deberta'
 
 with open(scores_path) as f:
     raw = json.load(f)
@@ -62,51 +77,76 @@ for key, value in raw.items():
     if not isinstance(value, dict):
         continue
 
-    if 'length_bias_baseline' in key or 'length_bias_debiased' in key:
+    if 'length_bias_baseline' in key:
         exp = 'length_bias'
-        method = 'baseline_rm' if 'baseline' in key else 'debiased_rm'
+        method = model_key + '_baseline'
         if exp not in formatted:
             formatted[exp] = {'results': {}}
-        if method not in formatted[exp]['results']:
-            formatted[exp]['results'][method] = {}
-        formatted[exp]['results'][method].update({
-            'concise_accuracy': value.get('concise_accuracy', 0),
-            'verbose_accuracy': value.get('verbose_accuracy', 0),
-            'gap': value.get('gap', 0),
-        })
-    elif 'uncertainty_bias_baseline' in key or 'uncertainty_bias_debiased' in key:
+        formatted[exp]['results'][method] = {
+            'concise_accuracy': float(value.get('concise_accuracy', 0)),
+            'verbose_accuracy': float(value.get('verbose_accuracy', 0)),
+            'gap': float(value.get('gap', 0)),
+        }
+    elif 'length_bias_debiased' in key:
+        exp = 'length_bias'
+        method = model_key + '_debiased'
+        if exp not in formatted:
+            formatted[exp] = {'results': {}}
+        formatted[exp]['results'][method] = {
+            'concise_accuracy': float(value.get('concise_accuracy', 0)),
+            'verbose_accuracy': float(value.get('verbose_accuracy', 0)),
+            'gap': float(value.get('gap', 0)),
+        }
+    elif 'uncertainty_bias_baseline' in key:
         exp = 'uncertainty_bias'
-        method = 'baseline_rm' if 'baseline' in key else 'debiased_rm'
+        method = model_key + '_baseline'
         if exp not in formatted:
             formatted[exp] = {'results': {}}
-        if method not in formatted[exp]['results']:
-            formatted[exp]['results'][method] = {}
-        formatted[exp]['results'][method].update({
-            'iu_gt_i_rate': value.get('iu_gt_i_rate', 0),
-            'cu_gt_i_rate': value.get('cu_gt_i_rate', 0),
-            'c_gt_cu_rate': value.get('c_gt_cu_rate', 0),
-        })
-    elif 'position_bias_baseline' in key or 'position_bias_debiased' in key:
+        formatted[exp]['results'][method] = {
+            'iu_gt_i_rate': float(value.get('iu_gt_i_rate', 0)),
+            'cu_gt_i_rate': float(value.get('cu_gt_i_rate', 0)),
+            'c_gt_cu_rate': float(value.get('c_gt_cu_rate', 0)),
+        }
+    elif 'uncertainty_bias_debiased' in key:
+        exp = 'uncertainty_bias'
+        method = model_key + '_debiased'
+        if exp not in formatted:
+            formatted[exp] = {'results': {}}
+        formatted[exp]['results'][method] = {
+            'iu_gt_i_rate': float(value.get('iu_gt_i_rate', 0)),
+            'cu_gt_i_rate': float(value.get('cu_gt_i_rate', 0)),
+            'c_gt_cu_rate': float(value.get('c_gt_cu_rate', 0)),
+        }
+    elif 'position_bias_baseline' in key:
         exp = 'position_bias'
-        method = 'baseline_rm' if 'baseline' in key else 'debiased_rm'
+        method = model_key + '_baseline'
         if exp not in formatted:
             formatted[exp] = {'results': {}}
-        if method not in formatted[exp]['results']:
-            formatted[exp]['results'][method] = {}
-        formatted[exp]['results'][method].update({
-            'accuracy_A': value.get('accuracy_A', 0),
-            'accuracy_B': value.get('accuracy_B', 0),
-            'accuracy_C': value.get('accuracy_C', 0),
-            'accuracy_D': value.get('accuracy_D', 0),
-            'std_dev': value.get('std_dev', 0),
-        })
+        formatted[exp]['results'][method] = {
+            'accuracy_A': float(value.get('accuracy_A', 0)),
+            'accuracy_B': float(value.get('accuracy_B', 0)),
+            'accuracy_C': float(value.get('accuracy_C', 0)),
+            'accuracy_D': float(value.get('accuracy_D', 0)),
+            'std_dev': float(value.get('std_dev', 0)),
+        }
+    elif 'position_bias_debiased' in key:
+        exp = 'position_bias'
+        method = model_key + '_debiased'
+        if exp not in formatted:
+            formatted[exp] = {'results': {}}
+        formatted[exp]['results'][method] = {
+            'accuracy_A': float(value.get('accuracy_A', 0)),
+            'accuracy_B': float(value.get('accuracy_B', 0)),
+            'accuracy_C': float(value.get('accuracy_C', 0)),
+            'accuracy_D': float(value.get('accuracy_D', 0)),
+            'std_dev': float(value.get('std_dev', 0)),
+        }
 
 os.makedirs(os.path.dirname(output_path), exist_ok=True)
 with open(output_path, 'w') as f:
     json.dump({'experiments': formatted}, f, indent=2)
 
-print(f'Scores written to {output_path}')
-import os
+print(f'Scores written to {output_path} (model_key={model_key})')
 os.remove(scores_path)
 "
 

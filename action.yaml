@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: true
-milestone: none
-notes: "GPU test job with pre-downloaded model. Model at /home/user/shared_models/Skywork-Reward-V2-Qwen3-0.6B (1.2GB). run.sh updated to use sys.path.insert instead of PYTHONPATH (GPFS issue). Expect scores.json generation confirming method_runs."
+test: false
+milestone: method_runs
+notes: "GPU job: run length+uncertainty+position bias eval with Skywork-Reward-V2-Qwen3-0.6B. Fixed packages installed to /home/user/pypkgs. Updated run.sh, evaluate.sh, reward_model.py. Testing core_claim: null-space projection reduces bias."
