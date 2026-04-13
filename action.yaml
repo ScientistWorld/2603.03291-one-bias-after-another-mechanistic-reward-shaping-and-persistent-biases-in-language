@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "GPU job: run length+uncertainty+position bias eval with Skywork-Reward-V2-Qwen3-0.6B. Fixed packages installed to /home/user/pypkgs. Updated run.sh, evaluate.sh, reward_model.py. Testing core_claim: null-space projection reduces bias."
+notes: "GPU job: packages pre-installed in /home/user/pypkgs. setup.sh now just verifies (no install under fakeroot). Running length+uncertainty+position bias eval."
