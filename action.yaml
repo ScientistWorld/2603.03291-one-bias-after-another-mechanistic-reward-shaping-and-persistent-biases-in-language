@@ -1,5 +1,8 @@
-action: submit
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
 gpus: 1
 test: false
-milestone: method_runs
-notes: "GPU job: packages pre-installed in /home/user/pypkgs. setup.sh now just verifies (no install under fakeroot). Running length+uncertainty+position bias eval."
+milestone: none
+notes: ""
