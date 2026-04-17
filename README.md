@@ -230,6 +230,11 @@ Datasets: PlausibleQA, BIG-bench, GSM8K-MC, MMLU for bias evaluation; RewardBenc
 
 </details>
 
+### Iteration 1: MiniMax-M2.7
+- **Milestone**: `method_runs` | **Status**: error
+- **Working time**: 43m | **GPU**: 0.0h
+- **Jobs**: 1 total (0 completed, 0 failed)
+
 
 ---
 
