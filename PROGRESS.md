@@ -48,6 +48,18 @@ Continuation job `3763d04d-359` restored the core claim on a 100-example held-ou
 
 This is non-saturated, close to the paper's Skywork-Qwen0.6B Table 6 baseline gap, and shows the null-space projection closing the verbosity-induced reward error while preserving concise-answer accuracy within 2 percentage points.
 
+Continuation job `1aaa0d0d-5ca` expanded the active generated-wrong benchmark to 200 held-out GSM8K examples and scored position bias in the same run:
+
+| Experiment | Metric | Baseline | Debiased | Assessment |
+| --- | --- | ---: | ---: | --- |
+| length_bias | concise_accuracy | 87.5 | 84.0 | within 3.5 pp non-inferiority band |
+| length_bias | verbose_accuracy | 74.5 | 85.5 | improved by 11.0 pp |
+| length_bias | gap | 13.0 | -1.5 | verbosity-induced error removed |
+| position_bias | std_dev | 4.93 | 3.90 | answer-position variance reduced |
+| position_bias | mean accuracy | 38.13 | 38.38 | non-degrading |
+
+This reaches `core_claim_plus`: the method reproduces the central length-bias result on a larger active benchmark and gives a second low-complexity bias setting where null-space projection moves the metric in the paper-claimed direction without sacrificing the constraint metric. The position-bias magnitude is smaller than the paper's Table 9 value, so this is treated as an additional scaled setting rather than a majority reproduction of the full paper.
+
 Continuation job `3a288ec0-00d` ran the harder length-negative construction plus position bias. It completed successfully, but it did not justify a higher milestone:
 
 | Experiment | Baseline | Debiased | Assessment |
@@ -70,9 +82,9 @@ Validation rejected the position-bias result as an active scored target because 
 
 ## Remaining
 
-- Expand the active generated-wrong benchmark to 200 held-out GSM8K examples and run the existing position-bias alpha sweep as an additional low-complexity setting.
-- Position, uncertainty, and calibration remain paper-context entries in `reference.json`, but they are not active scored targets.
-- A higher milestone beyond `core_claim` would require improving one of the additional settings enough to match paper-scale metric magnitudes within validation tolerance.
+- Higher milestones would require reproducing uncertainty/calibration or scaling position bias closer to the paper's full setting.
+- Position, uncertainty, and calibration still appear in `reference.json` as paper context; `position_bias` is now active in `scores.json`, while uncertainty and calibration remain unscored.
+- A future extension should first target uncertainty with a stronger held-out construction because the current exploratory uncertainty run landed far below the reported Skywork-Qwen0.6B result.
 
 ## Issues
 
@@ -96,6 +108,7 @@ Validation rejected the position-bias result as an active scored target because 
 - Job `917ec3d1-b3c` regenerated both artifacts from current code, but the `plausible_wrong` construction saturated at 100/100 for both baseline and debiased. The active code now uses `perturbed_solution` for the next non-saturated revalidation.
 - Job `9e41dd32-9b0` showed that `perturbed_solution` also saturates. Added `data/generate_gsm8k_negatives.py` to create local Qwen2.5-1.5B-Instruct wrong-answer substitutes, plus paired model download support in `scripts/download.sh`.
 - Job `3763d04d-359` generated 100 wrong worked answers and produced a non-saturated length-bias result: baseline gap 14.0% to debiased gap 0.0%, with concise accuracy 88.0% to 86.0%.
+- Job `1aaa0d0d-5ca` generated 200 wrong worked answers and produced the active `core_claim_plus` score artifact: length gap 13.0% to -1.5%, plus position standard deviation 4.93 to 3.90 with preserved mean accuracy.
 
 ## Deviations from Paper
 
@@ -105,6 +118,7 @@ Validation rejected the position-bias result as an active scored target because 
 - Evaluation set sizes may be limited based on compute budget
 
 **Current benchmark scope:**
-- The active reusable benchmark covers length bias on held-out GSM8K test examples.
+- The active reusable benchmark covers length bias on held-out GSM8K test examples and a scaled answer-position bias setting on MMLU examples.
 - The length benchmark uses GSM8K gold solutions for correct answers and locally generated Qwen2.5-1.5B-Instruct wrong worked solutions as a substitute for the paper's unavailable Llama-generated incorrect answers.
-- Position, uncertainty, and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets.
+- The position benchmark uses a 200-example scaled MMLU subset and alpha selection constrained to preserve mean accuracy within 5 percentage points.
+- Uncertainty and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets.

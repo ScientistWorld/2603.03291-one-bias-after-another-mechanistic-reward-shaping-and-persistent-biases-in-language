@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: true
-milestone: core_claim
-notes: "Expand the validated generated-wrong length benchmark to 200 GSM8K examples and run the position-bias alpha sweep, scoring length_bias and position_bias for a possible core_claim_plus."
+milestone: core_claim_plus
+notes: "Job 1aaa0d0d-5ca reproduced the active generated-wrong length claim on 200 GSM8K examples and added a scored position-bias setting with preserved mean accuracy."

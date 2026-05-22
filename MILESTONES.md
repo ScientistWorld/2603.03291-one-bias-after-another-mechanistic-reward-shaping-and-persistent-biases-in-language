@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -28,5 +28,11 @@
 - Baseline Skywork-Qwen0.6B had concise accuracy 88.0%, verbose accuracy 74.0%, and a 14.0-point gap.
 - The debiased reward model had concise accuracy 86.0%, verbose accuracy 86.0%, and a 0.0-point gap, supporting the paper's core null-space projection claim.
 
+### [2026-05-22 07:28] - core_claim_plus
+- Job `1aaa0d0d-5ca` expanded the generated-wrong GSM8K length benchmark to 200 held-out examples.
+- Baseline Skywork-Qwen0.6B had concise accuracy 87.5%, verbose accuracy 74.5%, and a 13.0-point gap.
+- The debiased reward model had concise accuracy 84.0%, verbose accuracy 85.5%, and a -1.5-point gap, preserving concise accuracy within 3.5 percentage points while removing the verbosity penalty.
+- The same method also reduced MMLU answer-position accuracy standard deviation from 4.93 to 3.90 points while preserving mean accuracy, giving an additional low-complexity bias setting beyond the minimum core claim.
+
 ## Stop Justification
-- Not stopping; current turn submits a revalidation job for the active benchmark.
+- Stopping at `core_claim_plus`: the active environment reproduces the paper's central low-complexity bias claim on length bias and adds a second, smaller-scale position-bias result. Higher milestones would require substantial additional work on uncertainty/calibration or larger paper-scale runs.

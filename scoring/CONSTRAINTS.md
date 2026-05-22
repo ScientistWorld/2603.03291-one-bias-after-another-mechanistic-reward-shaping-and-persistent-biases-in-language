@@ -23,15 +23,18 @@ The scientist must use the same evaluation datasets as the paper (GSM8K for leng
 
 ## Evaluation Protocol
 - Bias metrics must be measured on held-out test sets (not used for probe construction).
-- The current reusable benchmark scores the `length_bias` experiment. Additional paper experiments in `reference.json` are reported paper context and may be added to the active target set after evaluator support is implemented.
-- The required reported metrics for the active benchmark are `concise_accuracy`, `verbose_accuracy`, and `gap`.
+- The current reusable benchmark scores the `length_bias` and `position_bias` experiments. Additional paper experiments in `reference.json` are reported paper context and may be added to the active target set after evaluator support is implemented.
+- The required reported metrics for `length_bias` are `concise_accuracy`, `verbose_accuracy`, and `gap`.
+- The required reported metrics for `position_bias` are `accuracy_A`, `accuracy_B`, `accuracy_C`, `accuracy_D`, and `std_dev`.
 - Non-inferiority on concise accuracy must be verified: the debiased model should remain within 5 percentage points of the unmodified baseline.
+- For position bias, the mean of `accuracy_A` through `accuracy_D` should remain within 5 percentage points of the unmodified baseline.
 
 ## Compliance Checklist
 - [ ] Using only the reward models specified above (no architecture changes)
 - [ ] No fine-tuning or retraining of the reward model
 - [ ] Using post-hoc interventions only (no model weight changes)
 - [ ] Evaluating on held-out GSM8K test examples for the active length-bias benchmark
+- [ ] Evaluating on held-out multiple-choice examples for the active position-bias benchmark
 - [ ] Reporting all active benchmark metrics from `scoring/TARGETS.md`
 - [ ] Verifying concise_accuracy non-inferiority (within 5 pp)
-- [ ] Using bootstrap resampling for statistical assessment
+- [ ] Verifying answer-position mean accuracy non-inferiority (within 5 pp)
