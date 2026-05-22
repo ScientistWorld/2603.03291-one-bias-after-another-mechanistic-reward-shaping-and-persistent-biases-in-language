@@ -65,6 +65,7 @@ ENV/
 .tox/
 .local/
 shared/
+shared_models/
 
 # Credentials — never commit
 .git-credentials
