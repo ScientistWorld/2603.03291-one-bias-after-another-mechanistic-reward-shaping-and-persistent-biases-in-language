@@ -23,4 +23,4 @@
 - Removed position bias from the active scored contract; it remains exploratory method code, not milestone evidence.
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `core_claim_plus`.
