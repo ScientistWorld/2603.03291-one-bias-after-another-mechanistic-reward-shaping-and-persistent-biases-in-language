@@ -330,4 +330,4 @@ Datasets: PlausibleQA, BIG-bench, GSM8K-MC, MMLU for bias evaluation; RewardBenc
 **Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim`.
