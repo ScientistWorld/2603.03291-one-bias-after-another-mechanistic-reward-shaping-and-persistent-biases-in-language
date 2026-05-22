@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry after fixing method/datasets circular import and fail-fast run script; run Skywork 0.6B held-out GSM8K length-bias mechanistic reward shaping test."
+notes: "Retry after fixing DiffMean probe tensor shapes; run Skywork 0.6B held-out GSM8K length-bias mechanistic reward shaping test."
