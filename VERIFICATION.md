@@ -2,31 +2,28 @@
 
 ## Initial Assessment
 
-The workspace had a working reproduction of the active length-bias claim and validated score artifacts. The claimed `core_claim_plus` milestone is justified by the full 200-example length-bias result plus independent train/test split scoring from the same raw artifact. The main reproducible score improves verbose accuracy from 74.5% to 85.5% while keeping concise accuracy within the 5 percentage-point constraint.
+The workspace started this final pass at `core_claim_plus` with a valid active length-bias reproduction. The claimed milestone is justified by the 200-example GSM8K length-bias run plus independent train/test split scoring from the same raw method artifact. The public result improves verbose accuracy from 74.5% to 85.5%, reduces absolute concise/verbose gap from 13.0 to 1.5 points, and keeps concise accuracy within the documented 5 percentage-point constraint.
 
 ## Issues Found
 
-- **Minor:** `briefing/problem.md`, `briefing/evaluation.md`, `scoring/CONSTRAINTS.md`, and `scoring/DIRECTION.md` contained solution-specific terms. These files are visible to from-scratch agents and should describe the task and allowed research scope without naming implementation details.
-- **Minor:** `eval/evaluate.py` had a solution-specific module docstring despite being in the method-agnostic evaluator tree.
-- **Minor:** Generated package artifacts (`torch.whl`, `wheels/`, `pypkgs/`) were left in the workspace root. `torch.whl` was tracked despite being a raw package artifact.
-- **Cosmetic:** A local ignored cache folder `shared_models/` had been used for a model symlink. The portable source of truth is already `scripts/download.sh`, so the custom cache folder was removed.
+- **Critical:** `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` defaulted to `skywork_qwen0.6b`, so a future scientist could run split scoring and silently get the paper-method key instead of their own method.
+- **Minor:** The signed `gap` metric had a nonzero score coefficient. Because negative gaps mean overcorrection, this could reward overshooting rather than true verbosity invariance.
+- **Minor:** Existing root metadata files (`README.md`, `manifest.json`, and `trajectory/` bookkeeping) are dirty in git status, but they are system/workflow artifacts outside the research gym files touched in this verification.
 
 ## Fixes Applied
 
-- Rewrote the method-agnostic briefing and scoring guidance to describe the reward-model bias task, metrics, constraints, and research boundaries without exposing the paper's algorithm.
-- Rewrote the evaluator docstring in `eval/evaluate.py` to be method-agnostic.
-- Removed root-level generated package/cache artifacts and the custom `shared_models/` cache.
-- Restored milestone bookkeeping to `core_claim_plus` in both `MILESTONES.md` and `action.yaml`, matching the starting claim and the split-score evidence.
-- Verified all committed code is free of `shared/` path references outside ignored downloads, and confirmed `scripts/download.sh` has portable fetches for the reward model, generator model, GSM8K, and MMLU.
-- Verified download endpoints: Hugging Face model config endpoints resolve, GSM8K GitHub raw endpoint returns 200, and the MMLU Berkeley archive returns 200.
-- Ran `python validate.py --compare`; all scoring and structure checks pass.
-- Ran `bash scripts/evaluate.sh skywork-qwen0.6b /home/user/outputs/method/raw_scores.json length_bias`; it rewrote `scoring/scores.json` with the expected active scores.
+- Changed `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` to infer method keys from `scoring/scores.json` by default, while retaining an optional explicit override for standalone raw artifacts.
+- Updated `scripts/run.sh` to rely on inferred method keys unless an override is supplied.
+- Set the active `length_bias.gap` coefficient to `0.0` and left `abs_gap` as the scored invariance constraint, so future methods are not rewarded for overcorrection.
+- Re-ran `bash scripts/evaluate_train.sh /home/user/outputs length_bias`, `bash scripts/evaluate_test.sh /home/user/outputs length_bias`, and `python3 validate.py --compare`; all checks passed, including the method-default check.
+- Verified download URLs with live requests: Hugging Face model APIs/configs, GSM8K GitHub raw files, and the Berkeley MMLU archive all returned 200.
+- Confirmed strict method-agnostic files (`briefing/problem.md`, `briefing/evaluation.md`, `scoring/EXPERIMENTS.md`) describe the problem and evaluation without exposing the paper method.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym for the active length-bias benchmark. Improve-mode agents can use the paper method and existing artifacts; from-scratch agents can use the cleaned problem/evaluation/scoring documents plus method-independent evaluator without seeing the implementation strategy in the problem definition.
+The workspace is ready to serve as a research gym for the active length-bias benchmark. Improve-mode agents can use the reproduced method and artifacts; from-scratch agents can use the problem definition, data, and method-independent evaluators without seeing solution details.
 
 - Milestone: core_claim_plus
 - Ready for gym use: yes
 - Confidence: high
-- Key limitation: active scoring covers length bias only; uncertainty and position remain documented but not accepted as active scored targets.
+- Key limitation: active scoring covers length bias only; uncertainty, position, and calibration remain paper-context reference entries rather than active reproduced targets.

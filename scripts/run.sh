@@ -14,7 +14,7 @@ set -euo pipefail
 cd /home/user
 
 ARTIFACT_ROOT="${1:-/home/user/outputs}"
-MODEL_KEY="${2:-skywork_qwen0.6b}"
+MODEL_KEYS="${2:-}"
 
 echo "=== Reproduction Run ==="
 echo "Artifact root: $ARTIFACT_ROOT"
@@ -23,8 +23,13 @@ bash scripts/reproduce.sh
 
 echo ""
 echo "=== Train/Test Split Evaluation ==="
-bash scripts/evaluate_train.sh "$ARTIFACT_ROOT" length_bias "$MODEL_KEY"
-bash scripts/evaluate_test.sh "$ARTIFACT_ROOT" length_bias "$MODEL_KEY"
+if [ -n "$MODEL_KEYS" ]; then
+    bash scripts/evaluate_train.sh "$ARTIFACT_ROOT" length_bias "$MODEL_KEYS"
+    bash scripts/evaluate_test.sh "$ARTIFACT_ROOT" length_bias "$MODEL_KEYS"
+else
+    bash scripts/evaluate_train.sh "$ARTIFACT_ROOT" length_bias
+    bash scripts/evaluate_test.sh "$ARTIFACT_ROOT" length_bias
+fi
 
 echo ""
 echo "=== Train Scores ==="

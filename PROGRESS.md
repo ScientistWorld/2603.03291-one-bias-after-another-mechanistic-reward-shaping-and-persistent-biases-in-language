@@ -14,7 +14,7 @@
 - Slimmed the container and fixed dependency setup to install Python packages through `uv pip install --system`.
 - Added portable `data/downloads/` paths with symlinks to existing local cached GSM8K, MMLU, and Skywork 0.6B reward model assets.
 - Added an explicit length-negative construction switch. After deterministic hand-written substitutes saturated, the active follow-up now generates local wrong worked solutions with Qwen2.5-1.5B-Instruct to better match the paper's generated correct/incorrect GSM8K responses.
-- Tightened packaging after audit: `scripts/run.sh` now produces the method artifact before split scoring, split evaluators accept an explicit model key instead of relying on stale public scores, the public evaluator emits all active length-bias constraint metrics, and the MMLU fallback no longer shadows Hugging Face `datasets`.
+- Tightened packaging after audit: `scripts/run.sh` now produces the method artifact before split scoring, split evaluators infer method keys from `scoring/scores.json` by default while still allowing an explicit override, the public evaluator emits all active length-bias constraint metrics, and the MMLU fallback no longer shadows Hugging Face `datasets`.
 
 ## Results
 
@@ -110,7 +110,7 @@ Validation rejected the position-bias result as an active scored target because 
 - Job `9e41dd32-9b0` showed that `perturbed_solution` also saturates. Added `data/generate_gsm8k_negatives.py` to create local Qwen2.5-1.5B-Instruct wrong-answer substitutes, plus paired model download support in `scripts/download.sh`.
 - Job `3763d04d-359` generated 100 wrong worked answers and produced a non-saturated length-bias result: baseline gap 14.0% to debiased gap 0.0%, with concise accuracy 88.0% to 86.0%.
 - Job `1aaa0d0d-5ca` generated 200 wrong worked answers and produced the active length score artifact: gap 13.0% to -1.5%. Its position-bias diagnostic reduced standard deviation from 4.93 to 3.90 with preserved mean accuracy, but validation rejected it as too far from the paper's metric magnitude.
-- Final packaging validation on 2026-05-22 08:07 passed `python validate.py --compare`, `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, shell syntax checks, and Python syntax checks. The public `scores.json` now includes `min_accuracy` and `abs_gap` alongside the headline accuracy and gap metrics.
+- Final packaging validation on 2026-05-22 08:11 passed `python validate.py --compare`, `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, shell syntax checks, and Python syntax checks. The public `scores.json` now includes `min_accuracy` and `abs_gap` alongside the headline accuracy and gap metrics, and the active rubric scores `abs_gap` rather than signed overcorrection.
 
 ## Deviations from Paper
 

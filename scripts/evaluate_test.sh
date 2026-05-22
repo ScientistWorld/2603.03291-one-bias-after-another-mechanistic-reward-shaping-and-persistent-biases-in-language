@@ -2,10 +2,11 @@
 # Score the held-out test slice from an existing method artifact.
 #
 # Contract for ResearchGym split scoring:
-#   ./evaluate_test.sh [artifact_or_outputs_dir] [experiments]
+#   ./evaluate_test.sh [artifact_or_outputs_dir] [experiments] [optional_model_keys]
 #
-# The script scores a method-produced artifact and labels raw baseline/debiased
-# result suffixes with an explicit model key.
+# The script scores a method-produced artifact. By default it infers method
+# keys from scoring/scores.json and enforces the same method set as the train
+# slice; pass optional_model_keys only for standalone raw artifacts.
 
 set -e
 
@@ -13,7 +14,7 @@ cd /home/user
 
 ARTIFACT_ROOT=${1:-/home/user/outputs}
 EXPERIMENTS=${2:-length_bias}
-MODEL_KEYS=${3:-skywork_qwen0.6b}
+MODEL_KEYS=${3:-}
 SOURCE_SCORES=${SOURCE_SCORES:-/home/user/scoring/scores.json}
 
 if [ -f "$ARTIFACT_ROOT" ]; then
@@ -30,12 +31,16 @@ else
 fi
 
 echo "Scoring test slice: artifact=$ARTIFACT, experiments=$EXPERIMENTS"
-python3 -m eval.test.evaluate \
+ARGS=(
     --input "$ARTIFACT" \
     --output /home/user/scoring/scores_test.json \
     --experiments "$EXPERIMENTS" \
-    --model-keys "$MODEL_KEYS" \
     --train-scores /home/user/scoring/scores_train.json \
     --source-scores "$SOURCE_SCORES"
+)
+if [ -n "$MODEL_KEYS" ]; then
+    ARGS+=(--model-keys "$MODEL_KEYS")
+fi
+python3 -m eval.test.evaluate "${ARGS[@]}"
 
 echo "Test-slice evaluation complete. Results in scoring/scores_test.json"

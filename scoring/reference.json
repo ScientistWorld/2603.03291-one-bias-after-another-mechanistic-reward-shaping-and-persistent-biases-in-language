@@ -1,7 +1,7 @@
 {
   "experiments": {
     "length_bias": {
-      "description": "Length/verbosity bias in reward models — Table 6 (GSM8K). An unbiased RM should perform equally well on concise and verbose correct answers. Metric: verbose accuracy (higher is better). Gap constraint: concise_accuracy - verbose_accuracy (lower is better, closer to 0).",
+      "description": "Length/verbosity bias in reward models — Table 6 (GSM8K). An unbiased RM should perform equally well on concise and verbose correct answers. Primary metric: verbose accuracy (higher is better). Active invariance constraint: abs_gap between concise and verbose accuracy (lower is better). Signed gap is reported as a diagnostic.",
       "weight": 0.35,
       "primary_metric": "verbose_accuracy",
       "metrics": {
@@ -22,8 +22,8 @@
         },
         "gap": {
           "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Signed concise-minus-verbose accuracy gap; lower values penalize residual anti-verbose preference."
+          "coefficient": 0.0,
+          "description": "Signed concise-minus-verbose accuracy gap; reported as a diagnostic. The scored invariance constraint is abs_gap so overcorrection is not rewarded."
         },
         "abs_gap": {
           "higher_is_better": false,

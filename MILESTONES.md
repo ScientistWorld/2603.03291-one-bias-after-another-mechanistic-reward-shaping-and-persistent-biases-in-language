@@ -43,5 +43,10 @@
 - Fixed final packaging issues found by audit: the submitted run script now regenerates the method artifact before evaluating it, split evaluation uses an explicit model key, and public scoring reports all active length-bias benefit and constraint metrics.
 - Revalidated the score contract with `python validate.py --compare`; the active result remains baseline gap 13.0 points to debiased absolute gap 1.5 points, with debiased minimum accuracy 84.0%.
 
+### [2026-05-22 08:11] - core_claim_plus
+- Final verifier changed the split wrappers to infer method keys from `scoring/scores.json` by default, so future methods are scored without a hardcoded paper-method name.
+- Adjusted the active length-bias rubric so signed `gap` is reported as a diagnostic while `abs_gap` carries the scored invariance constraint, preventing overcorrection from being rewarded.
+- Re-ran `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and `python validate.py --compare`; all structural and scoring checks passed.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

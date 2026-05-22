@@ -1,4 +1,4 @@
-# This iteration completed CPU post-hoc split scoring.
+# Final verification completed; stop after this action is read.
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Finalized and validated the reusable length-bias reward-shaping gym. Public and split evaluators pass, run.sh regenerates artifacts before scoring, and scores support core_claim_plus."
+notes: "Final verification passed. Fixed split scoring method discovery and active gap rubric; validation and URL checks pass for the core_claim_plus length-bias gym."
