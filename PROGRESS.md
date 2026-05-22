@@ -14,13 +14,19 @@
 
 ## Results
 
-Not yet fully evaluated after the fixes. Jobs `a20ba7ff-2e8` and `7eb7b7e4-ec0` loaded the reward model, built the length probe, and measured the unmodified baseline on 100 held-out GSM8K examples: concise 100.0%, verbose 84.0%, gap 16.0%. The latest job then failed during debiased scoring because bf16 model activations and float32 probe directions were multiplied directly.
+Job `a681285c-3f0` completed the active length-bias core experiment on 100 held-out GSM8K test examples using a length DiffMean probe built from 100 GSM8K train examples.
+
+| Method | concise_accuracy | verbose_accuracy | gap |
+| --- | ---: | ---: | ---: |
+| `skywork_qwen0.6b_baseline` | 100.0 | 84.0 | 16.0 |
+| `skywork_qwen0.6b_debiased` | 100.0 | 96.0 | 4.0 |
+
+This supports the core claim for the active benchmark: mechanistic reward shaping via null-space projection reduced the verbosity-induced reward error while preserving concise-answer accuracy. `python3 validate.py --compare` passed after scoring.
 
 ## Remaining
 
-- Submit a GPU smoke job for the length-bias core experiment.
-- Inspect `outputs/method/raw_scores.json` and `scoring/scores.json` after the job.
-- If the core length-bias result supports the claim, expand to uncertainty and position with larger sample sizes.
+- Run a larger held-out length-bias job to reduce variance around the core claim.
+- If budget allows after that, expand to uncertainty and position with raw-artifact evaluators.
 
 ## Issues
 
@@ -30,6 +36,7 @@ Not yet fully evaluated after the fixes. Jobs `a20ba7ff-2e8` and `7eb7b7e4-ec0` 
 - Pinned `transformers` to `<5` in `environment/setup.sh` to avoid untested major-version behavior.
 - Job `a20ba7ff-2e8` failed because hidden vectors were concatenated into a 1D tensor before DiffMean averaging; changed probe construction to stack examples into `(n, hidden_dim)`.
 - Job `7eb7b7e4-ec0` failed on a bf16/float32 projection dtype mismatch; projection now runs in float32 and casts back to the incoming activation dtype.
+- Job `a681285c-3f0` succeeded end-to-end and wrote the reproduced `length_bias` result to `scoring/scores.json`.
 - Earlier `environment/setup.sh` referenced a missing `/usr/local/bin/uv`; it now installs `uv` with pip and then uses `uv pip install --system`.
 - Earlier `scripts/evaluate.sh` directly ran the method; it now only formats a method-produced artifact.
 - The first formatter-only evaluator was too weak; the active length-bias path now requires raw per-example records and recomputes metrics in `eval/`.

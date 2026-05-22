@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Retry after fixing bf16/float32 projection dtype handling; run Skywork 0.6B held-out GSM8K length-bias mechanistic reward shaping test."
+milestone: core_claim
+notes: "Core claim reproduced on 100 held-out GSM8K examples; run a larger 200-probe/200-eval length-bias validation job."

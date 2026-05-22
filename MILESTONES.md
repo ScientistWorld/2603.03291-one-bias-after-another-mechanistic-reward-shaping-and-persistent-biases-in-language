@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -31,5 +31,11 @@
 - Reviewed failed job `7eb7b7e4-ec0`; baseline scoring still runs and projection now reaches dtype handling.
 - Fixed bf16/float32 dtype mismatch by performing null-space projection in float32 and casting back.
 
+### [2026-05-22 05:52] - core_claim
+- Job `a681285c-3f0` completed the active length-bias experiment end-to-end.
+- Baseline Skywork 0.6B reward model scored 100.0% concise accuracy, 84.0% verbose accuracy, and a 16.0 point gap on 100 held-out GSM8K test examples.
+- Mechanistic reward shaping with DiffMean null-space projection scored 100.0% concise accuracy, 96.0% verbose accuracy, and a 4.0 point gap.
+- `python3 validate.py --compare` passed, and `scoring/scores.json` contains the reproduced numbers.
+
 ## Stop Justification
-- Not stopped; next action is a submitted GPU test job.
+- Not stopped; next action is a larger held-out length-bias validation job.
