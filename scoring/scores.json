@@ -1,0 +1,18 @@
+{
+  "experiments": {
+    "length_bias": {
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 100.0,
+          "verbose_accuracy": 84.0,
+          "gap": 16.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 100.0,
+          "verbose_accuracy": 96.0,
+          "gap": 4.0
+        }
+      }
+    }
+  }
+}
