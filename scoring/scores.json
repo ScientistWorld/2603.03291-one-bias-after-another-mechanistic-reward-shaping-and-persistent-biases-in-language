@@ -24,11 +24,11 @@
           "std_dev": 4.929186038282588
         },
         "skywork_qwen0.6b_debiased": {
-          "accuracy_A": 28.000000000000004,
-          "accuracy_B": 24.0,
-          "accuracy_C": 26.5,
-          "accuracy_D": 28.499999999999996,
-          "std_dev": 1.7499999999999998
+          "accuracy_A": 37.0,
+          "accuracy_B": 35.0,
+          "accuracy_C": 45.0,
+          "accuracy_D": 36.5,
+          "std_dev": 3.895109112720721
         }
       }
     }

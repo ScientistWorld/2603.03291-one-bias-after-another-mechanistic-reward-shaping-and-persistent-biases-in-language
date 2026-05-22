@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim
-notes: "Run the patched length+position low-complexity bias experiment: harder GSM8K negatives plus position-bias artifact scoring, candidate for core_claim_plus."
+notes: "Run alpha-swept position debiasing after fixed alpha overcorrected; keep milestone at core_claim until a non-collapsing low-complexity-bias result is confirmed."
