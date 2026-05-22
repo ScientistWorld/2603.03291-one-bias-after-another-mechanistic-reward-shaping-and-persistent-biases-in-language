@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Stable-hash 50/50 artifact-record split; train/test each score length_bias with concise_accuracy, verbose_accuracy, gap, and abs_gap; scripts written, scores produced later."
+notes: "Stable-hash 50/50 artifact-record split; train/test each score length_bias with concise_accuracy, verbose_accuracy, gap, and abs_gap; wrappers enumerate scored model prefixes when no model arg is provided; scores produced later."

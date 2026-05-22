@@ -168,6 +168,48 @@ def parse_raw_key(raw_key):
     return None, None
 
 
+def raw_suffixes(raw, experiments):
+    allowed = set(experiments) if experiments else None
+    suffixes = []
+    for raw_key in raw:
+        experiment, suffix = parse_raw_key(raw_key)
+        if experiment is None:
+            continue
+        if allowed is not None and experiment not in allowed:
+            continue
+        suffixes.append(suffix)
+    return sorted(set(suffixes), key=len, reverse=True)
+
+
+def infer_model_keys(raw, experiments, scores_path):
+    suffixes = raw_suffixes(raw, experiments)
+    if not suffixes or not os.path.exists(scores_path):
+        raise ValueError(
+            "Could not infer model keys. Pass an explicit model argument or "
+            "provide scoring/scores.json with method results."
+        )
+
+    with open(scores_path) as f:
+        scores = json.load(f)
+
+    model_keys = set()
+    for payload in scores.get("experiments", {}).values():
+        results = payload.get("results", {}) if isinstance(payload, dict) else {}
+        for method_name in results:
+            for suffix in suffixes:
+                marker = f"_{suffix}"
+                if method_name.endswith(marker):
+                    model_keys.add(method_name[:-len(marker)])
+                    break
+
+    if not model_keys:
+        raise ValueError(
+            "No scoring/scores.json method keys matched the raw artifact "
+            "suffixes. Pass an explicit model argument."
+        )
+    return sorted(model_keys)
+
+
 def metrics_for_experiment(experiment, result):
     records = select_slice(result.get("records", []))
     if experiment == "length_bias":
@@ -179,24 +221,29 @@ def metrics_for_experiment(experiment, result):
     return numeric_metrics(result)
 
 
-def format_scores(raw, model_key, experiments):
+def format_scores(raw, model_keys, experiments):
     allowed = set(experiments) if experiments else None
     formatted = {}
-    for raw_key, result in sorted(raw.items()):
-        experiment, suffix = parse_raw_key(raw_key)
-        if experiment is None:
-            continue
-        if allowed is not None and experiment not in allowed:
-            continue
-        method_name = f"{model_key}_{suffix}"
-        formatted.setdefault(experiment, {"slice": SLICE_NAME, "results": {}})
-        formatted[experiment]["results"][method_name] = metrics_for_experiment(
-            experiment,
-            result,
-        )
+    for model_key in model_keys:
+        for raw_key, result in sorted(raw.items()):
+            experiment, suffix = parse_raw_key(raw_key)
+            if experiment is None:
+                continue
+            if allowed is not None and experiment not in allowed:
+                continue
+            method_name = f"{model_key}_{suffix}"
+            formatted.setdefault(experiment, {"slice": SLICE_NAME, "results": {}})
+            formatted[experiment]["results"][method_name] = metrics_for_experiment(
+                experiment,
+                result,
+            )
 
     return {
-        "metadata": {"slice": SLICE_NAME, "split": "stable_hash_50_50"},
+        "metadata": {
+            "slice": SLICE_NAME,
+            "split": "stable_hash_50_50",
+            "model_keys": model_keys,
+        },
         "experiments": formatted,
     }
 
@@ -205,7 +252,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", default="/home/user/outputs/method/raw_scores.json")
     parser.add_argument("--output", default="/home/user/scoring/scores_train.json")
-    parser.add_argument("--model", default="skywork-qwen0.6b")
+    parser.add_argument("--model")
+    parser.add_argument("--model-keys", default="")
+    parser.add_argument("--source-scores", default="/home/user/scoring/scores.json")
     parser.add_argument(
         "--experiments",
         default="length_bias",
@@ -217,7 +266,14 @@ def main():
         raw = json.load(f)
 
     experiments = [item.strip() for item in args.experiments.split(",") if item.strip()]
-    scores = format_scores(raw, model_to_key(args.model), experiments)
+    if args.model_keys:
+        model_keys = [item.strip() for item in args.model_keys.split(",") if item.strip()]
+    elif args.model:
+        model_keys = [model_to_key(args.model)]
+    else:
+        model_keys = infer_model_keys(raw, experiments, args.source_scores)
+
+    scores = format_scores(raw, model_keys, experiments)
     os.makedirs(os.path.dirname(args.output), exist_ok=True)
     with open(args.output, "w") as f:
         json.dump(scores, f, indent=2)
