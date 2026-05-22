@@ -27,9 +27,20 @@ Job `02bdf13a-643` also ran an exploratory uncertainty-bias setting. It moved al
 
 This supports the validated core claim for length bias only: mechanistic reward shaping via null-space projection reduced the verbosity-induced reward error while preserving concise-answer accuracy. `python3 validate.py --compare` passes after removing the insufficient uncertainty score from the final score contract.
 
+Continuation job `3a288ec0-00d` ran the harder length-negative construction plus position bias. It completed successfully, but it did not justify a higher milestone:
+
+| Experiment | Baseline | Debiased | Assessment |
+| --- | ---: | ---: | --- |
+| length gap | 0.0 | 0.0 | saturated, no measurable bias to correct |
+| position std_dev | 4.93 | 1.75 | variance improved |
+| position mean accuracy | 38.1 | 26.8 | unacceptable collapse |
+
+Because fixed alpha `1.0` overcorrected position bias, the next job runs a position alpha sweep and selects the lowest-variance candidate that remains within 5 percentage points of baseline mean accuracy.
+
 ## Remaining
 
 - A pending job will rerun length bias with the harder GSM8K negative construction and add position bias scoring. If both produce plausible improvements, the workspace can move to `core_claim_plus`.
+- A pending job will sweep position projection strengths to avoid the accuracy collapse observed in job `3a288ec0-00d`.
 - Uncertainty and calibration remain paper-context entries in `reference.json`, but they are not active scored targets.
 - A higher milestone beyond `core_claim_plus` would require improving the uncertainty setup enough to match the paper within validation tolerance or adding honest raw-record scoring for calibration.
 
@@ -49,6 +60,7 @@ This supports the validated core claim for length bias only: mechanistic reward 
 - The first formatter-only evaluator was too weak; the active length-bias path now requires raw per-example records and recomputes metrics in `eval/`.
 - Heavy model inference has not been run on the login node.
 - Continuation audit found that the previous length-bias task was likely too easy because the incorrect response was a short numeric perturbation. The dataset builder now creates same-style worked incorrect responses before the next submitted run.
+- Job `3a288ec0-00d` showed that making GSM8K negatives same-style removed the measurable length artifact entirely. This is more honest than the prior easy setup, but it means length no longer supports an expanded milestone under the current synthetic construction.
 
 ## Deviations from Paper
 

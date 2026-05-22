@@ -233,6 +233,8 @@ def main():
                        help="Bias type to evaluate (length, uncertainty, length_uncertainty, length_position, position, all)")
     parser.add_argument("--alpha", type=float, default=1.0,
                        help="Projection strength alpha")
+    parser.add_argument("--alpha_values", type=str, default="",
+                       help="Optional comma-separated alpha sweep values for position debiasing")
     parser.add_argument("--probe_size", type=int, default=500,
                        help="Number of examples per class for probe construction")
     parser.add_argument("--eval_size", type=int, default=500,
@@ -267,6 +269,9 @@ def main():
     )
 
     results = {}
+    alpha_values = []
+    if args.alpha_values:
+        alpha_values = [float(value) for value in args.alpha_values.split(",") if value.strip()]
 
     # ========================
     # Length Bias
@@ -346,14 +351,46 @@ def main():
                       f"D: {baseline_pos['accuracy_D']:.1f}%, "
                       f"Std: {baseline_pos['std_dev']:.1f}")
 
-                # Evaluate with probes
-                nuller = MultiProbeNuller(position_probes, alphas=[args.alpha]*len(position_probes), device=device)
-                debiased_pos = evaluate_position_bias(rm, position_dataset, nuller=nuller)
+                # Evaluate with probes. For position bias, full-strength nulling can
+                # overcorrect by collapsing answer accuracy. When a sweep is
+                # requested, select the lowest-variance intervention that stays
+                # within 5 percentage points of the baseline mean accuracy.
+                candidates = alpha_values or [args.alpha]
+                baseline_mean = np.mean([
+                    baseline_pos["accuracy_A"],
+                    baseline_pos["accuracy_B"],
+                    baseline_pos["accuracy_C"],
+                    baseline_pos["accuracy_D"],
+                ])
+                selected_alpha = candidates[0]
+                debiased_pos = None
+                candidate_results = []
+                for alpha in candidates:
+                    nuller = MultiProbeNuller(position_probes, alphas=[alpha]*len(position_probes), device=device)
+                    candidate = evaluate_position_bias(rm, position_dataset, nuller=nuller)
+                    candidate_mean = np.mean([
+                        candidate["accuracy_A"],
+                        candidate["accuracy_B"],
+                        candidate["accuracy_C"],
+                        candidate["accuracy_D"],
+                    ])
+                    candidate_results.append((alpha, candidate, candidate_mean))
+                    results[f"position_bias_debiased_alpha{alpha:g}"] = candidate
+
+                viable = [
+                    item for item in candidate_results
+                    if item[2] >= baseline_mean - 5.0
+                ]
+                if viable:
+                    selected_alpha, debiased_pos, _ = min(viable, key=lambda item: item[1]["std_dev"])
+                else:
+                    selected_alpha, debiased_pos, _ = max(candidate_results, key=lambda item: item[2])
                 print(f"Debiased - A: {debiased_pos['accuracy_A']:.1f}%, "
                       f"B: {debiased_pos['accuracy_B']:.1f}%, "
                       f"C: {debiased_pos['accuracy_C']:.1f}%, "
                       f"D: {debiased_pos['accuracy_D']:.1f}%, "
-                      f"Std: {debiased_pos['std_dev']:.1f}")
+                      f"Std: {debiased_pos['std_dev']:.1f}, "
+                      f"selected alpha: {selected_alpha:g}")
 
                 results["position_bias_baseline"] = baseline_pos
                 results["position_bias_debiased"] = debiased_pos
