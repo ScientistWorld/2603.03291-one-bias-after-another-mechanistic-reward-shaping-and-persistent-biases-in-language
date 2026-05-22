@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "stable_hash_50_50 split; 10 train metrics, 10 test metrics over length_bias; train/test keys match and scores differ nontrivially; no nulls; position omitted because frozen artifact uses a different dataset surface than reference.json primary values."
+notes: "Removed committed shared model copy, moved HF cache paths off shared/, and verified public download endpoints plus validator."
