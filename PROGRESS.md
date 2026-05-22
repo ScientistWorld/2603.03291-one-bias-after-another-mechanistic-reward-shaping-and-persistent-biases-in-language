@@ -14,7 +14,7 @@
 
 ## Results
 
-Not yet fully evaluated after the fixes. Job `a20ba7ff-2e8` loaded the reward model, built the length probe, and measured the unmodified baseline on 100 held-out GSM8K examples: concise 100.0%, verbose 84.0%, gap 16.0%. It then failed during debiased scoring because probe tensors had been flattened into a scalar DiffMean direction.
+Not yet fully evaluated after the fixes. Jobs `a20ba7ff-2e8` and `7eb7b7e4-ec0` loaded the reward model, built the length probe, and measured the unmodified baseline on 100 held-out GSM8K examples: concise 100.0%, verbose 84.0%, gap 16.0%. The latest job then failed during debiased scoring because bf16 model activations and float32 probe directions were multiplied directly.
 
 ## Remaining
 
@@ -29,6 +29,7 @@ Not yet fully evaluated after the fixes. Job `a20ba7ff-2e8` loaded the reward mo
 - `scripts/run.sh` now uses `set -euo pipefail` so missing method artifacts fail at the original error instead of continuing into evaluation.
 - Pinned `transformers` to `<5` in `environment/setup.sh` to avoid untested major-version behavior.
 - Job `a20ba7ff-2e8` failed because hidden vectors were concatenated into a 1D tensor before DiffMean averaging; changed probe construction to stack examples into `(n, hidden_dim)`.
+- Job `7eb7b7e4-ec0` failed on a bf16/float32 projection dtype mismatch; projection now runs in float32 and casts back to the incoming activation dtype.
 - Earlier `environment/setup.sh` referenced a missing `/usr/local/bin/uv`; it now installs `uv` with pip and then uses `uv pip install --system`.
 - Earlier `scripts/evaluate.sh` directly ran the method; it now only formats a method-produced artifact.
 - The first formatter-only evaluator was too weak; the active length-bias path now requires raw per-example records and recomputes metrics in `eval/`.

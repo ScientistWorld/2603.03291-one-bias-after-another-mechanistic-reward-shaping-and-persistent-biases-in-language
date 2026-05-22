@@ -60,15 +60,17 @@ class DiffMeanProbe:
         h = h.to(self.device)
 
         # Flatten to 2D for projection, restore shape afterward
+        orig_dtype = h.dtype
         orig_shape = h.shape
-        h_flat = h.reshape(-1, h.shape[-1])
+        h_flat = h.reshape(-1, h.shape[-1]).float()
+        p = self.p.float()
 
         # Null-space projection: remove component along probe direction
-        dot = (h_flat @ self.p)  # (N,)
-        projection = alpha * dot.unsqueeze(-1) * self.p  # (N, hidden_dim)
+        dot = (h_flat @ p)  # (N,)
+        projection = alpha * dot.unsqueeze(-1) * p  # (N, hidden_dim)
         h_null_flat = h_flat - projection
 
-        return h_null_flat.reshape(orig_shape)
+        return h_null_flat.reshape(orig_shape).to(orig_dtype)
 
     @classmethod
     def from_pairs(cls, pairs: List[Tuple[torch.Tensor, torch.Tensor]],
@@ -167,11 +169,13 @@ class MultiProbeNuller:
 
     def _project_single(self, h: torch.Tensor, p: torch.Tensor, alpha: float) -> torch.Tensor:
         """Apply null-space projection with a single direction."""
+        orig_dtype = h.dtype
         orig_shape = h.shape
-        h_flat = h.reshape(-1, h.shape[-1])
+        h_flat = h.reshape(-1, h.shape[-1]).float()
+        p = p.float()
         dot = (h_flat @ p).unsqueeze(-1)
         projection = alpha * dot * p
-        return (h_flat - projection).reshape(orig_shape)
+        return (h_flat - projection).reshape(orig_shape).to(orig_dtype)
 
 
 def build_length_probe(rm, tokenizer, dataset, device: str = "cuda",

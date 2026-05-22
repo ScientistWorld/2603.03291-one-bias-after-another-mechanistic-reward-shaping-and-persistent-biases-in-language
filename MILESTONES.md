@@ -27,5 +27,9 @@
 - Reviewed failed job `a20ba7ff-2e8`; model loading, probe construction, and baseline scoring ran.
 - Fixed flattened DiffMean tensors by stacking hidden-state examples before averaging.
 
+### [2026-05-22 05:48] - none
+- Reviewed failed job `7eb7b7e4-ec0`; baseline scoring still runs and projection now reaches dtype handling.
+- Fixed bf16/float32 dtype mismatch by performing null-space projection in float32 and casting back.
+
 ## Stop Justification
 - Not stopped; next action is a submitted GPU test job.
