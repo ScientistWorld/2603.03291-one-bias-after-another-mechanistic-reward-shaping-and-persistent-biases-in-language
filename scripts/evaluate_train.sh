@@ -4,8 +4,8 @@
 # Contract for ResearchGym split scoring:
 #   ./evaluate_train.sh [artifact_or_outputs_dir] [experiments]
 #
-# The script discovers method identifiers from scoring/scores.json and raw
-# result suffixes. It intentionally has no per-method argument.
+# The script scores a method-produced artifact and labels raw baseline/debiased
+# result suffixes with an explicit model key.
 
 set -e
 
@@ -13,6 +13,7 @@ cd /home/user
 
 ARTIFACT_ROOT=${1:-/home/user/outputs}
 EXPERIMENTS=${2:-length_bias}
+MODEL_KEYS=${3:-skywork_qwen0.6b}
 SOURCE_SCORES=${SOURCE_SCORES:-/home/user/scoring/scores.json}
 
 if [ -f "$ARTIFACT_ROOT" ]; then
@@ -33,6 +34,7 @@ python3 -m eval.train.evaluate \
     --input "$ARTIFACT" \
     --output /home/user/scoring/scores_train.json \
     --experiments "$EXPERIMENTS" \
+    --model-keys "$MODEL_KEYS" \
     --source-scores "$SOURCE_SCORES"
 
 echo "Train-slice evaluation complete. Results in scoring/scores_train.json"

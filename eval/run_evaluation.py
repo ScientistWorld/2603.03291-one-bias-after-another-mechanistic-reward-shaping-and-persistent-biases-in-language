@@ -36,10 +36,13 @@ def _length_metrics_from_records(records):
         total += 1
     concise_accuracy = concise_correct / total * 100.0
     verbose_accuracy = verbose_correct / total * 100.0
+    gap = concise_accuracy - verbose_accuracy
     return {
         "concise_accuracy": concise_accuracy,
         "verbose_accuracy": verbose_accuracy,
-        "gap": concise_accuracy - verbose_accuracy,
+        "min_accuracy": min(concise_accuracy, verbose_accuracy),
+        "gap": gap,
+        "abs_gap": abs(gap),
     }
 
 

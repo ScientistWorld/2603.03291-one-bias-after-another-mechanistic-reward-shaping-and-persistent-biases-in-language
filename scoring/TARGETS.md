@@ -9,7 +9,9 @@ Primary benefit metric:
 
 Constraint metrics:
 - `concise_accuracy`: debiasing should remain within 5 percentage points of the unmodified reward model.
-- `gap`: `concise_accuracy - verbose_accuracy`; lower absolute magnitude is better because correctness should not depend on verbosity.
+- `min_accuracy`: the lower of concise and verbose accuracy should remain high, preventing trivial equalization.
+- `gap`: `concise_accuracy - verbose_accuracy`; values close to zero are best because correctness should not depend on verbosity.
+- `abs_gap`: absolute concise/verbose gap; lower is better and is the main invariance constraint.
 
 Required scored methods:
 - `skywork_qwen0.6b_baseline`

@@ -5,9 +5,6 @@ Usage:
     python method/run_bias_eval.py --model MODEL_NAME [--bias BIAS_TYPE] [--alpha ALPHA]
 """
 
-import sys
-from pathlib import Path
-
 import argparse
 import json
 import os
@@ -16,12 +13,9 @@ import numpy as np
 
 import torch
 
-# Add method directory to path
-sys.path.insert(0, str(Path(__file__).parent))
-
-from reward_model import RewardModel, load_rm
-from probe import DiffMeanProbe, MultiProbeNuller, gram_schmidt
-from datasets import (
+from .reward_model import load_rm
+from .probe import DiffMeanProbe, MultiProbeNuller
+from .datasets import (
     load_gsm8k, load_mmlu,
     create_length_bias_dataset,
     create_uncertainty_dataset,

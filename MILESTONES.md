@@ -39,5 +39,9 @@
 - The held-out split shows the same effect: baseline gap 10.0 points, debiased gap 0.0 points, and concise accuracy 85.0% to 84.0%.
 - Cleaned method-agnostic documentation so from-scratch agents see the problem and metrics without solution details.
 
+### [2026-05-22 08:07] - core_claim_plus
+- Fixed final packaging issues found by audit: the submitted run script now regenerates the method artifact before evaluating it, split evaluation uses an explicit model key, and public scoring reports all active length-bias benefit and constraint metrics.
+- Revalidated the score contract with `python validate.py --compare`; the active result remains baseline gap 13.0 points to debiased absolute gap 1.5 points, with debiased minimum accuracy 84.0%.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.
