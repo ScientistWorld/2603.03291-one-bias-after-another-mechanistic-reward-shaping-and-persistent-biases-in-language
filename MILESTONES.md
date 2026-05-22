@@ -18,5 +18,10 @@
 ### [2026-05-22 05:12] - none
 - Fixed a scheduler portability failure by switching `container.def` from `nvcr.io/nvidia/cuda` to Docker Hub `nvidia/cuda`.
 
+### [2026-05-22 05:30] - none
+- Reviewed failed job `ee903250-b60`; environment setup succeeded but method import failed.
+- Fixed circular import caused by `method/datasets.py` shadowing Hugging Face `datasets`.
+- Added fail-fast shell behavior to `scripts/run.sh` and pinned Transformers below version 5.
+
 ## Stop Justification
 - Not stopped; next action is a submitted GPU test job.

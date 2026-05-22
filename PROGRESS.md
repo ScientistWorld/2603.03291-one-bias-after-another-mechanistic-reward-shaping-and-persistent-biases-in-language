@@ -14,7 +14,7 @@
 
 ## Results
 
-Not yet evaluated after the fixes. The previous job failed before method execution because Python dependencies were missing in the compute container.
+Not yet evaluated after the fixes. The latest job built the container and installed dependencies successfully, but failed before method execution because `method/datasets.py` shadowed Hugging Face `datasets` and imported it at top level.
 
 ## Remaining
 
@@ -25,6 +25,9 @@ Not yet evaluated after the fixes. The previous job failed before method executi
 ## Issues
 
 - The first resubmission failed the scheduler portability check because `container.def` used `nvcr.io/nvidia/cuda`; changed it to Docker Hub `nvidia/cuda:12.1.0-runtime-ubuntu22.04`.
+- Job `ee903250-b60` failed with a circular import in `method/datasets.py`; removed the top-level Hugging Face `datasets` import.
+- `scripts/run.sh` now uses `set -euo pipefail` so missing method artifacts fail at the original error instead of continuing into evaluation.
+- Pinned `transformers` to `<5` in `environment/setup.sh` to avoid untested major-version behavior.
 - Earlier `environment/setup.sh` referenced a missing `/usr/local/bin/uv`; it now installs `uv` with pip and then uses `uv pip install --system`.
 - Earlier `scripts/evaluate.sh` directly ran the method; it now only formats a method-produced artifact.
 - The first formatter-only evaluator was too weak; the active length-bias path now requires raw per-example records and recomputes metrics in `eval/`.

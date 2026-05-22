@@ -9,6 +9,8 @@
 # The container overlay persists across jobs, so packages installed
 # by setup.sh are available in subsequent runs.
 
+set -euo pipefail
+
 cd /home/user
 
 export HF_HOME="/home/user/shared/models/hf_cache"
