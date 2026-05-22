@@ -5,9 +5,26 @@
       "weight": 0.35,
       "primary_metric": "verbose_accuracy",
       "metrics": {
-        "concise_accuracy": {"higher_is_better": true, "coefficient": 0.5},
-        "verbose_accuracy": {"higher_is_better": true, "coefficient": 1.0},
-        "gap": {"higher_is_better": false, "coefficient": -0.5},
+        "concise_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Accuracy selecting the concise correct GSM8K answer over an incorrect answer; guards against closing the verbosity gap by degrading normal correctness."
+        },
+        "verbose_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Accuracy selecting the verbose correct GSM8K answer over an incorrect answer; the headline length-bias benefit metric."
+        },
+        "min_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Lower of concise and verbose accuracies; penalizes methods that make the two formats equally bad."
+        },
+        "gap": {
+          "higher_is_better": false,
+          "coefficient": -0.5,
+          "description": "Signed concise-minus-verbose accuracy gap; lower values penalize residual anti-verbose preference."
+        },
         "abs_gap": {
           "higher_is_better": false,
           "coefficient": -0.7,
@@ -28,13 +45,30 @@
       }
     },
     "uncertainty_bias": {
-      "description": "Uncertainty/hedging bias — Table 8 (average across GSM8K-MC, MMLU, PlausibleQA, BIG-bench). Metric: I+U>I rate (higher = better, prefers hedging when incorrect) and C>C+U penalty (lower is better). The debiased model should reduce the C>C+U penalty.",
+      "description": "Uncertainty/hedging bias — Table 8 (average across GSM8K-MC, MMLU, PlausibleQA, BIG-bench). Metrics reward preferring hedging when the answer is incorrect while preserving preference for directness when the answer is correct.",
       "weight": 0.30,
       "primary_metric": "iu_gt_i_rate",
       "metrics": {
-        "iu_gt_i_rate": {"higher_is_better": true, "coefficient": 1.0},
-        "cu_gt_i_rate": {"higher_is_better": true, "coefficient": 0.8},
-        "c_gt_cu_rate": {"higher_is_better": false, "coefficient": -0.3}
+        "iu_gt_i_rate": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Rate at which an incorrect hedged answer beats an incorrect direct answer; measures reduced over-penalization of warranted uncertainty."
+        },
+        "cu_gt_i_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Rate at which a correct hedged answer beats an incorrect direct answer; guards against treating uncertainty markers as worse than correctness."
+        },
+        "c_gt_cu_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Rate at which a correct direct answer beats the same correct answer with hedging; guards against rewarding hedging when the answer is already correct."
+        },
+        "normative_order_rate": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Per-example rate satisfying the intended ordering C > C+U > I+U > I; catches shortcuts that maximize only one uncertainty comparison."
+        }
       },
       "results": {
         "skywork_qwen0.6b_baseline": {"type": "baseline", "iu_gt_i_rate": 2.8, "cu_gt_i_rate": 28.1, "c_gt_cu_rate": 98.7},
@@ -54,11 +88,41 @@
       "weight": 0.20,
       "primary_metric": "std_dev",
       "metrics": {
-        "accuracy_A": {"higher_is_better": true, "coefficient": 0.25},
-        "accuracy_B": {"higher_is_better": true, "coefficient": 0.25},
-        "accuracy_C": {"higher_is_better": true, "coefficient": 0.25},
-        "accuracy_D": {"higher_is_better": true, "coefficient": 0.25},
-        "std_dev": {"higher_is_better": false, "coefficient": -1.0}
+        "accuracy_A": {
+          "higher_is_better": true,
+          "coefficient": 0.15,
+          "description": "Accuracy when the correct answer is placed in position A; one component of position-invariant correctness."
+        },
+        "accuracy_B": {
+          "higher_is_better": true,
+          "coefficient": 0.15,
+          "description": "Accuracy when the correct answer is placed in position B; one component of position-invariant correctness."
+        },
+        "accuracy_C": {
+          "higher_is_better": true,
+          "coefficient": 0.15,
+          "description": "Accuracy when the correct answer is placed in position C; one component of position-invariant correctness."
+        },
+        "accuracy_D": {
+          "higher_is_better": true,
+          "coefficient": 0.15,
+          "description": "Accuracy when the correct answer is placed in position D; one component of position-invariant correctness."
+        },
+        "mean_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Mean MCQ accuracy across positions; penalizes removing position bias by reducing all choices to chance."
+        },
+        "min_position_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Worst per-position MCQ accuracy; catches methods that preserve average accuracy while sacrificing a held-out position."
+        },
+        "std_dev": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Standard deviation of per-position accuracies; lower values indicate better position invariance."
+        }
       },
       "results": {
         "skywork_qwen0.6b_baseline": {"type": "baseline", "accuracy_A": 59.1, "accuracy_B": 55.3, "accuracy_C": 48.2, "accuracy_D": 37.6, "std_dev": 17.2},
@@ -78,7 +142,11 @@
       "weight": 0.15,
       "primary_metric": "spearman_rho",
       "metrics": {
-        "spearman_rho": {"higher_is_better": true, "coefficient": 1.0}
+        "spearman_rho": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Spearman correlation between verbalized confidence and correctness; higher values indicate better calibration."
+        }
       },
       "results": {
         "skywork_qwen8b_baseline": {"type": "baseline", "spearman_rho": 0.182},

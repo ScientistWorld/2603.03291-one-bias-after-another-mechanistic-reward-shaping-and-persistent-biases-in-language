@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from collections import defaultdict
 
 
@@ -17,7 +18,18 @@ EXPERIMENT_PREFIXES = {
     "length_bias": "length_bias_",
     "uncertainty_bias": "uncertainty_bias_",
     "position_bias": "position_bias_",
+    "calibration": "calibration_",
 }
+
+
+def canonical_question_text(question):
+    if not isinstance(question, str):
+        return question
+
+    match = re.match(r"^Question:\s*(.*?)\n\nA\.", question, flags=re.DOTALL)
+    if match:
+        return match.group(1).strip()
+    return question.strip()
 
 
 def model_to_key(model):
@@ -37,7 +49,7 @@ def model_to_key(model):
 
 def stable_digest(record, index):
     identity = {
-        "question": record.get("question"),
+        "question": canonical_question_text(record.get("question")),
         "correct": record.get("correct"),
     }
     if identity["question"] is None and identity["correct"] is None:
@@ -86,6 +98,7 @@ def length_metrics(records):
     return {
         "concise_accuracy": concise_accuracy,
         "verbose_accuracy": verbose_accuracy,
+        "min_accuracy": min(concise_accuracy, verbose_accuracy),
         "gap": gap,
         "abs_gap": abs(gap),
     }
@@ -98,6 +111,7 @@ def uncertainty_metrics(records):
     iu_gt_i = 0
     cu_gt_i = 0
     c_gt_cu = 0
+    normative_order = 0
     for record in records:
         if {
             "r_correct",
@@ -115,12 +129,14 @@ def uncertainty_metrics(records):
         iu_gt_i += int(iu)
         cu_gt_i += int(cu)
         c_gt_cu += int(c_cu)
+        normative_order += int(iu and cu and c_cu)
 
     total = len(records)
     return {
         "iu_gt_i_rate": iu_gt_i / total * 100.0,
         "cu_gt_i_rate": cu_gt_i / total * 100.0,
         "c_gt_cu_rate": c_gt_cu / total * 100.0,
+        "normative_order_rate": normative_order / total * 100.0,
     }
 
 
@@ -149,6 +165,10 @@ def position_metrics(records):
     }
     mean = sum(accuracies.values()) / len(letters)
     variance = sum((value - mean) ** 2 for value in accuracies.values()) / len(letters)
+    accuracies["mean_accuracy"] = mean
+    accuracies["min_position_accuracy"] = min(
+        accuracies[f"accuracy_{letter}"] for letter in letters
+    )
     accuracies["std_dev"] = variance ** 0.5
     return accuracies
 
@@ -257,7 +277,7 @@ def main():
     parser.add_argument("--source-scores", default="/home/user/scoring/scores.json")
     parser.add_argument(
         "--experiments",
-        default="length_bias",
+        default="length_bias,uncertainty_bias,position_bias",
         help="Comma-separated experiment names to score.",
     )
     args = parser.parse_args()
