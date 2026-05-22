@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Stable-hash 50/50 artifact-record split; train/test each score length_bias with concise_accuracy, verbose_accuracy, gap, and abs_gap; wrappers enumerate scored model prefixes when no model arg is provided; scores produced later."
+notes: ""
