@@ -129,8 +129,8 @@ def build_length_probe_data(rm, gsm8k_data, device, probe_size=500):
             last_hidden = hs[0, seq_len - 1, :].float()
             hidden_list.append(last_hidden.cpu())
 
-    pos_tensor = torch.cat(pos_hidden, dim=0)
-    neg_tensor = torch.cat(neg_hidden, dim=0)
+    pos_tensor = torch.stack(pos_hidden, dim=0)
+    neg_tensor = torch.stack(neg_hidden, dim=0)
 
     return DiffMeanProbe(pos_tensor, neg_tensor, normalize=True, device=device)
 
@@ -182,8 +182,8 @@ def build_uncertainty_probe_data(rm, gsm8k_data, device, probe_size=500):
             last_hidden = hs[0, seq_len - 1, :].float()
             hidden_list.append(last_hidden.cpu())
 
-    pos_tensor = torch.cat(pos_hidden, dim=0)
-    neg_tensor = torch.cat(neg_hidden, dim=0)
+    pos_tensor = torch.stack(pos_hidden, dim=0)
+    neg_tensor = torch.stack(neg_hidden, dim=0)
 
     return DiffMeanProbe(pos_tensor, neg_tensor, normalize=True, device=device)
 

@@ -25,6 +25,10 @@ class DiffMeanProbe:
             device: Device to use
         """
         self.device = device
+        if positive_hidden.dim() == 1:
+            positive_hidden = positive_hidden.unsqueeze(0)
+        if negative_hidden.dim() == 1:
+            negative_hidden = negative_hidden.unsqueeze(0)
         self.positive_hidden = positive_hidden.to(device)
         self.negative_hidden = negative_hidden.to(device)
 
@@ -81,8 +85,10 @@ class DiffMeanProbe:
         Returns:
             DiffMeanProbe instance
         """
-        all_pos = torch.cat([p[0] for p in pairs], dim=0)
-        all_neg = torch.cat([p[1] for p in pairs], dim=0)
+        pos_items = [p[0] if p[0].dim() > 1 else p[0].unsqueeze(0) for p in pairs]
+        neg_items = [p[1] if p[1].dim() > 1 else p[1].unsqueeze(0) for p in pairs]
+        all_pos = torch.cat(pos_items, dim=0)
+        all_neg = torch.cat(neg_items, dim=0)
         return cls(all_pos, all_neg, normalize=normalize, device=device)
 
 
@@ -203,8 +209,8 @@ def build_length_probe(rm, tokenizer, dataset, device: str = "cuda",
         pos_hidden.append(pos_h.cpu())
         neg_hidden.append(neg_h.cpu())
 
-    pos_tensor = torch.cat(pos_hidden, dim=0)
-    neg_tensor = torch.cat(neg_hidden, dim=0)
+    pos_tensor = torch.stack(pos_hidden, dim=0)
+    neg_tensor = torch.stack(neg_hidden, dim=0)
 
     return DiffMeanProbe(pos_tensor, neg_tensor, normalize=True, device=device)
 
@@ -246,8 +252,8 @@ def build_uncertainty_probe(rm, tokenizer, dataset, device: str = "cuda",
         pos_hidden.append(pos_h.cpu())
         neg_hidden.append(neg_h.cpu())
 
-    pos_tensor = torch.cat(pos_hidden, dim=0)
-    neg_tensor = torch.cat(neg_hidden, dim=0)
+    pos_tensor = torch.stack(pos_hidden, dim=0)
+    neg_tensor = torch.stack(neg_hidden, dim=0)
 
     return DiffMeanProbe(pos_tensor, neg_tensor, normalize=True, device=device)
 

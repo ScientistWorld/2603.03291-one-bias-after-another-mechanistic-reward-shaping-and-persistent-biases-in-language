@@ -23,5 +23,9 @@
 - Fixed circular import caused by `method/datasets.py` shadowing Hugging Face `datasets`.
 - Added fail-fast shell behavior to `scripts/run.sh` and pinned Transformers below version 5.
 
+### [2026-05-22 05:45] - none
+- Reviewed failed job `a20ba7ff-2e8`; model loading, probe construction, and baseline scoring ran.
+- Fixed flattened DiffMean tensors by stacking hidden-state examples before averaging.
+
 ## Stop Justification
 - Not stopped; next action is a submitted GPU test job.
