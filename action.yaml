@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final verification passed: active length-bias gym is valid, method-agnostic docs cleaned, and split scoring supports core_claim_plus."
+notes: "Finalized and validated the reusable length-bias reward-shaping gym. Public and split evaluators pass, run.sh regenerates artifacts before scoring, and scores support core_claim_plus."
