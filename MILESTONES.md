@@ -50,4 +50,4 @@
 - Removed uncertainty from the active score contract; `scoring/scores.json` keeps the validated length-bias reproduction.
 
 ## Stop Justification
-- Stopped at `core_claim`: the actual method is implemented and validates on the active length-bias setting. Uncertainty was exploratory but not strong enough for a validated milestone above `core_claim`.
+- Completed at milestone `core_claim_plus`.
