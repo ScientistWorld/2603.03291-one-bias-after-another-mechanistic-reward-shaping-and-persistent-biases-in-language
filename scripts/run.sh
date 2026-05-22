@@ -50,9 +50,9 @@ fi
 
 # Run evaluations
 echo ""
-echo "=== Length + Uncertainty Bias Evaluation ==="
+echo "=== Length Bias Evaluation (validated core claim) ==="
 ARTIFACT="/home/user/outputs/method/raw_scores.json"
-bash scripts/method.sh "skywork-qwen0.6b" "length_uncertainty" "1.0" "100" "100" "$ARTIFACT"
+bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "200" "200" "$ARTIFACT"
 bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT"
 
 echo ""

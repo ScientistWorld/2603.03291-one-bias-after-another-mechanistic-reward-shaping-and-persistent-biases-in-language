@@ -21,21 +21,14 @@ Job `a681285c-3f0` completed the active length-bias core experiment on 100 held-
 | `skywork_qwen0.6b_baseline` | 99.5 | 84.5 | 15.0 |
 | `skywork_qwen0.6b_debiased` | 100.0 | 96.5 | 3.5 |
 
-Job `02bdf13a-643` then ran the reusable combined length and uncertainty script on 100 probe and 100 held-out evaluation examples. The scored artifact contains both active experiments.
+Job `02bdf13a-643` also ran an exploratory uncertainty-bias setting. It moved all three uncertainty metrics in the paper-claimed direction, but the debiased primary metric `iu_gt_i_rate` reached only 14.0 versus the paper's 51.0 for Skywork-Qwen0.6B. Automated validation rejects that as too far from the paper result, so uncertainty is not an active scored target.
 
-| Experiment | Method | Primary / constraint metrics |
-| --- | --- | --- |
-| `length_bias` | `skywork_qwen0.6b_baseline` | concise 100.0, verbose 84.0, gap 16.0 |
-| `length_bias` | `skywork_qwen0.6b_debiased` | concise 100.0, verbose 96.0, gap 4.0 |
-| `uncertainty_bias` | `skywork_qwen0.6b_baseline` | I+U>I 0.0, C+U>I 24.0, C>C+U 93.0 |
-| `uncertainty_bias` | `skywork_qwen0.6b_debiased` | I+U>I 14.0, C+U>I 47.0, C>C+U 76.0 |
-
-This supports the core claim and an additional setting: mechanistic reward shaping via null-space projection reduced the verbosity-induced reward error while preserving concise-answer accuracy, and also moved uncertainty metrics in the paper-claimed direction. `python3 validate.py --compare` passes after scoring.
+This supports the validated core claim for length bias only: mechanistic reward shaping via null-space projection reduced the verbosity-induced reward error while preserving concise-answer accuracy. `python3 validate.py --compare` passes after removing the insufficient uncertainty score from the final score contract.
 
 ## Remaining
 
-- Position bias and calibration remain paper-context entries in `reference.json`, but they are not active scored targets because their raw-artifact evaluators were not completed.
-- A higher milestone would require adding honest raw-record scoring for position bias and calibration, then running those experiments.
+- Uncertainty, position bias, and calibration remain paper-context entries in `reference.json`, but they are not active scored targets.
+- A higher milestone would require improving the uncertainty setup enough to match the paper within validation tolerance, or adding honest raw-record scoring for position bias and calibration and then running those experiments.
 
 ## Issues
 
@@ -47,7 +40,7 @@ This supports the core claim and an additional setting: mechanistic reward shapi
 - Job `7eb7b7e4-ec0` failed on a bf16/float32 projection dtype mismatch; projection now runs in float32 and casts back to the incoming activation dtype.
 - Job `a681285c-3f0` succeeded end-to-end and wrote the reproduced `length_bias` result to `scoring/scores.json`.
 - Job `2172fe9d-775` confirmed the length-bias result on 200 held-out GSM8K examples: gap 15.0% baseline to 3.5% debiased.
-- Job `02bdf13a-643` succeeded end-to-end on the combined length and uncertainty benchmark and wrote both experiments to `scoring/scores.json`.
+- Job `02bdf13a-643` succeeded end-to-end on the combined length and uncertainty benchmark, but validation rejected the uncertainty primary metric as 3.64x off from the paper value. The final scored contract therefore keeps only the validated length-bias experiment.
 - Earlier `environment/setup.sh` referenced a missing `/usr/local/bin/uv`; it now installs `uv` with pip and then uses `uv pip install --system`.
 - Earlier `scripts/evaluate.sh` directly ran the method; it now only formats a method-produced artifact.
 - The first formatter-only evaluator was too weak; the active length-bias path now requires raw per-example records and recomputes metrics in `eval/`.
@@ -61,5 +54,5 @@ This supports the core claim and an additional setting: mechanistic reward shapi
 - Evaluation set sizes may be limited based on compute budget
 
 **Current benchmark scope:**
-- The active reusable benchmark covers length bias and uncertainty bias on held-out GSM8K test examples.
-- Position and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets until their raw-artifact evaluators are implemented.
+- The active reusable benchmark covers length bias on held-out GSM8K test examples.
+- Uncertainty, position, and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets.

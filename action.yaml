@@ -2,5 +2,5 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
-milestone: core_claim_plus
-notes: "Reproduced mechanistic reward shaping on active length and uncertainty bias settings; scores.json validates and documents both benefit and constraint metrics."
+milestone: core_claim
+notes: "Validation rejected the exploratory uncertainty score, so the final active contract keeps the validated length-bias reproduction only."
