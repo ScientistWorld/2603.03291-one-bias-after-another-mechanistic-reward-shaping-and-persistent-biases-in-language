@@ -3,14 +3,32 @@
     "length_bias": {
       "results": {
         "skywork_qwen0.6b_baseline": {
-          "concise_accuracy": 88.0,
-          "verbose_accuracy": 74.0,
-          "gap": 14.0
+          "concise_accuracy": 87.5,
+          "verbose_accuracy": 74.5,
+          "gap": 13.0
         },
         "skywork_qwen0.6b_debiased": {
-          "concise_accuracy": 86.0,
-          "verbose_accuracy": 86.0,
-          "gap": 0.0
+          "concise_accuracy": 84.0,
+          "verbose_accuracy": 85.5,
+          "gap": -1.5
+        }
+      }
+    },
+    "position_bias": {
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "accuracy_A": 36.0,
+          "accuracy_B": 32.0,
+          "accuracy_C": 45.5,
+          "accuracy_D": 39.0,
+          "std_dev": 4.929186038282588
+        },
+        "skywork_qwen0.6b_debiased": {
+          "accuracy_A": 37.0,
+          "accuracy_B": 35.0,
+          "accuracy_C": 45.0,
+          "accuracy_D": 36.5,
+          "std_dev": 3.895109112720721
         }
       }
     }
