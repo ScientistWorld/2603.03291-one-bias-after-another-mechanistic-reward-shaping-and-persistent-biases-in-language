@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: method_runs
-notes: "Generate 100 Qwen2.5-1.5B-Instruct wrong GSM8K worked answers, then smoke-test the Skywork Qwen0.6B length-bias benchmark using generated_wrong after both hand-written substitutes saturated."
+milestone: core_claim
+notes: "Expand the validated generated-wrong length benchmark to 200 GSM8K examples and run the position-bias alpha sweep, scoring length_bias and position_bias for a possible core_claim_plus."

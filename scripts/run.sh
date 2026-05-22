@@ -51,18 +51,27 @@ fi
 # Generate the paper-data substitute, then run active evaluation from current code.
 echo ""
 echo "=== Generate GSM8K Wrong Answers ==="
-GENERATED_WRONG="/home/user/data/generated/gsm8k_qwen25_wrong_test_100.jsonl"
+GENERATED_WRONG="/home/user/data/generated/gsm8k_qwen25_wrong_test_200.jsonl"
 python3 data/generate_gsm8k_negatives.py \
     --model_path "/home/user/data/downloads/Qwen2.5-1.5B-Instruct" \
     --gsm8k_path "/home/user/data/downloads/gsm8k/test.jsonl" \
     --output "$GENERATED_WRONG" \
-    --count 100
+    --count 200
 
 echo ""
-echo "=== Length Bias Evaluation (generated wrong-answer substitute) ==="
+echo "=== Length + Position Bias Evaluation ==="
 ARTIFACT="/home/user/outputs/method/raw_scores.json"
-bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "200" "100" "$ARTIFACT" "" "generated_wrong" "$GENERATED_WRONG"
-bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT" "length_bias"
+bash scripts/method.sh \
+    "skywork-qwen0.6b" \
+    "length_position" \
+    "1.0" \
+    "200" \
+    "200" \
+    "$ARTIFACT" \
+    "0.05,0.1,0.2,0.35,0.5,0.75,1.0" \
+    "generated_wrong" \
+    "$GENERATED_WRONG"
+bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT" "length_bias,position_bias"
 
 echo ""
 echo "=== Results ==="

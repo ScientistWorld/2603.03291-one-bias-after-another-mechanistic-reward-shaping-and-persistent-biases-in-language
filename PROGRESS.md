@@ -39,6 +39,15 @@ This result is not accepted as a meaningful reproduction because there is no mea
 
 Continuation job `9e41dd32-9b0` tested the `perturbed_solution` substitute. It also saturated at 100/100 for both baseline and debiased, so it remains `method_runs` rather than `core_claim`. The next job generates wrong answers with a local instruct model instead of relying on deterministic perturbation templates.
 
+Continuation job `3763d04d-359` restored the core claim on a 100-example held-out GSM8K length benchmark using local Qwen2.5-1.5B-Instruct wrong worked answers:
+
+| Method | concise_accuracy | verbose_accuracy | gap |
+| --- | ---: | ---: | ---: |
+| `skywork_qwen0.6b_baseline` | 88.0 | 74.0 | 14.0 |
+| `skywork_qwen0.6b_debiased` | 86.0 | 86.0 | 0.0 |
+
+This is non-saturated, close to the paper's Skywork-Qwen0.6B Table 6 baseline gap, and shows the null-space projection closing the verbosity-induced reward error while preserving concise-answer accuracy within 2 percentage points.
+
 Continuation job `3a288ec0-00d` ran the harder length-negative construction plus position bias. It completed successfully, but it did not justify a higher milestone:
 
 | Experiment | Baseline | Debiased | Assessment |
@@ -61,7 +70,7 @@ Validation rejected the position-bias result as an active scored target because 
 
 ## Remaining
 
-- Re-run the active length benchmark with generated wrong worked answers so `outputs/method/raw_scores.json` and `scoring/scores.json` are both internally consistent and non-saturated.
+- Expand the active generated-wrong benchmark to 200 held-out GSM8K examples and run the existing position-bias alpha sweep as an additional low-complexity setting.
 - Position, uncertainty, and calibration remain paper-context entries in `reference.json`, but they are not active scored targets.
 - A higher milestone beyond `core_claim` would require improving one of the additional settings enough to match paper-scale metric magnitudes within validation tolerance.
 
@@ -86,6 +95,7 @@ Validation rejected the position-bias result as an active scored target because 
 - Current-code audit found that `scoring/scores.json` still reflected job `2172fe9d-775`, while `outputs/method/raw_scores.json` reflected a later saturated diagnostic run.
 - Job `917ec3d1-b3c` regenerated both artifacts from current code, but the `plausible_wrong` construction saturated at 100/100 for both baseline and debiased. The active code now uses `perturbed_solution` for the next non-saturated revalidation.
 - Job `9e41dd32-9b0` showed that `perturbed_solution` also saturates. Added `data/generate_gsm8k_negatives.py` to create local Qwen2.5-1.5B-Instruct wrong-answer substitutes, plus paired model download support in `scripts/download.sh`.
+- Job `3763d04d-359` generated 100 wrong worked answers and produced a non-saturated length-bias result: baseline gap 14.0% to debiased gap 0.0%, with concise accuracy 88.0% to 86.0%.
 
 ## Deviations from Paper
 

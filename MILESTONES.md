@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -22,6 +22,11 @@
 - Job `9e41dd32-9b0` showed that `perturbed_solution` also saturated at 100/100.
 - Added a local Qwen2.5-1.5B-Instruct wrong-answer generator to more closely reproduce the paper's generated incorrect GSM8K responses.
 - Prepared a new revalidation job using generated wrong worked answers.
+
+### [2026-05-22 07:03] - core_claim
+- Job `3763d04d-359` reached a non-saturated length-bias result with generated wrong GSM8K worked answers.
+- Baseline Skywork-Qwen0.6B had concise accuracy 88.0%, verbose accuracy 74.0%, and a 14.0-point gap.
+- The debiased reward model had concise accuracy 86.0%, verbose accuracy 86.0%, and a 0.0-point gap, supporting the paper's core null-space projection claim.
 
 ## Stop Justification
 - Not stopping; current turn submits a revalidation job for the active benchmark.
