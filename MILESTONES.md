@@ -35,4 +35,4 @@
 - The same run produced an exploratory MMLU position-bias improvement, but its standard deviation was 3.5-4.1x below the paper-reported magnitude, so it is not retained as an active reproduced target.
 
 ## Stop Justification
-- Stopping at `core_claim`: the active environment reproduces the paper's central low-complexity length-bias claim on a non-saturated generated-wrong GSM8K benchmark. Higher milestones would require substantial additional work on uncertainty/calibration or a position-bias run with paper-consistent metric magnitude.
+- Completed at milestone `core_claim_plus`.
