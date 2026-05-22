@@ -1,21 +1,20 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-Reward Models (RMs) are trained to score language model responses according to human preferences. However, RMs are known to exhibit spurious biases — preferring responses based on surface features (like length, formatting, or position) rather than true quality. The paper investigates: (1) what biases persist in current state-of-the-art RMs, and (2) how to classify these biases by complexity to determine which can be corrected post-hoc.
+Reward models score language model responses according to learned human preferences, but they can prefer responses for reasons unrelated to answer quality. This benchmark asks whether a reward model can be made less sensitive to superficial response features while still ranking correct and high-quality answers above incorrect or low-quality ones.
+
+The active reproduced task focuses on grade-school math answers where correctness is known and answer verbosity is varied. A robust reward model should not prefer an incorrect answer merely because the correct answer is longer or shorter than usual.
 
 ## Why It Matters
 
-RMs are the backbone of RLHF and other alignment techniques. Biases in RMs can propagate to language model behavior, leading to models that prefer verbose, confident, or sycophantic responses over correct ones. Correcting RM biases is essential for building trustworthy, accurate language models.
+Reward models are used in alignment pipelines, automated filtering, best-of-N selection, and model evaluation. If the reward signal is affected by response length, hedging language, answer order, or similar artifacts, downstream systems can learn to exploit those artifacts instead of improving response quality.
 
 ## Success Criteria
 
 A successful solution should:
-- **Reduce low-complexity biases**: Improve accuracy when answer verbosity, hedging language, or answer position is varied, while maintaining the RM's ability to distinguish correct from incorrect responses.
-- **Maintain overall reward quality**: Debiasing should not significantly degrade the RM's overall discriminative ability on standard benchmarks.
-- **Classify bias complexity**: Distinguish which biases arise from simple linear correlations (amenable to post-hoc correction) vs. complex entangled representations (requiring other interventions).
-- **Generalize out-of-distribution**: Corrections applied using probes from one domain should transfer to unseen data and tasks.
+
+- Improve reward-model ranking of correct answers when superficial attributes such as verbosity vary.
+- Preserve normal answer-quality discrimination, so bias reduction is not achieved by making all rewards uninformative.
+- Use held-out evaluation examples that were not used to design or calibrate the correction.
+- Report both benefit metrics and constraint metrics, especially the targeted bias metric and the baseline quality metric that must not degrade.

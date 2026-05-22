@@ -1,8 +1,7 @@
-"""
-Evaluation module for mechanistic reward shaping results.
+"""Utilities for formatting reward-model bias evaluation results.
 
-This module evaluates how well bias mitigation results fulfill the paper's goals.
-It computes all metrics from the paper's experiments using saved scores.
+This module is method-agnostic: it reads saved score files and reference metric
+definitions, then formats comparisons for inspection.
 """
 
 import json

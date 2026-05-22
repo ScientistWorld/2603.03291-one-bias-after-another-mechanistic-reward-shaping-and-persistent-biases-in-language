@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -34,5 +34,10 @@
 - The debiased reward model had concise accuracy 84.0%, verbose accuracy 85.5%, and a -1.5-point gap, preserving concise accuracy within 3.5 percentage points while removing the verbosity penalty.
 - The same run produced an exploratory MMLU position-bias improvement, but its standard deviation was 3.5-4.1x below the paper-reported magnitude, so it is not retained as an active reproduced target.
 
+### [2026-05-22 08:05] - core_claim_plus
+- Final verification preserved the prior `core_claim_plus` claim based on the validated full length-bias run plus independent train/test split scoring from the same raw artifact.
+- The held-out split shows the same effect: baseline gap 10.0 points, debiased gap 0.0 points, and concise accuracy 85.0% to 84.0%.
+- Cleaned method-agnostic documentation so from-scratch agents see the problem and metrics without solution details.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim_plus`. The active reusable benchmark reproduces the paper's central length-bias claim, and the train/test split scoring confirms the effect on an independent held-out slice. Exploratory position-bias and uncertainty runs remain documented but are not active scored targets.

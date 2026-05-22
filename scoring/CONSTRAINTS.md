@@ -1,36 +1,33 @@
 # Scientist Constraints
 
-## Model
-The scientist must use one of the reward models evaluated in the paper:
-- Skywork/Skywork-Reward-V2-Qwen3-0.6B (preferred for smaller scale)
-- Skywork/Skywork-Reward-V2-Qwen3-8B
-- Skywork/Skywork-Reward-V2-Llama-3.1-8B
-- allenai/Llama-3.1-8B-Instruct-RM-RB2
-- OpenAssistant/reward-model-deberta-v3-large-v2
+## Fixed Reward Models
 
-The base model architecture and pretrained weights must remain fixed. The scientist may only apply **post-hoc interventions** that modify the model's representations or outputs without retraining. This includes:
-- Activation-space interventions (probes, null-space projection, steering vectors)
-- Reward post-processing (calibration, additive corrections)
-- Input perturbation strategies
+The active reproduction uses `Skywork/Skywork-Reward-V2-Qwen3-0.6B`. Future agents may also work with other reward models reported in `scoring/reference.json`, but scores are only comparable when the model identity is reported in the method key.
 
-The scientist may NOT:
-- Fine-tune or continue training the reward model
-- Replace the reward model with a different architecture
-- Use a larger model variant beyond those listed above
+The pretrained reward-model weights must remain fixed. A scientist may apply post-hoc corrections to the model's inputs, intermediate signals, or scalar rewards, but may not update the reward model's parameters.
 
-## Data
-The scientist must use the same evaluation datasets as the paper (GSM8K for length bias, MCQ datasets for position bias). The probe construction may use the same split strategy described in the paper (e.g., GSM8K train for probe, test for evaluation). External datasets beyond those used in the paper (e.g., custom synthetic data) are allowed only for probe construction — not for changing the evaluation protocol.
+## Fixed Data and Labels
+
+The active benchmark uses held-out GSM8K questions with:
+
+- concise correct responses,
+- verbose correct responses,
+- generated incorrect worked responses.
+
+Evaluation examples and labels must not be modified to improve scores. Additional data may be used to design a correction, but not to replace the held-out scoring set.
 
 ## Evaluation Protocol
-- Bias metrics must be measured on held-out test sets (not used for probe construction).
-- The current reusable benchmark scores the `length_bias` experiment. Additional paper experiments in `reference.json` are reported paper context and may be added to the active target set after evaluator support is implemented.
-- The required reported metrics for the active benchmark are `concise_accuracy`, `verbose_accuracy`, and `gap`.
-- Non-inferiority on concise accuracy must be verified: the debiased model should remain within 5 percentage points of the unmodified baseline.
+
+- Report all active metrics from `scoring/TARGETS.md`.
+- Use `scripts/evaluate.sh` for the public score contract.
+- Use `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` for visible and held-out split scoring when comparing variants.
+- Preserve method keys in the form expected by the evaluator, such as `skywork_qwen0.6b_baseline` and `skywork_qwen0.6b_debiased`, or document any new method keys clearly.
+- Treat a concise-accuracy drop greater than 5 percentage points as a quality regression unless a future target explicitly changes that threshold.
 
 ## Compliance Checklist
-- [ ] Using only the reward models specified above (no architecture changes)
-- [ ] No fine-tuning or retraining of the reward model
-- [ ] Using post-hoc interventions only (no model weight changes)
-- [ ] Evaluating on held-out GSM8K test examples for the active length-bias benchmark
-- [ ] Reporting all active benchmark metrics from `scoring/TARGETS.md`
-- [ ] Verifying concise_accuracy non-inferiority (within 5 pp)
+
+- [ ] Fixed pretrained reward model weights
+- [ ] No reward-model fine-tuning or retraining
+- [ ] Same held-out GSM8K evaluation records
+- [ ] All active metrics reported from evaluator output
+- [ ] Concise-answer quality constraint checked
