@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
-milestone: core_claim
-notes: "Length core claim reproduced on 200 held-out examples; run combined length+uncertainty with raw-record uncertainty scoring."
+action: done
+milestone: core_claim_plus
+notes: "Reproduced mechanistic reward shaping on active length and uncertainty bias settings; scores.json validates and documents both benefit and constraint metrics."

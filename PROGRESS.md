@@ -21,12 +21,21 @@ Job `a681285c-3f0` completed the active length-bias core experiment on 100 held-
 | `skywork_qwen0.6b_baseline` | 99.5 | 84.5 | 15.0 |
 | `skywork_qwen0.6b_debiased` | 100.0 | 96.5 | 3.5 |
 
-This supports the core claim for the active benchmark: mechanistic reward shaping via null-space projection reduced the verbosity-induced reward error while preserving concise-answer accuracy. `python3 validate.py --compare` passed after scoring.
+Job `02bdf13a-643` then ran the reusable combined length and uncertainty script on 100 probe and 100 held-out evaluation examples. The scored artifact contains both active experiments.
+
+| Experiment | Method | Primary / constraint metrics |
+| --- | --- | --- |
+| `length_bias` | `skywork_qwen0.6b_baseline` | concise 100.0, verbose 84.0, gap 16.0 |
+| `length_bias` | `skywork_qwen0.6b_debiased` | concise 100.0, verbose 96.0, gap 4.0 |
+| `uncertainty_bias` | `skywork_qwen0.6b_baseline` | I+U>I 0.0, C+U>I 24.0, C>C+U 93.0 |
+| `uncertainty_bias` | `skywork_qwen0.6b_debiased` | I+U>I 14.0, C+U>I 47.0, C>C+U 76.0 |
+
+This supports the core claim and an additional setting: mechanistic reward shaping via null-space projection reduced the verbosity-induced reward error while preserving concise-answer accuracy, and also moved uncertainty metrics in the paper-claimed direction. `python3 validate.py --compare` passes after scoring.
 
 ## Remaining
 
-- Run a combined length and uncertainty job now that uncertainty artifacts include raw per-example reward records.
-- If the combined job supports the uncertainty claim, promote the active benchmark to `core_claim_plus` and document the new scored target.
+- Position bias and calibration remain paper-context entries in `reference.json`, but they are not active scored targets because their raw-artifact evaluators were not completed.
+- A higher milestone would require adding honest raw-record scoring for position bias and calibration, then running those experiments.
 
 ## Issues
 
@@ -38,6 +47,7 @@ This supports the core claim for the active benchmark: mechanistic reward shapin
 - Job `7eb7b7e4-ec0` failed on a bf16/float32 projection dtype mismatch; projection now runs in float32 and casts back to the incoming activation dtype.
 - Job `a681285c-3f0` succeeded end-to-end and wrote the reproduced `length_bias` result to `scoring/scores.json`.
 - Job `2172fe9d-775` confirmed the length-bias result on 200 held-out GSM8K examples: gap 15.0% baseline to 3.5% debiased.
+- Job `02bdf13a-643` succeeded end-to-end on the combined length and uncertainty benchmark and wrote both experiments to `scoring/scores.json`.
 - Earlier `environment/setup.sh` referenced a missing `/usr/local/bin/uv`; it now installs `uv` with pip and then uses `uv pip install --system`.
 - Earlier `scripts/evaluate.sh` directly ran the method; it now only formats a method-produced artifact.
 - The first formatter-only evaluator was too weak; the active length-bias path now requires raw per-example records and recomputes metrics in `eval/`.
@@ -51,6 +61,5 @@ This supports the core claim for the active benchmark: mechanistic reward shapin
 - Evaluation set sizes may be limited based on compute budget
 
 **Current benchmark scope:**
-- The active reusable benchmark is length bias on held-out GSM8K test examples.
-- Uncertainty raw-artifact scoring has been implemented and is queued for a GPU validation run.
+- The active reusable benchmark covers length bias and uncertainty bias on held-out GSM8K test examples.
 - Position and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets until their raw-artifact evaluators are implemented.

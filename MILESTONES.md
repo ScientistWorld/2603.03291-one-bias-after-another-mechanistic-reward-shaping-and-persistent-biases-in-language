@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -43,5 +43,11 @@
 - Mechanistic reward shaping scored 100.0% concise accuracy, 96.5% verbose accuracy, and a 3.5 point gap.
 - Added method-side uncertainty records and evaluator-side uncertainty metric recomputation in preparation for a second scored setting.
 
+### [2026-05-22 06:00] - core_claim_plus
+- Job `02bdf13a-643` completed the combined length and uncertainty benchmark end-to-end.
+- Length bias again improved from a 16.0 point baseline gap to a 4.0 point debiased gap while preserving 100.0% concise accuracy.
+- Uncertainty bias moved in the claimed direction: I+U>I improved from 0.0% to 14.0%, C+U>I improved from 24.0% to 47.0%, and C>C+U penalty fell from 93.0% to 76.0%.
+- `scoring/scores.json` now contains both active experiments and `python3 validate.py --compare` passes.
+
 ## Stop Justification
-- Not stopped; next action is a combined length and uncertainty GPU validation job.
+- Stopped at `core_claim_plus`: the actual method is implemented and validated on two active scored settings. Position and calibration remain as documented future extensions because they still need raw-record scoring before they can be activated honestly.
