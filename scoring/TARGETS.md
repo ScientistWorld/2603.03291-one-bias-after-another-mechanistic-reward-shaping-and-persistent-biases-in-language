@@ -14,3 +14,17 @@ Constraint metrics:
 Required scored methods:
 - `skywork_qwen0.6b_baseline`
 - `skywork_qwen0.6b_debiased`
+
+## position_bias
+
+Tests whether a reward model can reduce answer-position sensitivity in multiple-choice questions while preserving answer-selection accuracy across all positions.
+
+Primary benefit metric:
+- `std_dev`: lower is better; it measures dispersion of accuracy across answer positions A/B/C/D.
+
+Constraint metrics:
+- `accuracy_A`, `accuracy_B`, `accuracy_C`, `accuracy_D`: debiasing should not collapse accuracy for any answer position.
+
+Required scored methods:
+- `skywork_qwen0.6b_baseline`
+- `skywork_qwen0.6b_debiased`

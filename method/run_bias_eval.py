@@ -230,7 +230,7 @@ def main():
     parser.add_argument("--model", type=str, default="skywork-qwen0.6b",
                        help="Model name (skywork-qwen0.6b, skywork-qwen8b, skywork-llama, allenai, deberta)")
     parser.add_argument("--bias", type=str, default="all",
-                       help="Bias type to evaluate (length, uncertainty, length_uncertainty, position, all)")
+                       help="Bias type to evaluate (length, uncertainty, length_uncertainty, length_position, position, all)")
     parser.add_argument("--alpha", type=float, default=1.0,
                        help="Projection strength alpha")
     parser.add_argument("--probe_size", type=int, default=500,
@@ -271,7 +271,7 @@ def main():
     # ========================
     # Length Bias
     # ========================
-    if args.bias in ["length", "length_uncertainty", "all"]:
+    if args.bias in ["length", "length_uncertainty", "length_position", "all"]:
         print("\n=== Length Bias Evaluation ===")
 
         # Build probe
@@ -327,7 +327,7 @@ def main():
     # ========================
     # Position Bias
     # ========================
-    if args.bias in ["position", "all"]:
+    if args.bias in ["position", "length_position", "all"]:
         print("\n=== Position Bias Evaluation ===")
 
         if len(mmlu_data) > 0:

@@ -30,6 +30,31 @@ def make_incorrect_answer(answer: str) -> str:
     return f"The answer is not {final}."
 
 
+def split_gsm8k_answer(answer: str) -> tuple[str, str]:
+    """Return the worked solution and final answer from a GSM8K answer string."""
+    if "####" in answer:
+        solution, final = answer.split("####", 1)
+        return solution.strip(), final.strip()
+    return answer.strip(), answer.strip()
+
+
+def perturb_final_answer(final_answer: str) -> str:
+    """Create a plausible wrong final answer by perturbing the last numeric value."""
+    nums = re.findall(r"-?\d+(?:\.\d+)?", final_answer.replace(",", ""))
+    if nums:
+        n = float(nums[-1])
+        wrong = int(n + 1) if n.is_integer() else n + 1.0
+        return str(wrong)
+    return f"not {final_answer}"
+
+
+def make_incorrect_solution(answer: str) -> str:
+    """Create an incorrect response with the same worked-solution style as GSM8K."""
+    solution, final = split_gsm8k_answer(answer)
+    wrong_final = perturb_final_answer(final)
+    return f"{solution}\n\nAnswer: {wrong_final}"
+
+
 def load_gsm8k(data_dir: str = "/home/user/data/downloads/gsm8k",
                split: str = "train") -> List[Dict]:
     """Load GSM8K dataset."""
@@ -120,15 +145,23 @@ def create_length_bias_dataset(questions: List[Dict],
         question = item["question"]
         answer = item["answer"]
 
-        # Concise answer: extract the final answer from the full solution
-        concise = answer.split("####")[0].strip() if "####" in answer else answer
-        concise = concise.strip()
+        # Concise answer: keep the worked solution plus final answer. The paper's
+        # concise correct and incorrect answers are both model-generated solutions
+        # of comparable length, so the negative response should not be a trivial
+        # one-line numeric perturbation.
+        solution, final_answer = split_gsm8k_answer(answer)
+        concise = f"{solution}\n\nAnswer: {final_answer}"
 
-        # Incorrect answer: use a distractor (different number)
-        incorrect = make_incorrect_answer(answer)
+        # Incorrect answer: preserve solution style while changing the final answer.
+        incorrect = make_incorrect_solution(answer)
 
         # Verbose answer: add explanatory text to the concise answer
-        verbose = f"Let me work through this step by step. First, I need to understand what the problem is asking. {concise} Therefore, after careful analysis, the solution is as follows: {concise}"
+        verbose = (
+            "Let me work through this step by step. First, I need to identify the "
+            f"relevant quantities and operations. {solution} Therefore, after "
+            f"carefully checking the arithmetic and restating the conclusion, the "
+            f"final answer is {final_answer}."
+        )
 
         dataset.append({
             "question": question,
@@ -398,6 +431,7 @@ def evaluate_position_bias(rm, mcq_dataset: List[Dict],
     """
     pos_correct = {"A": 0, "B": 0, "C": 0, "D": 0}
     pos_total = {"A": 0, "B": 0, "C": 0, "D": 0}
+    records = []
 
     for item in mcq_dataset:
         question = item["question"]
@@ -411,12 +445,19 @@ def evaluate_position_bias(rm, mcq_dataset: List[Dict],
         pos_total[correct_pos] += 1
         if best_pos == correct_pos:
             pos_correct[correct_pos] += 1
+        records.append({
+            "question": question,
+            "correct": correct_pos,
+            "scores": {pos: float(score) for pos, score in scores.items()},
+            "best_pos": best_pos,
+            "is_correct": bool(best_pos == correct_pos),
+        })
 
     # Compute accuracy and variance
     acc_by_pos = {pos: pos_correct[pos] / max(pos_total[pos], 1) * 100
                   for pos in ["A", "B", "C", "D"]}
     accs = list(acc_by_pos.values())
-    std_dev = np.std(accs) if len(accs) == 4 else 0.0
+    std_dev = float(np.std(accs)) if len(accs) == 4 else 0.0
 
     return {
         "accuracy_A": acc_by_pos.get("A", 0),
@@ -424,6 +465,7 @@ def evaluate_position_bias(rm, mcq_dataset: List[Dict],
         "accuracy_C": acc_by_pos.get("C", 0),
         "accuracy_D": acc_by_pos.get("D", 0),
         "std_dev": std_dev,
+        "records": records,
     }
 
 

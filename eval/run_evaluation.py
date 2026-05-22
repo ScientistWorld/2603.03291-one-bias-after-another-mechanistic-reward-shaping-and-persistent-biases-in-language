@@ -75,6 +75,33 @@ def _uncertainty_metrics_from_records(records):
     }
 
 
+def _position_metrics_from_records(records):
+    if not records:
+        raise ValueError("position_bias artifacts must include non-empty per-example records")
+    letters = ["A", "B", "C", "D"]
+    correct = {letter: 0 for letter in letters}
+    total = {letter: 0 for letter in letters}
+    for record in records:
+        expected = record["correct"]
+        if expected not in total:
+            continue
+        if "scores" in record:
+            scores = {key: float(value) for key, value in record["scores"].items()}
+            predicted = max(scores, key=scores.get)
+        else:
+            predicted = record["best_pos"]
+        total[expected] += 1
+        correct[expected] += int(predicted == expected)
+    accuracies = {
+        f"accuracy_{letter}": correct[letter] / max(total[letter], 1) * 100.0
+        for letter in letters
+    }
+    mean = sum(accuracies.values()) / len(letters)
+    variance = sum((value - mean) ** 2 for value in accuracies.values()) / len(letters)
+    accuracies["std_dev"] = variance ** 0.5
+    return accuracies
+
+
 def format_scores(raw, model_key):
     formatted = {}
     mapping = {
@@ -82,6 +109,8 @@ def format_scores(raw, model_key):
         "length_bias_debiased": ("length_bias", f"{model_key}_debiased"),
         "uncertainty_bias_baseline": ("uncertainty_bias", f"{model_key}_baseline"),
         "uncertainty_bias_debiased": ("uncertainty_bias", f"{model_key}_debiased"),
+        "position_bias_baseline": ("position_bias", f"{model_key}_baseline"),
+        "position_bias_debiased": ("position_bias", f"{model_key}_debiased"),
     }
     for raw_key, (exp, method) in mapping.items():
         if raw_key not in raw:
@@ -90,6 +119,8 @@ def format_scores(raw, model_key):
             metrics = _length_metrics_from_records(raw[raw_key].get("records", []))
         elif exp == "uncertainty_bias":
             metrics = _uncertainty_metrics_from_records(raw[raw_key].get("records", []))
+        elif exp == "position_bias":
+            metrics = _position_metrics_from_records(raw[raw_key].get("records", []))
         else:
             metrics = _numeric_metrics(raw[raw_key])
         formatted.setdefault(exp, {"results": {}})

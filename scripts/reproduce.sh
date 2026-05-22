@@ -20,19 +20,19 @@ echo "==================================="
 echo "Mechanistic Reward Shaping Reproduction"
 echo "==================================="
 
-# Step 1: Run baseline and debiased length-bias core reproduction.
+# Step 1: Run baseline and debiased low-complexity bias reproduction.
 echo ""
-echo "--- Step 1: Length Bias Core Reproduction ---"
+echo "--- Step 1: Length + Position Bias Reproduction ---"
 ARTIFACT="/home/user/outputs/method/raw_scores.json"
-bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "200" "200" "$ARTIFACT"
+bash scripts/method.sh "skywork-qwen0.6b" "length_position" "1.0" "200" "200" "$ARTIFACT"
 bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT"
 
-# Step 2: Optional broader low-complexity bias run.
+# Step 2: Optional broader low-complexity bias run. This writes a separate
+# artifact for inspection and does not replace the validated score contract.
 echo ""
 echo "--- Step 2: All Biases Small Run ---"
 ARTIFACT="/home/user/outputs/method/all_raw_scores.json"
 bash scripts/method.sh "skywork-qwen0.6b" "all" "1.0" "100" "100" "$ARTIFACT"
-bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT"
 
 echo ""
 echo "==================================="

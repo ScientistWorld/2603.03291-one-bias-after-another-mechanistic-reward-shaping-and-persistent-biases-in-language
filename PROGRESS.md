@@ -5,8 +5,10 @@
 - Implemented the paper's core mechanistic reward shaping computation: DiffMean probes over reward-model activations plus null-space projection before the reward head.
 - Reworked the script boundary so `scripts/method.sh` writes a method artifact and `scripts/evaluate.sh` scores that artifact without importing `method/`.
 - Reworked the active length-bias evaluator so `eval/` recomputes metrics from per-example reward records instead of trusting method-produced aggregate scores.
+- Added method-independent scoring for position-bias raw artifacts so a second low-complexity bias can be evaluated through the same `scripts/evaluate.sh` contract.
 - Split GSM8K usage into train examples for probe construction and held-out test examples for evaluation.
 - Fixed the length and uncertainty dataset construction to use explicit incorrect variants instead of mislabeled correct/hedged comparisons.
+- Tightened the active GSM8K length-bias construction after audit: incorrect responses now preserve the worked-solution style and differ mainly in the final answer, avoiding the earlier trivial short wrong-answer comparison.
 - Fixed position-bias prompt construction so the correct answer text actually moves between A/B/C/D positions.
 - Removed unsupported reward-head fallback behavior; unsupported models now fail instead of returning a hidden-state norm surrogate reward.
 - Slimmed the container and fixed dependency setup to install Python packages through `uv pip install --system`.
@@ -27,8 +29,9 @@ This supports the validated core claim for length bias only: mechanistic reward 
 
 ## Remaining
 
-- Uncertainty, position bias, and calibration remain paper-context entries in `reference.json`, but they are not active scored targets.
-- A higher milestone would require improving the uncertainty setup enough to match the paper within validation tolerance, or adding honest raw-record scoring for position bias and calibration and then running those experiments.
+- A pending job will rerun length bias with the harder GSM8K negative construction and add position bias scoring. If both produce plausible improvements, the workspace can move to `core_claim_plus`.
+- Uncertainty and calibration remain paper-context entries in `reference.json`, but they are not active scored targets.
+- A higher milestone beyond `core_claim_plus` would require improving the uncertainty setup enough to match the paper within validation tolerance or adding honest raw-record scoring for calibration.
 
 ## Issues
 
@@ -45,6 +48,7 @@ This supports the validated core claim for length bias only: mechanistic reward 
 - Earlier `scripts/evaluate.sh` directly ran the method; it now only formats a method-produced artifact.
 - The first formatter-only evaluator was too weak; the active length-bias path now requires raw per-example records and recomputes metrics in `eval/`.
 - Heavy model inference has not been run on the login node.
+- Continuation audit found that the previous length-bias task was likely too easy because the incorrect response was a short numeric perturbation. The dataset builder now creates same-style worked incorrect responses before the next submitted run.
 
 ## Deviations from Paper
 
