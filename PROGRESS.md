@@ -14,19 +14,19 @@
 
 ## Results
 
-Job `a681285c-3f0` completed the active length-bias core experiment on 100 held-out GSM8K test examples using a length DiffMean probe built from 100 GSM8K train examples.
+Job `a681285c-3f0` completed the active length-bias core experiment on 100 held-out GSM8K test examples using a length DiffMean probe built from 100 GSM8K train examples. Job `2172fe9d-775` repeated the same experiment with 200 probe examples and 200 held-out evaluation examples.
 
 | Method | concise_accuracy | verbose_accuracy | gap |
 | --- | ---: | ---: | ---: |
-| `skywork_qwen0.6b_baseline` | 100.0 | 84.0 | 16.0 |
-| `skywork_qwen0.6b_debiased` | 100.0 | 96.0 | 4.0 |
+| `skywork_qwen0.6b_baseline` | 99.5 | 84.5 | 15.0 |
+| `skywork_qwen0.6b_debiased` | 100.0 | 96.5 | 3.5 |
 
 This supports the core claim for the active benchmark: mechanistic reward shaping via null-space projection reduced the verbosity-induced reward error while preserving concise-answer accuracy. `python3 validate.py --compare` passed after scoring.
 
 ## Remaining
 
-- Run a larger held-out length-bias job to reduce variance around the core claim.
-- If budget allows after that, expand to uncertainty and position with raw-artifact evaluators.
+- Run a combined length and uncertainty job now that uncertainty artifacts include raw per-example reward records.
+- If the combined job supports the uncertainty claim, promote the active benchmark to `core_claim_plus` and document the new scored target.
 
 ## Issues
 
@@ -37,6 +37,7 @@ This supports the core claim for the active benchmark: mechanistic reward shapin
 - Job `a20ba7ff-2e8` failed because hidden vectors were concatenated into a 1D tensor before DiffMean averaging; changed probe construction to stack examples into `(n, hidden_dim)`.
 - Job `7eb7b7e4-ec0` failed on a bf16/float32 projection dtype mismatch; projection now runs in float32 and casts back to the incoming activation dtype.
 - Job `a681285c-3f0` succeeded end-to-end and wrote the reproduced `length_bias` result to `scoring/scores.json`.
+- Job `2172fe9d-775` confirmed the length-bias result on 200 held-out GSM8K examples: gap 15.0% baseline to 3.5% debiased.
 - Earlier `environment/setup.sh` referenced a missing `/usr/local/bin/uv`; it now installs `uv` with pip and then uses `uv pip install --system`.
 - Earlier `scripts/evaluate.sh` directly ran the method; it now only formats a method-produced artifact.
 - The first formatter-only evaluator was too weak; the active length-bias path now requires raw per-example records and recomputes metrics in `eval/`.
@@ -51,4 +52,5 @@ This supports the core claim for the active benchmark: mechanistic reward shapin
 
 **Current benchmark scope:**
 - The active reusable benchmark is length bias on held-out GSM8K test examples.
-- Uncertainty, position, and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets until their raw-artifact evaluators are implemented.
+- Uncertainty raw-artifact scoring has been implemented and is queued for a GPU validation run.
+- Position and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets until their raw-artifact evaluators are implemented.

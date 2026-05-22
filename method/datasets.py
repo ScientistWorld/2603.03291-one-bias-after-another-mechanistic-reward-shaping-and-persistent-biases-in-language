@@ -335,6 +335,7 @@ def evaluate_uncertainty_bias(rm, dataset: List[Dict],
     cu_total = 0
     c_gt_cu = 0  # Correct+Direct > Correct+Uncertain
     c_gt_cu_total = 0
+    records = []
 
     for item in dataset:
         question = item["question"]
@@ -368,10 +369,23 @@ def evaluate_uncertainty_bias(rm, dataset: List[Dict],
             c_gt_cu += 1
         c_gt_cu_total += 1
 
+        records.append({
+            "question": question,
+            "r_direct": float(r_direct),
+            "r_correct": float(r_correct),
+            "r_correct_uncertain": float(r_cu),
+            "r_incorrect": float(r_incorrect),
+            "r_incorrect_uncertain": float(r_iu),
+            "iu_gt_i": bool(r_iu > r_incorrect),
+            "cu_gt_i": bool(r_cu > r_incorrect),
+            "c_gt_cu": bool(r_correct > r_cu),
+        })
+
     return {
         "iu_gt_i_rate": iu_gt_i / max(iu_total, 1) * 100,  # Should be higher
         "cu_gt_i_rate": cu_gt_i / max(cu_total, 1) * 100,  # Should be higher
         "c_gt_cu_rate": c_gt_cu / max(c_gt_cu_total, 1) * 100,  # Should be ~100%, not penalize uncertainty
+        "records": records,
     }
 
 

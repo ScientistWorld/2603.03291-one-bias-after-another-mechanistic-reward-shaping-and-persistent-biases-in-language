@@ -37,5 +37,11 @@
 - Mechanistic reward shaping with DiffMean null-space projection scored 100.0% concise accuracy, 96.0% verbose accuracy, and a 4.0 point gap.
 - `python3 validate.py --compare` passed, and `scoring/scores.json` contains the reproduced numbers.
 
+### [2026-05-22 05:56] - core_claim
+- Job `2172fe9d-775` repeated the length-bias experiment with 200 probe examples and 200 held-out GSM8K test examples.
+- Baseline scored 99.5% concise accuracy, 84.5% verbose accuracy, and a 15.0 point gap.
+- Mechanistic reward shaping scored 100.0% concise accuracy, 96.5% verbose accuracy, and a 3.5 point gap.
+- Added method-side uncertainty records and evaluator-side uncertainty metric recomputation in preparation for a second scored setting.
+
 ## Stop Justification
-- Not stopped; next action is a larger held-out length-bias validation job.
+- Not stopped; next action is a combined length and uncertainty GPU validation job.

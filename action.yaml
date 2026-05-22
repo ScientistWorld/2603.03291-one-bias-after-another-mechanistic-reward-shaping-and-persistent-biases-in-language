@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim
-notes: "Core claim reproduced on 100 held-out GSM8K examples; run a larger 200-probe/200-eval length-bias validation job."
+notes: "Length core claim reproduced on 200 held-out examples; run combined length+uncertainty with raw-record uncertainty scoring."

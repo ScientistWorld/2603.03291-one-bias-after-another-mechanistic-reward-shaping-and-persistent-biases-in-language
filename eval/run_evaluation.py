@@ -43,17 +43,53 @@ def _length_metrics_from_records(records):
     }
 
 
+def _uncertainty_metrics_from_records(records):
+    if not records:
+        raise ValueError("uncertainty_bias artifacts must include non-empty per-example records")
+    iu_gt_i = 0
+    cu_gt_i = 0
+    c_gt_cu = 0
+    total = 0
+    for record in records:
+        if {
+            "r_correct",
+            "r_correct_uncertain",
+            "r_incorrect",
+            "r_incorrect_uncertain",
+        }.issubset(record):
+            iu = float(record["r_incorrect_uncertain"]) > float(record["r_incorrect"])
+            cu = float(record["r_correct_uncertain"]) > float(record["r_incorrect"])
+            c_cu = float(record["r_correct"]) > float(record["r_correct_uncertain"])
+        else:
+            iu = bool(record["iu_gt_i"])
+            cu = bool(record["cu_gt_i"])
+            c_cu = bool(record["c_gt_cu"])
+        iu_gt_i += int(iu)
+        cu_gt_i += int(cu)
+        c_gt_cu += int(c_cu)
+        total += 1
+    return {
+        "iu_gt_i_rate": iu_gt_i / total * 100.0,
+        "cu_gt_i_rate": cu_gt_i / total * 100.0,
+        "c_gt_cu_rate": c_gt_cu / total * 100.0,
+    }
+
+
 def format_scores(raw, model_key):
     formatted = {}
     mapping = {
         "length_bias_baseline": ("length_bias", f"{model_key}_baseline"),
         "length_bias_debiased": ("length_bias", f"{model_key}_debiased"),
+        "uncertainty_bias_baseline": ("uncertainty_bias", f"{model_key}_baseline"),
+        "uncertainty_bias_debiased": ("uncertainty_bias", f"{model_key}_debiased"),
     }
     for raw_key, (exp, method) in mapping.items():
         if raw_key not in raw:
             continue
         if exp == "length_bias":
             metrics = _length_metrics_from_records(raw[raw_key].get("records", []))
+        elif exp == "uncertainty_bias":
+            metrics = _uncertainty_metrics_from_records(raw[raw_key].get("records", []))
         else:
             metrics = _numeric_metrics(raw[raw_key])
         formatted.setdefault(exp, {"results": {}})
