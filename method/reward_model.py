@@ -76,9 +76,14 @@ class RewardModel:
                                truncation=True, max_length=4096).to(self.device)
 
         if self.model_type == "deberta":
+            if nuller is not None:
+                raise NotImplementedError(
+                    "DeBERTa reward intervention is not implemented in this reproduction; "
+                    "use a decoder-style sequence-classification reward model."
+                )
             outputs = self.model(**inputs)
             reward = outputs.logits.squeeze(-1).item()
-            hidden = None
+            return reward, None
         else:
             # Sequence classification model: extract hidden states and apply score
             outputs = self.model(**inputs, output_hidden_states=True)
@@ -103,8 +108,10 @@ class RewardModel:
                 dtype = self.model.classifier.weight.dtype if hasattr(self.model.classifier, "weight") else last_hidden.dtype
                 reward_tensor = self.model.classifier(last_hidden.to(dtype).unsqueeze(0))
             else:
-                # Fallback: just return the hidden state norm as reward
-                reward_tensor = last_hidden.float().norm().unsqueeze(0)
+                raise NotImplementedError(
+                    f"Unsupported reward head for {type(self.model).__name__}; "
+                    "expected a sequence-classification model with 'score' or 'classifier'."
+                )
 
             reward = reward_tensor.item()
 

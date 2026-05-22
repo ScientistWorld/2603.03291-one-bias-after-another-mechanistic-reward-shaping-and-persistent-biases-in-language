@@ -34,9 +34,11 @@ def make_incorrect_answer(answer: str) -> str:
 def load_gsm8k(data_dir: str = "/home/user/data/downloads/gsm8k",
                split: str = "train") -> List[Dict]:
     """Load GSM8K dataset."""
-    filepath = os.path.join(data_dir, "train.jsonl")
+    filename = "test.jsonl" if split == "test" else "train.jsonl"
+    filepath = os.path.join(data_dir, filename)
     if not os.path.exists(filepath):
-        filepath = os.path.join(data_dir, "test.jsonl")
+        fallback = "train.jsonl" if split == "test" else "test.jsonl"
+        filepath = os.path.join(data_dir, fallback)
 
     data = []
     with open(filepath) as f:
@@ -389,7 +391,7 @@ def evaluate_position_bias(rm, mcq_dataset: List[Dict],
         correct_pos = item["correct"]
         scores = {}
         for pos in ["A", "B", "C", "D"]:
-            response = f"The answer is {pos}."
+            response = f"The answer is {pos}. {item['choices'][pos]}"
             r, _ = rm.score(question, response, nuller)
             scores[pos] = r
         best_pos = max(scores, key=scores.get)

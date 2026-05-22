@@ -50,7 +50,7 @@ fi
 echo ""
 echo "=== Length Bias Evaluation (core claim smoke run) ==="
 ARTIFACT="/home/user/outputs/method/raw_scores.json"
-bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "40" "40" "$ARTIFACT"
+bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "100" "100" "$ARTIFACT"
 bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT"
 
 echo ""

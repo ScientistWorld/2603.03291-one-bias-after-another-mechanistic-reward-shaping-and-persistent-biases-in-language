@@ -4,8 +4,11 @@
 
 - Implemented the paper's core mechanistic reward shaping computation: DiffMean probes over reward-model activations plus null-space projection before the reward head.
 - Reworked the script boundary so `scripts/method.sh` writes a method artifact and `scripts/evaluate.sh` scores that artifact without importing `method/`.
+- Reworked the active length-bias evaluator so `eval/` recomputes metrics from per-example reward records instead of trusting method-produced aggregate scores.
+- Split GSM8K usage into train examples for probe construction and held-out test examples for evaluation.
 - Fixed the length and uncertainty dataset construction to use explicit incorrect variants instead of mislabeled correct/hedged comparisons.
 - Fixed position-bias prompt construction so the correct answer text actually moves between A/B/C/D positions.
+- Removed unsupported reward-head fallback behavior; unsupported models now fail instead of returning a hidden-state norm surrogate reward.
 - Slimmed the container and fixed dependency setup to install Python packages through `uv pip install --system`.
 - Added portable `data/downloads/` paths with symlinks to existing local cached GSM8K, MMLU, and Skywork 0.6B reward model assets.
 
@@ -23,6 +26,7 @@ Not yet evaluated after the fixes. The previous job failed before method executi
 
 - Earlier `environment/setup.sh` referenced a missing `/usr/local/bin/uv`; it now installs `uv` with pip and then uses `uv pip install --system`.
 - Earlier `scripts/evaluate.sh` directly ran the method; it now only formats a method-produced artifact.
+- The first formatter-only evaluator was too weak; the active length-bias path now requires raw per-example records and recomputes metrics in `eval/`.
 - Heavy model inference has not been run on the login node.
 
 ## Deviations from Paper
@@ -32,6 +36,6 @@ Not yet evaluated after the fixes. The previous job failed before method executi
 - Probe dataset sizes may be scaled down for efficiency (500 examples per class)
 - Evaluation set sizes may be limited based on compute budget
 
-**Not applicable:**
-- Algorithm is exactly the paper's DiffMean probe + null-space projection
-- All bias metrics match the paper's definitions
+**Current benchmark scope:**
+- The active reusable benchmark is length bias on held-out GSM8K test examples.
+- Uncertainty, position, and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets until their raw-artifact evaluators are implemented.

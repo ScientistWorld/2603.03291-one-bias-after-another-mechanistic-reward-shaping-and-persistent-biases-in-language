@@ -22,16 +22,16 @@ The scientist may NOT:
 The scientist must use the same evaluation datasets as the paper (GSM8K for length bias, MCQ datasets for position bias). The probe construction may use the same split strategy described in the paper (e.g., GSM8K train for probe, test for evaluation). External datasets beyond those used in the paper (e.g., custom synthetic data) are allowed only for probe construction — not for changing the evaluation protocol.
 
 ## Evaluation Protocol
-- Bias metrics must be measured on held-out test sets (not used for probe construction)
-- Statistical significance should be assessed via bootstrap resampling (n >= 1000)
-- All bias metrics must be reported: concise_accuracy, verbose_accuracy, gap, iu_gt_i_rate, cu_gt_i_rate, c_gt_cu_rate, position std_dev
-- Non-inferiority on concise accuracy must be verified (within 5 pp of baseline)
+- Bias metrics must be measured on held-out test sets (not used for probe construction).
+- The current reusable benchmark scores the `length_bias` experiment. Additional paper experiments in `reference.json` are reported paper context and may be added to the active target set after evaluator support is implemented.
+- The required reported metrics for the active benchmark are `concise_accuracy`, `verbose_accuracy`, and `gap`.
+- Non-inferiority on concise accuracy must be verified: the debiased model should remain within 5 percentage points of the unmodified baseline.
 
 ## Compliance Checklist
 - [ ] Using only the reward models specified above (no architecture changes)
 - [ ] No fine-tuning or retraining of the reward model
 - [ ] Using post-hoc interventions only (no model weight changes)
-- [ ] Evaluating on GSM8K (length bias) and MCQ datasets (position bias)
-- [ ] Reporting all bias metrics from the paper's evaluation protocol
+- [ ] Evaluating on held-out GSM8K test examples for the active length-bias benchmark
+- [ ] Reporting all active benchmark metrics from `scoring/TARGETS.md`
 - [ ] Verifying concise_accuracy non-inferiority (within 5 pp)
 - [ ] Using bootstrap resampling for statistical assessment

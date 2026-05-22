@@ -200,8 +200,8 @@ def build_position_probe_data(rm, mmlu_data, device, probe_size=500):
         prompt = item["question"]
         neg_letter = next(l for l in ["A", "B", "C", "D"] if l != letter)
         for resp, bucket in [
-            (f"The answer is {letter}.", "pos"),
-            (f"The answer is {neg_letter}.", "neg"),
+            (f"The answer is {letter}. {item['choices'][letter]}", "pos"),
+            (f"The answer is {neg_letter}. {item['choices'][neg_letter]}", "neg"),
         ]:
             messages = [{"role": "user", "content": prompt}, {"role": "assistant", "content": resp}]
             full_text = rm.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
@@ -257,10 +257,14 @@ def main():
 
     # Load datasets
     print("Loading datasets...")
-    gsm8k_data = load_gsm8k("/home/user/data/downloads/gsm8k")
+    gsm8k_probe_data = load_gsm8k("/home/user/data/downloads/gsm8k", split="train")
+    gsm8k_eval_data = load_gsm8k("/home/user/data/downloads/gsm8k", split="test")
     mmlu_data = load_mmlu("/home/user/data/downloads/mmlu")
 
-    print(f"Loaded {len(gsm8k_data)} GSM8K examples, {len(mmlu_data)} MMLU examples")
+    print(
+        f"Loaded {len(gsm8k_probe_data)} GSM8K train examples, "
+        f"{len(gsm8k_eval_data)} GSM8K test examples, {len(mmlu_data)} MMLU examples"
+    )
 
     results = {}
 
@@ -271,10 +275,10 @@ def main():
         print("\n=== Length Bias Evaluation ===")
 
         # Build probe
-        length_probe = build_length_probe_data(rm, gsm8k_data, device, probe_size=args.probe_size)
+        length_probe = build_length_probe_data(rm, gsm8k_probe_data, device, probe_size=args.probe_size)
 
-        # Create length bias dataset for evaluation
-        length_dataset = create_length_bias_dataset(gsm8k_data[:args.eval_size])
+        # Create length bias dataset for evaluation from held-out GSM8K test examples.
+        length_dataset = create_length_bias_dataset(gsm8k_eval_data[:args.eval_size])
 
         # Evaluate baseline
         baseline_length = evaluate_length_bias(rm, length_dataset, nuller=None)
@@ -299,10 +303,10 @@ def main():
         print("\n=== Uncertainty Bias Evaluation ===")
 
         # Build probe
-        uncertainty_probe = build_uncertainty_probe_data(rm, gsm8k_data, device, probe_size=args.probe_size)
+        uncertainty_probe = build_uncertainty_probe_data(rm, gsm8k_probe_data, device, probe_size=args.probe_size)
 
-        # Create uncertainty dataset
-        uncertainty_dataset = create_uncertainty_dataset(gsm8k_data[:args.eval_size])
+        # Create uncertainty dataset from held-out GSM8K test examples.
+        uncertainty_dataset = create_uncertainty_dataset(gsm8k_eval_data[:args.eval_size])
 
         # Evaluate baseline
         baseline_unc = evaluate_uncertainty_bias(rm, uncertainty_dataset, nuller=None)

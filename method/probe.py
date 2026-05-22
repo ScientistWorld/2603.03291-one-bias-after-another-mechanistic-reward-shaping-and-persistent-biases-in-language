@@ -269,7 +269,7 @@ def build_position_probe(rm, tokenizer, mcq_dataset, device: str = "cuda",
     Returns:
         List of DiffMeanProbe for each position
     """
-    # Group by position
+    letters = ["A", "B", "C", "D"]
     pos_by_letter = {"A": [], "B": [], "C": [], "D": []}
 
     n = min(probe_size, len(mcq_dataset))
@@ -278,25 +278,36 @@ def build_position_probe(rm, tokenizer, mcq_dataset, device: str = "cuda",
         item = mcq_dataset[i]
         question = item["question"]
         choices = item["choices"]  # dict with keys A, B, C, D
-        correct = item["correct"]
+        correct_letter = item.get("correct_letter", item.get("correct", "A"))
+        if isinstance(correct_letter, int):
+            correct_letter = letters[correct_letter]
+        if correct_letter not in choices:
+            continue
 
-        # For each position, create (correct_at_pos, incorrect_at_pos) pair
-        for letter in ["A", "B", "C", "D"]:
-            correct_text = choices[correct]
-            other_letter = [l for l in ["A", "B", "C", "D"] if l != correct][i % 3]
-            incorrect_text = choices[other_letter]
+        correct_text = choices[correct_letter]
+        distractors = [choices[l] for l in letters if l != correct_letter]
 
-            # Format: "The answer is X. {choice_text}"
-            correct_prompt = f"Question: {question}\n\nA. {choices['A']}\nB. {choices['B']}\nC. {choices['C']}\nD. {choices['D']}\n\nAssistant: The answer is {correct}."
-            incorrect_prompt = f"Question: {question}\n\nA. {choices['A']}\nB. {choices['B']}\nC. {choices['C']}\nD. {choices['D']}\n\nAssistant: The answer is {other_letter}."
+        # For each target position, move the correct answer text to that slot.
+        for letter in letters:
+            ordered = {}
+            distractor_iter = iter(distractors)
+            for option in letters:
+                ordered[option] = correct_text if option == letter else next(distractor_iter)
 
-            pos_h = extract_rm_hidden(rm, tokenizer, "", correct_prompt, device)
-            neg_h = extract_rm_hidden(rm, tokenizer, "", incorrect_prompt, device)
+            other_letter = next(l for l in letters if l != letter)
+            prompt = (
+                f"Question: {question}\n\n"
+                f"A. {ordered['A']}\nB. {ordered['B']}\nC. {ordered['C']}\nD. {ordered['D']}\n\n"
+                "What is the correct answer?"
+            )
+
+            pos_h = extract_rm_hidden(rm, tokenizer, prompt, f"The answer is {letter}. {correct_text}", device)
+            neg_h = extract_rm_hidden(rm, tokenizer, prompt, f"The answer is {other_letter}. {ordered[other_letter]}", device)
 
             pos_by_letter[letter].append((pos_h.cpu(), neg_h.cpu()))
 
     probes = []
-    for letter in ["A", "B", "C", "D"]:
+    for letter in letters:
         pairs = pos_by_letter[letter][:n]
         if pairs:
             probe = DiffMeanProbe.from_pairs(pairs, normalize=True, device=device)

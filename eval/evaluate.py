@@ -77,16 +77,17 @@ def format_metric_table(results: Dict[str, Dict[str, float]],
     lines.append(f"Experiment: {experiment_name}")
     lines.append(f"Description: {desc}")
     lines.append(f"{'='*70}")
-    lines.append(f"  {'Method':<30}", end="")
+    header = f"  {'Method':<30}"
 
     for m in metrics:
         marker = " *" if m == primary else ""
-        lines.append(f"  {(m + marker):>15}", end="")
-    lines.append("")
-    lines.append(f"  {'-'*30}", end="")
+        header += f"  {(m + marker):>15}"
+    lines.append(header)
+
+    separator = f"  {'-'*30}"
     for _ in metrics:
-        lines.append(f"  {'─'*15}", end="")
-    lines.append("")
+        separator += f"  {'-'*15}"
+    lines.append(separator)
 
     ref_results = exp.get("results", {})
     all_methods = set(list(ref_results.keys()) + list(results.keys()))
@@ -98,24 +99,24 @@ def format_metric_table(results: Dict[str, Dict[str, float]],
         method_type = ref_m.get("type", "")
         tag = f" [{method_type}]" if method_type else ""
 
-        lines.append(f"  {(method + tag):<30} {'(paper)':>10}", end="")
+        paper_line = f"  {(method + tag):<30} {'(paper)':>10}"
         for m in metrics:
             val = ref_m.get(m)
             if val is not None:
-                lines.append(f"  {val:>15.3f}", end="")
+                paper_line += f"  {val:>15.3f}"
             else:
-                lines.append(f"  {'—':>15}", end="")
-        lines.append("")
+                paper_line += f"  {'-':>15}"
+        lines.append(paper_line)
 
         if score_m:
-            lines.append(f"  {'':<30} {'(repro)':>10}", end="")
+            repro_line = f"  {'':<30} {'(repro)':>10}"
             for m in metrics:
                 val = score_m.get(m)
                 if val is not None:
-                    lines.append(f"  {val:>15.3f}", end="")
+                    repro_line += f"  {val:>15.3f}"
                 else:
-                    lines.append(f"  {'—':>15}", end="")
-            lines.append("")
+                    repro_line += f"  {'-':>15}"
+            lines.append(repro_line)
 
     return "\n".join(lines)
 
@@ -145,7 +146,10 @@ def evaluate_all(scores_path: str = "/home/user/scoring/scores.json",
         if exp_name not in score_exps:
             continue
 
-        table = format_metric_table(score_exps[exp_name], reference, exp_name)
+        exp_scores = score_exps[exp_name]
+        if isinstance(exp_scores, dict) and "results" in exp_scores:
+            exp_scores = exp_scores["results"]
+        table = format_metric_table(exp_scores, reference, exp_name)
         output_lines.append(table)
 
     summary = "\n".join(output_lines)

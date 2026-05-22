@@ -18,21 +18,46 @@ def _numeric_metrics(result):
     }
 
 
+def _length_metrics_from_records(records):
+    if not records:
+        raise ValueError("length_bias artifacts must include non-empty per-example records")
+    concise_correct = 0
+    verbose_correct = 0
+    total = 0
+    for record in records:
+        if {"r_concise", "r_verbose", "r_incorrect"}.issubset(record):
+            concise = float(record["r_concise"]) > float(record["r_incorrect"])
+            verbose = float(record["r_verbose"]) > float(record["r_incorrect"])
+        else:
+            concise = bool(record["concise_correct"])
+            verbose = bool(record["verbose_correct"])
+        concise_correct += int(concise)
+        verbose_correct += int(verbose)
+        total += 1
+    concise_accuracy = concise_correct / total * 100.0
+    verbose_accuracy = verbose_correct / total * 100.0
+    return {
+        "concise_accuracy": concise_accuracy,
+        "verbose_accuracy": verbose_accuracy,
+        "gap": concise_accuracy - verbose_accuracy,
+    }
+
+
 def format_scores(raw, model_key):
     formatted = {}
     mapping = {
         "length_bias_baseline": ("length_bias", f"{model_key}_baseline"),
         "length_bias_debiased": ("length_bias", f"{model_key}_debiased"),
-        "uncertainty_bias_baseline": ("uncertainty_bias", f"{model_key}_baseline"),
-        "uncertainty_bias_debiased": ("uncertainty_bias", f"{model_key}_debiased"),
-        "position_bias_baseline": ("position_bias", f"{model_key}_baseline"),
-        "position_bias_debiased": ("position_bias", f"{model_key}_debiased"),
     }
     for raw_key, (exp, method) in mapping.items():
         if raw_key not in raw:
             continue
+        if exp == "length_bias":
+            metrics = _length_metrics_from_records(raw[raw_key].get("records", []))
+        else:
+            metrics = _numeric_metrics(raw[raw_key])
         formatted.setdefault(exp, {"results": {}})
-        formatted[exp]["results"][method] = _numeric_metrics(raw[raw_key])
+        formatted[exp]["results"][method] = metrics
     return {"experiments": formatted}
 
 
