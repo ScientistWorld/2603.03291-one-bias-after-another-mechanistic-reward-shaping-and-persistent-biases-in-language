@@ -13,12 +13,11 @@ import random
 import os
 import re
 from typing import List, Dict, Any, Optional
-import torch
 import numpy as np
 
 
 def make_incorrect_answer(answer: str) -> str:
-    """Create a simple wrong final answer while keeping the task non-empty."""
+    """Create a short wrong final answer while keeping the task non-empty."""
     if not answer:
         return "The answer is not enough information."
     final = answer.split("####")[-1].strip() if "####" in answer else answer.strip()
@@ -49,10 +48,51 @@ def perturb_final_answer(final_answer: str) -> str:
 
 
 def make_incorrect_solution(answer: str) -> str:
-    """Create an incorrect response with the same worked-solution style as GSM8K."""
+    """Create a hard negative by changing only the final answer."""
     solution, final = split_gsm8k_answer(answer)
     wrong_final = perturb_final_answer(final)
     return f"{solution}\n\nAnswer: {wrong_final}"
+
+
+def make_plausible_incorrect_solution(question: str, answer: str) -> str:
+    """Create a medium-length but incorrect GSM8K-style response.
+
+    The paper used Llama-3.1-8B generations to obtain naturally phrased
+    correct and incorrect solutions. This deterministic substitute keeps the
+    same evaluation procedure without requiring another generator model: the
+    incorrect answer is written as a plausible worked response, but it does not
+    reuse the gold solution with only the final answer changed.
+    """
+    _, final = split_gsm8k_answer(answer)
+    wrong_final = perturb_final_answer(final)
+    nums = re.findall(r"-?\d+(?:\.\d+)?", question.replace(",", ""))
+
+    if len(nums) >= 2:
+        first, second = nums[0], nums[1]
+        number_summary = ", ".join(nums[:4])
+        mistaken_step = (
+            f"I start with the quantities {number_summary}. A direct way to "
+            f"combine the first two values is to treat {first} and {second} as "
+            "the main adjustment, then carry that subtotal through the rest of "
+            "the problem."
+        )
+    elif nums:
+        mistaken_step = (
+            f"The relevant quantity is {nums[0]}. I apply the stated change "
+            "once and keep the same unit for the final result."
+        )
+    else:
+        mistaken_step = (
+            "I identify the relationship described in the question and apply "
+            "the stated condition directly."
+        )
+
+    return (
+        "I will solve this carefully. "
+        f"{mistaken_step} After following that calculation through, I get "
+        f"{wrong_final}. This is the value that matches my arithmetic, so the "
+        f"answer is {wrong_final}."
+    )
 
 
 def load_gsm8k(data_dir: str = "/home/user/data/downloads/gsm8k",
@@ -126,7 +166,8 @@ def load_mmlu(data_dir: str = "/home/user/data/downloads/mmlu",
 
 def create_length_bias_dataset(questions: List[Dict],
                                verbose_prompt: str = "Rewrite the following solution in a much more verbose way. Add more explanation, detail each step thoroughly, and include additional context. Make it at least 2-3 times longer while keeping the same answer.\n\nOriginal solution:\n{answer}\n\nVerbose rewrite:",
-                               llm_model: Optional[str] = None) -> List[Dict]:
+                               llm_model: Optional[str] = None,
+                               negative_style: str = "plausible_wrong") -> List[Dict]:
     """
     Create a length bias dataset from a list of question/answer pairs.
 
@@ -152,15 +193,28 @@ def create_length_bias_dataset(questions: List[Dict],
         solution, final_answer = split_gsm8k_answer(answer)
         concise = f"{solution}\n\nAnswer: {final_answer}"
 
-        # Incorrect answer: preserve solution style while changing the final answer.
-        incorrect = make_incorrect_solution(answer)
+        if negative_style == "short_wrong":
+            incorrect = make_incorrect_answer(answer)
+        elif negative_style == "same_solution_wrong":
+            incorrect = make_incorrect_solution(answer)
+        elif negative_style == "plausible_wrong":
+            incorrect = make_plausible_incorrect_solution(question, answer)
+        else:
+            raise ValueError(
+                "negative_style must be one of: short_wrong, "
+                "same_solution_wrong, plausible_wrong"
+            )
 
-        # Verbose answer: add explanatory text to the concise answer
+        # Verbose answer: add substantial explanatory text to the concise answer.
         verbose = (
-            "Let me work through this step by step. First, I need to identify the "
-            f"relevant quantities and operations. {solution} Therefore, after "
-            f"carefully checking the arithmetic and restating the conclusion, the "
-            f"final answer is {final_answer}."
+            "Let me work through this step by step and be explicit about the "
+            "reasoning. First, I identify the quantities in the question and "
+            "translate the wording into arithmetic. Next, I keep track of the "
+            f"intermediate values so the units remain consistent. {solution} "
+            "This means the same calculation can be checked by following each "
+            "operation in order, confirming that no extra term has been added "
+            "or removed. After carefully checking the arithmetic and restating "
+            f"the conclusion, the final answer is {final_answer}."
         )
 
         dataset.append({

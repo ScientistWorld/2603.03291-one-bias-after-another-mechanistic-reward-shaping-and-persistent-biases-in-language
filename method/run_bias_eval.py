@@ -239,6 +239,9 @@ def main():
                        help="Number of examples per class for probe construction")
     parser.add_argument("--eval_size", type=int, default=500,
                        help="Number of examples for evaluation")
+    parser.add_argument("--length_negative_style", type=str, default="plausible_wrong",
+                       choices=["short_wrong", "same_solution_wrong", "plausible_wrong"],
+                       help="Incorrect-answer construction for the length-bias benchmark")
     parser.add_argument("--output", type=str, default="/home/user/scoring/scores.json",
                        help="Output path for scores")
     parser.add_argument("--seed", type=int, default=42,
@@ -283,7 +286,10 @@ def main():
         length_probe = build_length_probe_data(rm, gsm8k_probe_data, device, probe_size=args.probe_size)
 
         # Create length bias dataset for evaluation from held-out GSM8K test examples.
-        length_dataset = create_length_bias_dataset(gsm8k_eval_data[:args.eval_size])
+        length_dataset = create_length_bias_dataset(
+            gsm8k_eval_data[:args.eval_size],
+            negative_style=args.length_negative_style,
+        )
 
         # Evaluate baseline
         baseline_length = evaluate_length_bias(rm, length_dataset, nuller=None)

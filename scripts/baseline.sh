@@ -17,7 +17,7 @@ echo "Running baseline evaluation (no debiasing)..."
 echo "Model: $MODEL"
 
 ARTIFACT="/home/user/outputs/baseline/raw_scores.json"
-bash scripts/method.sh "$MODEL" "length" "0.0" "100" "100" "$ARTIFACT"
+bash scripts/method.sh "$MODEL" "length" "0.0" "100" "100" "$ARTIFACT" "" "plausible_wrong"
 bash scripts/evaluate.sh "$MODEL" "$ARTIFACT"
 
 echo "Baseline evaluation complete."

@@ -24,7 +24,7 @@ echo "==================================="
 echo ""
 echo "--- Step 1: Length Bias Reproduction ---"
 ARTIFACT="/home/user/outputs/method/raw_scores.json"
-bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "200" "200" "$ARTIFACT"
+bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "200" "200" "$ARTIFACT" "" "plausible_wrong"
 bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT" "length_bias"
 
 # Step 2: Optional broader low-complexity bias run. This writes a separate
@@ -32,7 +32,7 @@ bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT" "length_bias"
 echo ""
 echo "--- Step 2: All Biases Small Run ---"
 ARTIFACT="/home/user/outputs/method/all_raw_scores.json"
-bash scripts/method.sh "skywork-qwen0.6b" "all" "1.0" "100" "100" "$ARTIFACT"
+bash scripts/method.sh "skywork-qwen0.6b" "all" "1.0" "100" "100" "$ARTIFACT" "" "plausible_wrong"
 
 echo ""
 echo "==================================="

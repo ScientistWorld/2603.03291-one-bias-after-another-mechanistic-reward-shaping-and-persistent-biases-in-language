@@ -13,6 +13,7 @@
 - Removed unsupported reward-head fallback behavior; unsupported models now fail instead of returning a hidden-state norm surrogate reward.
 - Slimmed the container and fixed dependency setup to install Python packages through `uv pip install --system`.
 - Added portable `data/downloads/` paths with symlinks to existing local cached GSM8K, MMLU, and Skywork 0.6B reward model assets.
+- Added an explicit length-negative construction switch. The active revalidation job uses a deterministic medium-length incorrect GSM8K response (`plausible_wrong`) instead of the saturated same-solution wrong-final construction.
 
 ## Results
 
@@ -49,6 +50,7 @@ Validation rejected the position-bias result as an active scored target because 
 
 ## Remaining
 
+- Re-run the active length benchmark from current code so `outputs/method/raw_scores.json` and `scoring/scores.json` are internally consistent.
 - Position, uncertainty, and calibration remain paper-context entries in `reference.json`, but they are not active scored targets.
 - A higher milestone beyond `core_claim` would require improving one of the additional settings enough to match paper-scale metric magnitudes within validation tolerance.
 
@@ -70,6 +72,7 @@ Validation rejected the position-bias result as an active scored target because 
 - Continuation audit found that the previous length-bias task was likely too easy because the incorrect response was a short numeric perturbation. The dataset builder now creates same-style worked incorrect responses before the next submitted run.
 - Job `3a288ec0-00d` showed that making GSM8K negatives same-style removed the measurable length artifact entirely. This is more honest than the prior easy setup, but it means length no longer supports an expanded milestone under the current synthetic construction.
 - Job `37336b32-358` fixed the position-bias overcorrection by selecting alpha `0.75`: answer-position accuracy variance dropped from 4.93 to 3.90 percentage points while mean accuracy stayed essentially unchanged. The result is retained as exploratory only because validation rejects the metric magnitude relative to Table 9.
+- Current-code audit found that `scoring/scores.json` still reflects job `2172fe9d-775`, while `outputs/method/raw_scores.json` reflects a later saturated diagnostic run. The next submitted job regenerates both artifacts from current code.
 
 ## Deviations from Paper
 
@@ -80,4 +83,5 @@ Validation rejected the position-bias result as an active scored target because 
 
 **Current benchmark scope:**
 - The active reusable benchmark covers length bias on held-out GSM8K test examples.
+- The length benchmark uses GSM8K gold solutions for correct answers and a deterministic synthetic substitute for the paper's Llama-generated incorrect answers because the generated answer set is not available in the workspace.
 - Position, uncertainty, and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets.

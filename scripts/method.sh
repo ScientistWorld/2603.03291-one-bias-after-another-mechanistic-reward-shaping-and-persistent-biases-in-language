@@ -17,6 +17,7 @@ PROBE_SIZE=${4:-500}
 EVAL_SIZE=${5:-500}
 OUTPUT=${6:-/home/user/outputs/method/raw_scores.json}
 ALPHA_VALUES=${7:-}
+LENGTH_NEGATIVE_STYLE=${8:-plausible_wrong}
 
 echo "Running mechanistic reward shaping..."
 echo "Model: $MODEL"
@@ -38,7 +39,8 @@ CMD=(python3 -m method.run_bias_eval \
     --eval_size "$EVAL_SIZE" \
     --output "$OUTPUT" \
     --device "$DEVICE" \
-    --seed 42)
+    --seed 42 \
+    --length_negative_style "$LENGTH_NEGATIVE_STYLE")
 
 if [ -n "$ALPHA_VALUES" ]; then
     CMD+=(--alpha_values "$ALPHA_VALUES")
