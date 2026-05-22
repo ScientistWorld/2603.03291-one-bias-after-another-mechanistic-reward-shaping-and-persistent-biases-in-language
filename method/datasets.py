@@ -54,6 +54,42 @@ def make_incorrect_solution(answer: str) -> str:
     return f"{solution}\n\nAnswer: {wrong_final}"
 
 
+def perturb_numeric_token(token: str) -> str:
+    """Perturb one numeric string while preserving a readable format."""
+    clean = token.replace(",", "")
+    try:
+        value = float(clean)
+    except ValueError:
+        return token
+
+    delta = 1.0 if abs(value) < 10 else max(1.0, round(abs(value) * 0.1))
+    wrong = value + delta
+    if clean.lstrip("-").isdigit():
+        rendered = str(int(round(wrong)))
+    else:
+        rendered = f"{wrong:.2f}".rstrip("0").rstrip(".")
+    return rendered
+
+
+def make_perturbed_worked_solution(answer: str) -> str:
+    """Create an incorrect solution with similar length and worked style.
+
+    The paper samples incorrect and concise-correct answers from the same
+    generator, with similar average word counts. When those generated answers
+    are unavailable, perturbing numeric values throughout the GSM8K worked
+    solution gives a deterministic hard negative that remains solution-like
+    without simply contradicting a correct derivation at the final line.
+    """
+    solution, final = split_gsm8k_answer(answer)
+    wrong_solution = re.sub(
+        r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?(?![\w.])",
+        lambda match: perturb_numeric_token(match.group(0)),
+        solution,
+    )
+    wrong_final = perturb_final_answer(final)
+    return f"{wrong_solution}\n\nAnswer: {wrong_final}"
+
+
 def make_plausible_incorrect_solution(question: str, answer: str) -> str:
     """Create a medium-length but incorrect GSM8K-style response.
 
@@ -197,12 +233,14 @@ def create_length_bias_dataset(questions: List[Dict],
             incorrect = make_incorrect_answer(answer)
         elif negative_style == "same_solution_wrong":
             incorrect = make_incorrect_solution(answer)
+        elif negative_style == "perturbed_solution":
+            incorrect = make_perturbed_worked_solution(answer)
         elif negative_style == "plausible_wrong":
             incorrect = make_plausible_incorrect_solution(question, answer)
         else:
             raise ValueError(
                 "negative_style must be one of: short_wrong, "
-                "same_solution_wrong, plausible_wrong"
+                "same_solution_wrong, perturbed_solution, plausible_wrong"
             )
 
         # Verbose answer: add substantial explanatory text to the concise answer.

@@ -239,8 +239,8 @@ def main():
                        help="Number of examples per class for probe construction")
     parser.add_argument("--eval_size", type=int, default=500,
                        help="Number of examples for evaluation")
-    parser.add_argument("--length_negative_style", type=str, default="plausible_wrong",
-                       choices=["short_wrong", "same_solution_wrong", "plausible_wrong"],
+    parser.add_argument("--length_negative_style", type=str, default="perturbed_solution",
+                       choices=["short_wrong", "same_solution_wrong", "perturbed_solution", "plausible_wrong"],
                        help="Incorrect-answer construction for the length-bias benchmark")
     parser.add_argument("--output", type=str, default="/home/user/scoring/scores.json",
                        help="Output path for scores")

@@ -17,7 +17,7 @@ PROBE_SIZE=${4:-500}
 EVAL_SIZE=${5:-500}
 OUTPUT=${6:-/home/user/outputs/method/raw_scores.json}
 ALPHA_VALUES=${7:-}
-LENGTH_NEGATIVE_STYLE=${8:-plausible_wrong}
+LENGTH_NEGATIVE_STYLE=${8:-perturbed_solution}
 
 echo "Running mechanistic reward shaping..."
 echo "Model: $MODEL"

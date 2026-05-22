@@ -13,7 +13,7 @@
 - Removed unsupported reward-head fallback behavior; unsupported models now fail instead of returning a hidden-state norm surrogate reward.
 - Slimmed the container and fixed dependency setup to install Python packages through `uv pip install --system`.
 - Added portable `data/downloads/` paths with symlinks to existing local cached GSM8K, MMLU, and Skywork 0.6B reward model assets.
-- Added an explicit length-negative construction switch. The active revalidation job uses a deterministic medium-length incorrect GSM8K response (`plausible_wrong`) instead of the saturated same-solution wrong-final construction.
+- Added an explicit length-negative construction switch. The active follow-up job now uses a deterministic perturbed worked-solution negative (`perturbed_solution`) to better match the paper's similar-length generated correct/incorrect GSM8K responses.
 
 ## Results
 
@@ -26,7 +26,16 @@ Job `a681285c-3f0` completed the active length-bias core experiment on 100 held-
 
 Job `02bdf13a-643` also ran an exploratory uncertainty-bias setting. It moved all three uncertainty metrics in the paper-claimed direction, but the debiased primary metric `iu_gt_i_rate` reached only 14.0 versus the paper's 51.0 for Skywork-Qwen0.6B. Automated validation rejects that as too far from the paper result, so uncertainty is not an active scored target.
 
-This supports the validated core claim for length bias only: mechanistic reward shaping via null-space projection reduced the verbosity-induced reward error while preserving concise-answer accuracy. `python3 validate.py --compare` passes after removing the insufficient uncertainty score from the final score contract.
+That older `short_wrong` run supported the length-bias core claim, but the continuation audit found that construction too easy relative to the paper's generated correct/incorrect responses. It remains useful provenance for the method, not the current active benchmark.
+
+Continuation job `917ec3d1-b3c` revalidated the active code with the medium-length `plausible_wrong` substitute. It completed successfully, but the task saturated and therefore does not support the core claim:
+
+| Method | concise_accuracy | verbose_accuracy | gap |
+| --- | ---: | ---: | ---: |
+| `skywork_qwen0.6b_baseline` | 100.0 | 100.0 | 0.0 |
+| `skywork_qwen0.6b_debiased` | 100.0 | 100.0 | 0.0 |
+
+This result is not accepted as a meaningful reproduction because there is no measurable bias to mitigate. The next job replaces that substitute with `perturbed_solution`, which keeps the incorrect response worked-solution-like and comparable in length while making the arithmetic consistently wrong.
 
 Continuation job `3a288ec0-00d` ran the harder length-negative construction plus position bias. It completed successfully, but it did not justify a higher milestone:
 
@@ -50,7 +59,7 @@ Validation rejected the position-bias result as an active scored target because 
 
 ## Remaining
 
-- Re-run the active length benchmark from current code so `outputs/method/raw_scores.json` and `scoring/scores.json` are internally consistent.
+- Re-run the active length benchmark with the `perturbed_solution` negative so `outputs/method/raw_scores.json` and `scoring/scores.json` are both internally consistent and non-saturated.
 - Position, uncertainty, and calibration remain paper-context entries in `reference.json`, but they are not active scored targets.
 - A higher milestone beyond `core_claim` would require improving one of the additional settings enough to match paper-scale metric magnitudes within validation tolerance.
 
@@ -72,7 +81,8 @@ Validation rejected the position-bias result as an active scored target because 
 - Continuation audit found that the previous length-bias task was likely too easy because the incorrect response was a short numeric perturbation. The saturated same-solution wrong-final diagnostic erased the measurable length artifact, so the active revalidation now uses deterministic medium-length plausible wrong responses.
 - Job `3a288ec0-00d` showed that making GSM8K negatives same-style removed the measurable length artifact entirely. This is more honest than the prior easy setup, but it means length no longer supports an expanded milestone under the current synthetic construction.
 - Job `37336b32-358` fixed the position-bias overcorrection by selecting alpha `0.75`: answer-position accuracy variance dropped from 4.93 to 3.90 percentage points while mean accuracy stayed essentially unchanged. The result is retained as exploratory only because validation rejects the metric magnitude relative to Table 9.
-- Current-code audit found that `scoring/scores.json` still reflects job `2172fe9d-775`, while `outputs/method/raw_scores.json` reflects a later saturated diagnostic run. The next submitted job regenerates both artifacts from current code.
+- Current-code audit found that `scoring/scores.json` still reflected job `2172fe9d-775`, while `outputs/method/raw_scores.json` reflected a later saturated diagnostic run.
+- Job `917ec3d1-b3c` regenerated both artifacts from current code, but the `plausible_wrong` construction saturated at 100/100 for both baseline and debiased. The active code now uses `perturbed_solution` for the next non-saturated revalidation.
 
 ## Deviations from Paper
 
@@ -83,5 +93,5 @@ Validation rejected the position-bias result as an active scored target because 
 
 **Current benchmark scope:**
 - The active reusable benchmark covers length bias on held-out GSM8K test examples.
-- The length benchmark uses GSM8K gold solutions for correct answers and a deterministic synthetic substitute for the paper's Llama-generated incorrect answers because the generated answer set is not available in the workspace.
+- The length benchmark uses GSM8K gold solutions for correct answers and a deterministic perturbed worked-solution substitute for the paper's Llama-generated incorrect answers because the generated answer set is not available in the workspace.
 - Position, uncertainty, and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets.

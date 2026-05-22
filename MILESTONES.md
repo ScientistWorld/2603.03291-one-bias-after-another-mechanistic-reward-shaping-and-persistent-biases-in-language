@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -12,6 +12,11 @@
 ### [2026-05-22 06:39] - core_claim
 - Confirmed the method code still implements DiffMean probe construction and null-space projection rather than a surrogate.
 - Kept the current milestone at `core_claim` pending a fresh current-code artifact and score from the submitted revalidation job.
+
+### [2026-05-22 06:43] - method_runs
+- Job `917ec3d1-b3c` ran the current method end-to-end and regenerated the active length score artifact.
+- The medium-length `plausible_wrong` benchmark saturated at 100/100 for both baseline and debiased, so it does not demonstrate the core claim.
+- Added a `perturbed_solution` negative construction and prepared a new revalidation job to recover a non-trivial length-bias benchmark.
 
 ## Stop Justification
 - Not stopping; current turn submits a revalidation job for the active benchmark.

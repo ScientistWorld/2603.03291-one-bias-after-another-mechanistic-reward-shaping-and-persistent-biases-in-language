@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: core_claim
-notes: "Revalidate the active Skywork Qwen0.6B length-bias benchmark from current code with the plausible_wrong GSM8K incorrect-answer construction, regenerating outputs/method/raw_scores.json and scoring/scores.json."
+milestone: method_runs
+notes: "Re-run the active Skywork Qwen0.6B length-bias benchmark with the new perturbed_solution GSM8K incorrect-answer construction after plausible_wrong saturated at 100/100."
