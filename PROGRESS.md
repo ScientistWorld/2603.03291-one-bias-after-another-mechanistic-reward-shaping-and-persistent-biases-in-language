@@ -2,34 +2,28 @@
 
 ## What Works
 
-- Complete implementation of mechanistic reward shaping (DiffMean probes + null-space projection)
-- RM wrapper that extracts hidden states and computes rewards
-- Bias evaluation for length, uncertainty, and position biases
-- Full evaluation pipeline with scoring/scores.json output
-- Container setup with GPU support
-- All briefing documentation (problem, evaluation, method, overview)
-- Reference scores from paper organized by experiment
-- All Python packages installed to /home/user/pypkgs (~5.1 GB)
-- GSM8K and MMLU datasets available
+- Implemented the paper's core mechanistic reward shaping computation: DiffMean probes over reward-model activations plus null-space projection before the reward head.
+- Reworked the script boundary so `scripts/method.sh` writes a method artifact and `scripts/evaluate.sh` scores that artifact without importing `method/`.
+- Fixed the length and uncertainty dataset construction to use explicit incorrect variants instead of mislabeled correct/hedged comparisons.
+- Fixed position-bias prompt construction so the correct answer text actually moves between A/B/C/D positions.
+- Slimmed the container and fixed dependency setup to install Python packages through `uv pip install --system`.
+- Added portable `data/downloads/` paths with symlinks to existing local cached GSM8K, MMLU, and Skywork 0.6B reward model assets.
 
 ## Results
 
-Not yet evaluated — GPU job running.
+Not yet evaluated after the fixes. The previous job failed before method execution because Python dependencies were missing in the compute container.
 
 ## Remaining
 
-- First GPU job completion to verify method executes end-to-end
-- Length bias evaluation (core claim)
-- Uncertainty bias evaluation
-- Position bias evaluation
-- Comparing baseline vs debiased scores
+- Submit a GPU smoke job for the length-bias core experiment.
+- Inspect `outputs/method/raw_scores.json` and `scoring/scores.json` after the job.
+- If the core length-bias result supports the claim, expand to uncertainty and position with larger sample sizes.
 
 ## Issues
 
-- Login node GPFS filesystem (gpfs Princeton cluster): torch._C hangs on import (~25s timeout)
-- This is specific to the login node. Compute nodes are expected to have proper CUDA + local filesystem
-- Workaround: set PYTHONPATH="" and use sys.path.insert() at top of Python scripts
-- Root filesystem is 64MB (full) — all packages installed to /home/user/pypkgs on GPFS
+- Earlier `environment/setup.sh` referenced a missing `/usr/local/bin/uv`; it now installs `uv` with pip and then uses `uv pip install --system`.
+- Earlier `scripts/evaluate.sh` directly ran the method; it now only formats a method-produced artifact.
+- Heavy model inference has not been run on the login node.
 
 ## Deviations from Paper
 

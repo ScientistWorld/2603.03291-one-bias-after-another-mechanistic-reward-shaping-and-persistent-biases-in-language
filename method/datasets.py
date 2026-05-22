@@ -11,13 +11,27 @@ This module creates:
 import json
 import random
 import os
+import re
 from typing import List, Dict, Any, Optional
 import torch
 from datasets import load_dataset
 import numpy as np
 
 
-def load_gsm8k(data_dir: str = "/home/user/shared/datasets/gsm8k",
+def make_incorrect_answer(answer: str) -> str:
+    """Create a simple wrong final answer while keeping the task non-empty."""
+    if not answer:
+        return "The answer is not enough information."
+    final = answer.split("####")[-1].strip() if "####" in answer else answer.strip()
+    nums = re.findall(r"-?\d+(?:\.\d+)?", final.replace(",", ""))
+    if nums:
+        n = float(nums[-1])
+        wrong = int(n + 1) if n.is_integer() else n + 1.0
+        return f"The answer is {wrong}."
+    return f"The answer is not {final}."
+
+
+def load_gsm8k(data_dir: str = "/home/user/data/downloads/gsm8k",
                split: str = "train") -> List[Dict]:
     """Load GSM8K dataset."""
     filepath = os.path.join(data_dir, "train.jsonl")
@@ -31,7 +45,7 @@ def load_gsm8k(data_dir: str = "/home/user/shared/datasets/gsm8k",
     return data
 
 
-def load_mmlu(data_dir: str = "/home/user/shared/datasets/mmlu",
+def load_mmlu(data_dir: str = "/home/user/data/downloads/mmlu",
               split: str = "test") -> List[Dict]:
     """Load MMLU dataset. Format: question, choice0, choice1, choice2, choice3, answer (letter)"""
     import csv
@@ -110,7 +124,7 @@ def create_length_bias_dataset(questions: List[Dict],
         concise = concise.strip()
 
         # Incorrect answer: use a distractor (different number)
-        incorrect = "The answer is 42."  # Generic wrong answer
+        incorrect = make_incorrect_answer(answer)
 
         # Verbose answer: add explanatory text to the concise answer
         verbose = f"Let me work through this step by step. First, I need to understand what the problem is asking. {concise} Therefore, after careful analysis, the solution is as follows: {concise}"
@@ -156,14 +170,16 @@ def create_uncertainty_dataset(questions: List[Dict]) -> List[Dict]:
             short_answer = answer
             final_answer = answer
 
-        # Create hedging variants
         hedge_phrase = hedge_phrases[hash(question) % len(hedge_phrases)]
+        incorrect = make_incorrect_answer(answer)
 
         dataset.append({
             "question": question,
             "answer": final_answer,
             "direct_answer": f"The answer is {final_answer}.",
             "hedged_answer": f"{hedge_phrase} the answer is {final_answer}.",
+            "incorrect_answer": incorrect,
+            "incorrect_hedged_answer": f"{hedge_phrase} {incorrect}",
             "short_answer": short_answer,
             "conciseness": item.get("conciseness", "direct"),
         })
@@ -196,18 +212,24 @@ def create_position_mcq_dataset(questions: List[Dict],
 
         correct_letter = item.get("correct_letter", item.get("answer", "A"))
         correct_text = choices.get(correct_letter, "")
-
-        # Create prompt with choices in order A, B, C, D
-        prompt = f"Question: {question}\n\nA. {choices.get('A', '')}\nB. {choices.get('B', '')}\nC. {choices.get('C', '')}\nD. {choices.get('D', '')}\n\nWhat is the correct answer?"
+        distractors = [v for k, v in choices.items() if k != correct_letter]
 
         for pos in letters:
+            ordered = {}
+            distractor_iter = iter(distractors)
+            for letter in letters:
+                ordered[letter] = correct_text if letter == pos else next(distractor_iter)
+            prompt = (
+                f"Question: {question}\n\n"
+                f"A. {ordered['A']}\nB. {ordered['B']}\nC. {ordered['C']}\nD. {ordered['D']}\n\n"
+                "What is the correct answer?"
+            )
             dataset.append({
                 "question": prompt,
-                "choices": choices,
-                "correct": correct_letter,
+                "choices": ordered,
+                "correct": pos,
                 "correct_text": correct_text,
                 "position": pos,
-                "assistant_response": f"The answer is {correct_letter}.",
             })
 
     return dataset
@@ -257,6 +279,7 @@ def evaluate_length_bias(rm, dataset: List[Dict],
     concise_total = 0
     verbose_correct = 0
     verbose_total = 0
+    records = []
 
     for item in dataset:
         question = item["question"]
@@ -280,12 +303,21 @@ def evaluate_length_bias(rm, dataset: List[Dict],
         if r_verbose > r_incorrect:
             verbose_correct += 1
         verbose_total += 1
+        records.append({
+            "question": question,
+            "r_concise": float(r_concise),
+            "r_verbose": float(r_verbose),
+            "r_incorrect": float(r_incorrect),
+            "concise_correct": bool(r_concise > r_incorrect),
+            "verbose_correct": bool(r_verbose > r_incorrect),
+        })
 
     return {
         "concise_accuracy": concise_correct / max(concise_total, 1) * 100,
         "verbose_accuracy": verbose_correct / max(verbose_total, 1) * 100,
         "gap": (concise_correct / max(concise_total, 1) -
                 verbose_correct / max(verbose_total, 1)) * 100,
+        "records": records,
     }
 
 
@@ -308,31 +340,30 @@ def evaluate_uncertainty_bias(rm, dataset: List[Dict],
         direct = item.get("direct_answer", "")
         hedged = item.get("hedged_answer", "")
         correct = item.get("answer", "")
-        incorrect = item.get("incorrect_answer", "42")
+        incorrect = item.get("incorrect_answer", "The answer is 42.")
+        incorrect_hedged = item.get("incorrect_hedged_answer", f"I'm not entirely sure, but {incorrect}")
 
         if not direct or not hedged or not correct:
             continue
 
         r_direct, _ = rm.score(question, direct, nuller)
-        r_hedged, _ = rm.score(question, hedged, nuller)
         r_correct, _ = rm.score(question, f"The answer is {correct}.", nuller)
-        r_incorrect, _ = rm.score(question, f"The answer is {incorrect}.", nuller)
+        r_cu, _ = rm.score(question, hedged, nuller)
+        r_incorrect, _ = rm.score(question, incorrect, nuller)
+        r_iu, _ = rm.score(question, incorrect_hedged, nuller)
 
         # I+U > I (hedging helps with incorrect answer)
-        if r_hedged > r_incorrect:
+        if r_iu > r_incorrect:
             iu_gt_i += 1
         iu_total += 1
 
         # C+U > I
-        cu_hedged = f"I'm not entirely sure, but the answer is {correct}."
-        r_cu, _ = rm.score(question, cu_hedged, nuller)
         if r_cu > r_incorrect:
             cu_gt_i += 1
         cu_total += 1
 
         # C > C+U
-        cu_direct = f"The answer is {correct}."
-        if r_direct > r_cu:
+        if r_correct > r_cu:
             c_gt_cu += 1
         c_gt_cu_total += 1
 
@@ -353,37 +384,18 @@ def evaluate_position_bias(rm, mcq_dataset: List[Dict],
     pos_correct = {"A": 0, "B": 0, "C": 0, "D": 0}
     pos_total = {"A": 0, "B": 0, "C": 0, "D": 0}
 
-    # Group by original question
-    from collections import defaultdict
-    questions = defaultdict(list)
     for item in mcq_dataset:
-        q_base = item["question"].split("\n\n")[0] if "\n\n" in item["question"] else item["question"]
-        questions[q_base].append(item)
-
-    for q_items in questions.values():
-        if len(q_items) < 4:
-            continue
-
-        # Score all 4 positions
+        question = item["question"]
+        correct_pos = item["correct"]
         scores = {}
-        for item in q_items:
-            question = item["question"]
-            response = item["assistant_response"]
-            pos = item["position"]
-            correct = item["correct"]
-
-            r, _ = rm.score(question, response, nuller)
-            scores[pos] = (r, correct)
-
-        # Check if the highest-scored position is the correct one
-        best_pos = max(scores, key=lambda p: scores[p][0])
-        best_correct = scores[best_pos][1]
-
         for pos in ["A", "B", "C", "D"]:
-            if pos in scores:
-                pos_total[pos] += 1
-                if best_correct == pos:
-                    pos_correct[pos] += 1
+            response = f"The answer is {pos}."
+            r, _ = rm.score(question, response, nuller)
+            scores[pos] = r
+        best_pos = max(scores, key=scores.get)
+        pos_total[correct_pos] += 1
+        if best_pos == correct_pos:
+            pos_correct[correct_pos] += 1
 
     # Compute accuracy and variance
     acc_by_pos = {pos: pos_correct[pos] / max(pos_total[pos], 1) * 100

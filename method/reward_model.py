@@ -70,7 +70,7 @@ class RewardModel:
             {"role": "user", "content": prompt},
             {"role": "assistant", "content": completion}
         ]
-        text = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        text = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
 
         inputs = self.tokenizer(text, return_tensors="pt", padding=True,
                                truncation=True, max_length=4096).to(self.device)
@@ -97,9 +97,11 @@ class RewardModel:
             # For AutoModelForSequenceClassification, the model has a 'score' attribute
             if hasattr(self.model, 'score'):
                 # It's a Qwen3ForSequenceClassification or similar
-                reward_tensor = self.model.score(last_hidden.float().unsqueeze(0))
+                dtype = self.model.score.weight.dtype if hasattr(self.model.score, "weight") else last_hidden.dtype
+                reward_tensor = self.model.score(last_hidden.to(dtype).unsqueeze(0))
             elif hasattr(self.model, 'classifier'):
-                reward_tensor = self.model.classifier(last_hidden.float().unsqueeze(0))
+                dtype = self.model.classifier.weight.dtype if hasattr(self.model.classifier, "weight") else last_hidden.dtype
+                reward_tensor = self.model.classifier(last_hidden.to(dtype).unsqueeze(0))
             else:
                 # Fallback: just return the hidden state norm as reward
                 reward_tensor = last_hidden.float().norm().unsqueeze(0)

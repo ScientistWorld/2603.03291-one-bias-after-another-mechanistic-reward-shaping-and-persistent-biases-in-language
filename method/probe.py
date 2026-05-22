@@ -325,7 +325,7 @@ def extract_rm_hidden(rm, tokenizer, prompt: str, completion: str,
         {"role": "user", "content": prompt},
         {"role": "assistant", "content": completion}
     ]
-    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
 
     inputs = tokenizer(text, return_tensors="pt", padding=True, truncation=True,
                        max_length=2048).to(device)

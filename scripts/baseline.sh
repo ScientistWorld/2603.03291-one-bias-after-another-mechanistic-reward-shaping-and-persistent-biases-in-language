@@ -16,7 +16,8 @@ MODEL=${1:-skywork-qwen0.6b}
 echo "Running baseline evaluation (no debiasing)..."
 echo "Model: $MODEL"
 
-# Run with alpha=0 (no nulling)
-bash scripts/evaluate.sh "$MODEL" "all" "0.0"
+ARTIFACT="/home/user/outputs/baseline/raw_scores.json"
+bash scripts/method.sh "$MODEL" "length" "0.0" "100" "100" "$ARTIFACT"
+bash scripts/evaluate.sh "$MODEL" "$ARTIFACT"
 
 echo "Baseline evaluation complete."

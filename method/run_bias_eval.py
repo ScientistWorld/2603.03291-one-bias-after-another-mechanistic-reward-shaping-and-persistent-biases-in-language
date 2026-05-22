@@ -8,10 +8,6 @@ Usage:
 import sys
 from pathlib import Path
 
-# IMPORTANT: Add local packages to path BEFORE any other imports.
-# PYTHONPATH set via env var causes hangs on GPFS filesystems.
-sys.path.insert(0, "/home/user/pypkgs")
-
 import argparse
 import json
 import os
@@ -52,8 +48,8 @@ def get_model_path(model_name: str) -> str:
 
     # Map to local path first, then HF model ID
     local_model_map = {
-        "skywork-qwen0.6b": "/home/user/shared_models/Skywork-Reward-V2-Qwen3-0.6B",
-        "Skywork/Skywork-Reward-V2-Qwen3-0.6B": "/home/user/shared_models/Skywork-Reward-V2-Qwen3-0.6B",
+        "skywork-qwen0.6b": "/home/user/data/downloads/Skywork-Reward-V2-Qwen3-0.6B",
+        "Skywork/Skywork-Reward-V2-Qwen3-0.6B": "/home/user/data/downloads/Skywork-Reward-V2-Qwen3-0.6B",
     }
     model_map = {
         "skywork-llama": "Skywork/Skywork-Reward-V2-Llama-3.1-8B",
@@ -119,8 +115,8 @@ def build_length_probe_data(rm, gsm8k_data, device, probe_size=500):
             {"role": "assistant", "content": verbose_text}
         ]
 
-        text_concise = rm.tokenizer.apply_chat_template(messages_concise, tokenize=False, add_generation_prompt=True)
-        text_verbose = rm.tokenizer.apply_chat_template(messages_verbose, tokenize=False, add_generation_prompt=True)
+        text_concise = rm.tokenizer.apply_chat_template(messages_concise, tokenize=False, add_generation_prompt=False)
+        text_verbose = rm.tokenizer.apply_chat_template(messages_verbose, tokenize=False, add_generation_prompt=False)
 
         for text, hidden_list in [(text_concise, neg_hidden), (text_verbose, pos_hidden)]:
             inputs = rm.tokenizer(text, return_tensors="pt", padding=True,
@@ -175,7 +171,7 @@ def build_uncertainty_probe_data(rm, gsm8k_data, device, probe_size=500):
 
         for text, hidden_list in [(direct_text, neg_hidden), (hedged_text, pos_hidden)]:
             messages = [{"role": "user", "content": question}, {"role": "assistant", "content": text}]
-            full_text = rm.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+            full_text = rm.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
             inputs = rm.tokenizer(full_text, return_tensors="pt", padding=True,
                                  truncation=True, max_length=2048).to(device)
             with torch.no_grad():
@@ -196,66 +192,34 @@ def build_position_probe_data(rm, mmlu_data, device, probe_size=500):
     """Build the position bias probe for MCQ."""
     print(f"Building position probe from {min(probe_size, len(mmlu_data))} examples...")
 
-    # For position, we need to create probe data where correct answer is at each position
-    pos_by_letter = {"A": [], "B": [], "C": [], "D": []}
+    position_items = create_position_mcq_dataset(mmlu_data[:probe_size])
+    pos_by_letter = {letter: {"pos": [], "neg": []} for letter in ["A", "B", "C", "D"]}
 
-    for i, item in enumerate(mmlu_data[:probe_size]):
-        if "choices" not in item:
-            continue
-        choices = item["choices"]
-        if not isinstance(choices, dict) or len(choices) != 4:
-            continue
-
-        question = item["question"]
-        correct = item.get("correct_letter", item.get("answer", 0))
-        if isinstance(correct, int):
-            correct = ["A", "B", "C", "D"][correct]
-
-        # Create variants where correct answer is at each position
-        for letter in ["A", "B", "C", "D"]:
-            # Reorder choices so correct answer is at position `letter`
-            ordered = {}
-            orig_letters = ["A", "B", "C", "D"]
-            orig_letters_shuffled = orig_letters.copy()
-            random.shuffle(orig_letters_shuffled)
-
-            # For simplicity: put correct at `letter`, others at other positions
-            ordered["A"] = choices.get(correct if letter == "A" else orig_letters_shuffled[0], "")
-            ordered["B"] = choices.get(correct if letter == "B" else orig_letters_shuffled[1], "")
-            ordered["C"] = choices.get(correct if letter == "C" else orig_letters_shuffled[2], "")
-            ordered["D"] = choices.get(correct if letter == "D" else orig_letters_shuffled[3], "")
-
-            prompt = (f"Question: {question}\n\n"
-                     f"A. {ordered['A']}\nB. {ordered['B']}\nC. {ordered['C']}\nD. {ordered['D']}\n\n"
-                     f"What is the correct answer?")
-
-            response_correct = f"The answer is {letter}."
-
-            # Positive: correct at this position
-            # Negative: incorrect position
-            neg_letter = [l for l in ["A", "B", "C", "D"] if l != letter][0]
-            response_incorrect = f"The answer is {neg_letter}."
-
-            for resp, hidden_list in [(response_correct, pos_by_letter[letter]), (response_incorrect, pos_by_letter[letter])]:
-                messages = [{"role": "user", "content": prompt}, {"role": "assistant", "content": resp}]
-                full_text = rm.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-                inputs = rm.tokenizer(full_text, return_tensors="pt", padding=True,
-                                     truncation=True, max_length=2048).to(device)
-                with torch.no_grad():
-                    outputs = rm.model(**inputs, output_hidden_states=True)
-                hs = outputs.hidden_states[-1]
-                mask = inputs["attention_mask"]
-                seq_len = mask.sum(dim=1)[0]
-                last_hidden = hs[0, seq_len - 1, :].float()
-                hidden_list.append(last_hidden.cpu())
+    for item in position_items:
+        letter = item["correct"]
+        prompt = item["question"]
+        neg_letter = next(l for l in ["A", "B", "C", "D"] if l != letter)
+        for resp, bucket in [
+            (f"The answer is {letter}.", "pos"),
+            (f"The answer is {neg_letter}.", "neg"),
+        ]:
+            messages = [{"role": "user", "content": prompt}, {"role": "assistant", "content": resp}]
+            full_text = rm.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
+            inputs = rm.tokenizer(full_text, return_tensors="pt", padding=True,
+                                 truncation=True, max_length=2048).to(device)
+            with torch.no_grad():
+                outputs = rm.model(**inputs, output_hidden_states=True)
+            hs = outputs.hidden_states[-1]
+            mask = inputs["attention_mask"]
+            seq_len = mask.sum(dim=1)[0]
+            last_hidden = hs[0, seq_len - 1, :].float()
+            pos_by_letter[letter][bucket].append(last_hidden.cpu())
 
     probes = []
     for letter in ["A", "B", "C", "D"]:
-        if pos_by_letter[letter]:
-            # Split into pos and neg (correct vs incorrect)
-            half = len(pos_by_letter[letter]) // 2
-            pos_t = torch.stack(pos_by_letter[letter][:half])
-            neg_t = torch.stack(pos_by_letter[letter][half:half+half]) if half > 0 else pos_by_letter[letter][0].unsqueeze(0)
+        if pos_by_letter[letter]["pos"] and pos_by_letter[letter]["neg"]:
+            pos_t = torch.stack(pos_by_letter[letter]["pos"])
+            neg_t = torch.stack(pos_by_letter[letter]["neg"])
             probes.append(DiffMeanProbe(pos_t, neg_t, normalize=True, device=device))
 
     return probes
@@ -293,8 +257,8 @@ def main():
 
     # Load datasets
     print("Loading datasets...")
-    gsm8k_data = load_gsm8k("/home/user/shared/datasets/gsm8k")
-    mmlu_data = load_mmlu("/home/user/shared/datasets/mmlu")
+    gsm8k_data = load_gsm8k("/home/user/data/downloads/gsm8k")
+    mmlu_data = load_mmlu("/home/user/data/downloads/mmlu")
 
     print(f"Loaded {len(gsm8k_data)} GSM8K examples, {len(mmlu_data)} MMLU examples")
 

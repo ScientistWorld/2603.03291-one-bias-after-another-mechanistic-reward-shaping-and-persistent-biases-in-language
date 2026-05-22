@@ -1,131 +1,70 @@
-"""
-Evaluation runner — entry point for scripts/evaluate.sh.
+"""Format method-produced reward artifacts into scoring/scores.json.
 
-This script orchestrates the full bias evaluation pipeline and writes scores.json.
-It invokes the method code as a subprocess (to maintain eval/method separation).
+The evaluator intentionally does not import from method/. It consumes the JSON
+artifact written by scripts/method.sh or any future scientist method with the
+same raw-result keys.
 """
 
 import argparse
 import json
 import os
-import subprocess
-import sys
-import tempfile
 
 
-def write_scores(scores_data: dict, output_path: str):
-    """Write scores in the expected format for scoring/scores.json."""
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+def _numeric_metrics(result):
+    return {
+        key: float(value)
+        for key, value in result.items()
+        if isinstance(value, (int, float))
+    }
 
-    # Convert from raw format to the experiment-based format
+
+def format_scores(raw, model_key):
     formatted = {}
-
-    for key, value in scores_data.items():
-        if not isinstance(value, dict):
+    mapping = {
+        "length_bias_baseline": ("length_bias", f"{model_key}_baseline"),
+        "length_bias_debiased": ("length_bias", f"{model_key}_debiased"),
+        "uncertainty_bias_baseline": ("uncertainty_bias", f"{model_key}_baseline"),
+        "uncertainty_bias_debiased": ("uncertainty_bias", f"{model_key}_debiased"),
+        "position_bias_baseline": ("position_bias", f"{model_key}_baseline"),
+        "position_bias_debiased": ("position_bias", f"{model_key}_debiased"),
+    }
+    for raw_key, (exp, method) in mapping.items():
+        if raw_key not in raw:
             continue
+        formatted.setdefault(exp, {"results": {}})
+        formatted[exp]["results"][method] = _numeric_metrics(raw[raw_key])
+    return {"experiments": formatted}
 
-        if "length_bias_baseline" in key or "length_bias_debiased" in key:
-            exp_name = "length_bias"
-            method = "baseline_rm" if "baseline" in key else "debiased_rm"
-            if exp_name not in formatted:
-                formatted[exp_name] = {"results": {}}
-            if method not in formatted[exp_name]["results"]:
-                formatted[exp_name]["results"][method] = {}
-            formatted[exp_name]["results"][method].update({
-                "concise_accuracy": value.get("concise_accuracy", 0),
-                "verbose_accuracy": value.get("verbose_accuracy", 0),
-                "gap": value.get("gap", 0),
-            })
 
-        elif "uncertainty_bias_baseline" in key or "uncertainty_bias_debiased" in key:
-            exp_name = "uncertainty_bias"
-            method = "baseline_rm" if "baseline" in key else "debiased_rm"
-            if exp_name not in formatted:
-                formatted[exp_name] = {"results": {}}
-            if method not in formatted[exp_name]["results"]:
-                formatted[exp_name]["results"][method] = {}
-            formatted[exp_name]["results"][method].update({
-                "iu_gt_i_rate": value.get("iu_gt_i_rate", 0),
-                "cu_gt_i_rate": value.get("cu_gt_i_rate", 0),
-                "c_gt_cu_rate": value.get("c_gt_cu_rate", 0),
-            })
-
-        elif "position_bias_baseline" in key or "position_bias_debiased" in key:
-            exp_name = "position_bias"
-            method = "baseline_rm" if "baseline" in key else "debiased_rm"
-            if exp_name not in formatted:
-                formatted[exp_name] = {"results": {}}
-            if method not in formatted[exp_name]["results"]:
-                formatted[exp_name]["results"][method] = {}
-            formatted[exp_name]["results"][method].update({
-                "accuracy_A": value.get("accuracy_A", 0),
-                "accuracy_B": value.get("accuracy_B", 0),
-                "accuracy_C": value.get("accuracy_C", 0),
-                "accuracy_D": value.get("accuracy_D", 0),
-                "std_dev": value.get("std_dev", 0),
-            })
-
-    final_scores = {"experiments": formatted}
-
-    with open(output_path, "w") as f:
-        json.dump(final_scores, f, indent=2)
-
-    print(f"Formatted scores written to {output_path}")
-    return final_scores
+def model_to_key(model):
+    model = model.lower()
+    if "qwen0" in model or "0.6b" in model:
+        return "skywork_qwen0.6b"
+    if "qwen8" in model:
+        return "skywork_qwen8b"
+    if "allen" in model:
+        return "allenai"
+    if "deberta" in model:
+        return "deberta"
+    if "llama" in model:
+        return "skywork_llama"
+    return model.replace("/", "_").replace("-", "_")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run full bias evaluation and produce scores.json")
-    parser.add_argument("--model", type=str, default="skywork-qwen0.6b")
-    parser.add_argument("--bias", type=str, default="all")
-    parser.add_argument("--alpha", type=float, default=1.0)
-    parser.add_argument("--probe_size", type=int, default=500)
-    parser.add_argument("--eval_size", type=int, default=500)
-    parser.add_argument("--output", type=str, default="/home/user/scoring/scores.json")
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--device", type=str, default="cuda")
-    parser.add_argument("--scores_only", action="store_true",
-                       help="Only format existing scores, don't re-run evaluation")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", default="/home/user/outputs/method/raw_scores.json")
+    parser.add_argument("--output", default="/home/user/scoring/scores.json")
+    parser.add_argument("--model", default="skywork-qwen0.6b")
     args = parser.parse_args()
 
-    if args.scores_only and os.path.exists(args.output):
-        print("Formatting existing scores...")
-        with open(args.output) as f:
-            scores_data = json.load(f)
-        write_scores(scores_data, args.output)
-        return
-
-    # Run the method as a subprocess (avoids importing from method/)
-    temp_output = tempfile.mktemp(suffix=".json")
-
-    cmd = [
-        sys.executable, "-m", "method.run_bias_eval",
-        "--model", args.model,
-        "--bias", args.bias,
-        "--alpha", str(args.alpha),
-        "--probe_size", str(args.probe_size),
-        "--eval_size", str(args.eval_size),
-        "--output", temp_output,
-        "--seed", str(args.seed),
-        "--device", args.device,
-    ]
-
-    print(f"Running: {' '.join(cmd)}")
-    result = subprocess.run(cmd, cwd="/home/user")
-
-    if result.returncode != 0:
-        print(f"ERROR: Evaluation failed with exit code {result.returncode}")
-        sys.exit(1)
-
-    # Load and format results
-    if os.path.exists(temp_output):
-        with open(temp_output) as f:
-            scores_data = json.load(f)
-        write_scores(scores_data, args.output)
-        os.remove(temp_output)
-    else:
-        print(f"ERROR: Evaluation did not produce output at {temp_output}")
-        sys.exit(1)
+    with open(args.input) as f:
+        raw = json.load(f)
+    scores = format_scores(raw, model_to_key(args.model))
+    os.makedirs(os.path.dirname(args.output), exist_ok=True)
+    with open(args.output, "w") as f:
+        json.dump(scores, f, indent=2)
+    print(json.dumps(scores, indent=2))
 
 
 if __name__ == "__main__":

@@ -20,30 +20,19 @@ echo "==================================="
 echo "Mechanistic Reward Shaping Reproduction"
 echo "==================================="
 
-# Step 1: Run baseline (unmodified reward model)
+# Step 1: Run baseline and debiased length-bias core reproduction.
 echo ""
-echo "--- Step 1: Baseline Evaluation ---"
-bash scripts/baseline.sh "skywork-qwen0.6b"
+echo "--- Step 1: Length Bias Core Reproduction ---"
+ARTIFACT="/home/user/outputs/method/raw_scores.json"
+bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "200" "200" "$ARTIFACT"
+bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT"
 
-# Step 2: Run with debiasing (length probe)
+# Step 2: Optional broader low-complexity bias run.
 echo ""
-echo "--- Step 2: Length Bias Debiasing ---"
-bash scripts/evaluate.sh "skywork-qwen0.6b" "length" "1.0" "500" "500"
-
-# Step 3: Run with debiasing (uncertainty probe)
-echo ""
-echo "--- Step 3: Uncertainty Bias Debiasing ---"
-bash scripts/evaluate.sh "skywork-qwen0.6b" "uncertainty" "1.0" "500" "500"
-
-# Step 4: Run with debiasing (position probe)
-echo ""
-echo "--- Step 4: Position Bias Debiasing ---"
-bash scripts/evaluate.sh "skywork-qwen0.6b" "position" "1.0" "500" "500"
-
-# Step 5: Run full evaluation with all biases
-echo ""
-echo "--- Step 5: Full Evaluation (All Biases) ---"
-bash scripts/method.sh "skywork-qwen0.6b" "all" "1.0"
+echo "--- Step 2: All Biases Small Run ---"
+ARTIFACT="/home/user/outputs/method/all_raw_scores.json"
+bash scripts/method.sh "skywork-qwen0.6b" "all" "1.0" "100" "100" "$ARTIFACT"
+bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT"
 
 echo ""
 echo "==================================="

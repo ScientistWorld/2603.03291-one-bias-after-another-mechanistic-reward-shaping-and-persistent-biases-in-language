@@ -13,13 +13,30 @@ cd /home/user
 MODEL=${1:-skywork-qwen0.6b}
 BIAS=${2:-all}
 ALPHA=${3:-1.0}
+PROBE_SIZE=${4:-500}
+EVAL_SIZE=${5:-500}
+OUTPUT=${6:-/home/user/outputs/method/raw_scores.json}
 
 echo "Running mechanistic reward shaping..."
 echo "Model: $MODEL"
 echo "Bias type: $BIAS"
 echo "Alpha: $ALPHA"
+mkdir -p "$(dirname "$OUTPUT")"
 
-# Run the evaluation (which implements the paper's method)
-bash scripts/evaluate.sh "$MODEL" "$BIAS" "$ALPHA"
+DEVICE="cuda"
+if ! python3 -c "import torch; assert torch.cuda.is_available()" 2>/dev/null; then
+    DEVICE="cpu"
+    echo "Warning: CUDA not available, using CPU"
+fi
+
+python3 -m method.run_bias_eval \
+    --model "$MODEL" \
+    --bias "$BIAS" \
+    --alpha "$ALPHA" \
+    --probe_size "$PROBE_SIZE" \
+    --eval_size "$EVAL_SIZE" \
+    --output "$OUTPUT" \
+    --device "$DEVICE" \
+    --seed 42
 
 echo "Method evaluation complete."
