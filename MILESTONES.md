@@ -15,5 +15,8 @@
 - Changed GSM8K usage to train examples for probe construction and held-out test examples for evaluation.
 - Removed unsupported reward-head fallback behavior that could act as a surrogate.
 
+### [2026-05-22 05:12] - none
+- Fixed a scheduler portability failure by switching `container.def` from `nvcr.io/nvidia/cuda` to Docker Hub `nvidia/cuda`.
+
 ## Stop Justification
 - Not stopped; next action is a submitted GPU test job.
