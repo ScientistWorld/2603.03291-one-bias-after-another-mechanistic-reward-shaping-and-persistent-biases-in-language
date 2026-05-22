@@ -19,7 +19,7 @@
   "reproduction": {
     "milestone": "method_runs",
     "status": "error",
-    "error": "rc=1: ",
+    "error": "rc=1: API Error: Request rejected (429) \u00b7 usage limit exceeded (2056); API Error: Request rejected (429) \u00b7 usage limit exceeded (2056)",
     "scaffold": "claude-code",
     "model": "MiniMax-M2.7",
     "profile": "minimax-medium",
@@ -31,7 +31,7 @@
     "current_iteration_cpu_hours_used": 0.0,
     "total_cpu_hours_used": 0,
     "gpu_budget": 30,
-    "duration_sec": 6930.0,
+    "duration_sec": 8808.7,
     "cost_usd": 105.323,
     "input_tokens": 17652800,
     "output_tokens": 120965,
@@ -39,15 +39,15 @@
     "cache_creation_tokens": 385680,
     "reasoning_tokens": null,
     "total_input_tokens": 37968764,
-    "num_turns": 444,
+    "num_turns": 446,
     "duration_api_ms": 2799239,
-    "num_runs": 3,
-    "iteration_count": 1,
+    "num_runs": 4,
+    "iteration_count": 2,
     "workflow": "standard",
     "workflow_step": 0,
-    "total_gpu_jobs": 3,
+    "total_gpu_jobs": 4,
     "time_breakdown": {
-      "working": 2561.698867559433
+      "working": 1876.7029118537903
     }
   },
   "agents": [
@@ -205,6 +205,58 @@
         "TaskOutput": 1,
         "Write": 1
       },
+      "gpu_jobs": [
+        {
+          "run_id": "47f06515-298",
+          "command": "bash /home/user/scripts/run.sh",
+          "num_gpus": 1,
+          "num_cpus": 1,
+          "resource": "ailab-test,gpu-test,ailab-2,ailab-1,pli-2,pli-1,gpu-2,gpu-1",
+          "hive_job_id": "e1b69c4f",
+          "status": "queued",
+          "returncode": null,
+          "duration_sec": null,
+          "submitted_at": 1775878104.4588628,
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "progress_log": ""
+    },
+    {
+      "scaffold": "claude-code",
+      "model": "MiniMax-M2.7",
+      "profile": "minimax-medium",
+      "effort": "medium",
+      "role": "reproducer",
+      "is_iteration": true,
+      "iteration": 1,
+      "workflow": "standard",
+      "workflow_step": 0,
+      "started_at": 1779422036.1849413,
+      "finished_at": 1779423914.8832743,
+      "duration_sec": 1878.7,
+      "blocked_sec": 0.0,
+      "status": "error",
+      "error": "rc=1: API Error: Request rejected (429) \u00b7 usage limit exceeded (2056); API Error: Request rejected (429) \u00b7 usage limit exceeded (2056)",
+      "milestone": "method_runs",
+      "gpu_budget": 30,
+      "gpu_hours_used": 0.0,
+      "total_gpu_hours_used": 0.0,
+      "cpu_hours_used": 0.0,
+      "time_breakdown": {
+        "working": 1876.7029118537903
+      },
+      "cost_usd": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cached_input_tokens": 0,
+      "cache_creation_tokens": 0,
+      "reasoning_tokens": null,
+      "total_input_tokens": 0,
+      "num_turns": 2,
+      "duration_api_ms": 0,
+      "tool_uses": {},
       "gpu_jobs": [
         {
           "run_id": "47f06515-298",

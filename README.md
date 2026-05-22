@@ -235,6 +235,11 @@ Datasets: PlausibleQA, BIG-bench, GSM8K-MC, MMLU for bias evaluation; RewardBenc
 - **Working time**: 43m | **GPU**: 0.0h
 - **Jobs**: 1 total (0 completed, 0 failed)
 
+### Iteration 1: MiniMax-M2.7
+- **Milestone**: `method_runs` | **Status**: error
+- **Working time**: 31m | **GPU**: 0.0h
+- **Jobs**: 1 total (0 completed, 0 failed)
+
 
 ---
 
@@ -243,4 +248,4 @@ Datasets: PlausibleQA, BIG-bench, GSM8K-MC, MMLU for bias evaluation; RewardBenc
 **Current: none**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `none`.
