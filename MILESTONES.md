@@ -40,4 +40,4 @@
 - Cleaned method-agnostic documentation so from-scratch agents see the problem and metrics without solution details.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`. The active reusable benchmark reproduces the paper's central length-bias claim, and the train/test split scoring confirms the effect on an independent held-out slice. Exploratory position-bias and uncertainty runs remain documented but are not active scored targets.
+- Completed at milestone `core_claim_plus`.
