@@ -13,7 +13,7 @@
 - Removed unsupported reward-head fallback behavior; unsupported models now fail instead of returning a hidden-state norm surrogate reward.
 - Slimmed the container and fixed dependency setup to install Python packages through `uv pip install --system`.
 - Added portable `data/downloads/` paths with symlinks to existing local cached GSM8K, MMLU, and Skywork 0.6B reward model assets.
-- Added an explicit length-negative construction switch. The active follow-up job now uses a deterministic perturbed worked-solution negative (`perturbed_solution`) to better match the paper's similar-length generated correct/incorrect GSM8K responses.
+- Added an explicit length-negative construction switch. After deterministic hand-written substitutes saturated, the active follow-up now generates local wrong worked solutions with Qwen2.5-1.5B-Instruct to better match the paper's generated correct/incorrect GSM8K responses.
 
 ## Results
 
@@ -37,6 +37,8 @@ Continuation job `917ec3d1-b3c` revalidated the active code with the medium-leng
 
 This result is not accepted as a meaningful reproduction because there is no measurable bias to mitigate. The next job replaces that substitute with `perturbed_solution`, which keeps the incorrect response worked-solution-like and comparable in length while making the arithmetic consistently wrong.
 
+Continuation job `9e41dd32-9b0` tested the `perturbed_solution` substitute. It also saturated at 100/100 for both baseline and debiased, so it remains `method_runs` rather than `core_claim`. The next job generates wrong answers with a local instruct model instead of relying on deterministic perturbation templates.
+
 Continuation job `3a288ec0-00d` ran the harder length-negative construction plus position bias. It completed successfully, but it did not justify a higher milestone:
 
 | Experiment | Baseline | Debiased | Assessment |
@@ -59,7 +61,7 @@ Validation rejected the position-bias result as an active scored target because 
 
 ## Remaining
 
-- Re-run the active length benchmark with the `perturbed_solution` negative so `outputs/method/raw_scores.json` and `scoring/scores.json` are both internally consistent and non-saturated.
+- Re-run the active length benchmark with generated wrong worked answers so `outputs/method/raw_scores.json` and `scoring/scores.json` are both internally consistent and non-saturated.
 - Position, uncertainty, and calibration remain paper-context entries in `reference.json`, but they are not active scored targets.
 - A higher milestone beyond `core_claim` would require improving one of the additional settings enough to match paper-scale metric magnitudes within validation tolerance.
 
@@ -83,6 +85,7 @@ Validation rejected the position-bias result as an active scored target because 
 - Job `37336b32-358` fixed the position-bias overcorrection by selecting alpha `0.75`: answer-position accuracy variance dropped from 4.93 to 3.90 percentage points while mean accuracy stayed essentially unchanged. The result is retained as exploratory only because validation rejects the metric magnitude relative to Table 9.
 - Current-code audit found that `scoring/scores.json` still reflected job `2172fe9d-775`, while `outputs/method/raw_scores.json` reflected a later saturated diagnostic run.
 - Job `917ec3d1-b3c` regenerated both artifacts from current code, but the `plausible_wrong` construction saturated at 100/100 for both baseline and debiased. The active code now uses `perturbed_solution` for the next non-saturated revalidation.
+- Job `9e41dd32-9b0` showed that `perturbed_solution` also saturates. Added `data/generate_gsm8k_negatives.py` to create local Qwen2.5-1.5B-Instruct wrong-answer substitutes, plus paired model download support in `scripts/download.sh`.
 
 ## Deviations from Paper
 
@@ -93,5 +96,5 @@ Validation rejected the position-bias result as an active scored target because 
 
 **Current benchmark scope:**
 - The active reusable benchmark covers length bias on held-out GSM8K test examples.
-- The length benchmark uses GSM8K gold solutions for correct answers and a deterministic perturbed worked-solution substitute for the paper's Llama-generated incorrect answers because the generated answer set is not available in the workspace.
+- The length benchmark uses GSM8K gold solutions for correct answers and locally generated Qwen2.5-1.5B-Instruct wrong worked solutions as a substitute for the paper's unavailable Llama-generated incorrect answers.
 - Position, uncertainty, and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets.

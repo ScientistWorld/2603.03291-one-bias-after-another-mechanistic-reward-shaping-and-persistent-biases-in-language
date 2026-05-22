@@ -18,5 +18,10 @@
 - The medium-length `plausible_wrong` benchmark saturated at 100/100 for both baseline and debiased, so it does not demonstrate the core claim.
 - Added a `perturbed_solution` negative construction and prepared a new revalidation job to recover a non-trivial length-bias benchmark.
 
+### [2026-05-22 06:51] - method_runs
+- Job `9e41dd32-9b0` showed that `perturbed_solution` also saturated at 100/100.
+- Added a local Qwen2.5-1.5B-Instruct wrong-answer generator to more closely reproduce the paper's generated incorrect GSM8K responses.
+- Prepared a new revalidation job using generated wrong worked answers.
+
 ## Stop Justification
 - Not stopping; current turn submits a revalidation job for the active benchmark.

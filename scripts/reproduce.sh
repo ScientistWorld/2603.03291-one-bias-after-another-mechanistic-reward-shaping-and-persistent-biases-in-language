@@ -24,7 +24,13 @@ echo "==================================="
 echo ""
 echo "--- Step 1: Length Bias Reproduction ---"
 ARTIFACT="/home/user/outputs/method/raw_scores.json"
-bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "200" "200" "$ARTIFACT" "" "perturbed_solution"
+GENERATED_WRONG="/home/user/data/generated/gsm8k_qwen25_wrong_test_200.jsonl"
+python3 data/generate_gsm8k_negatives.py \
+    --model_path "/home/user/data/downloads/Qwen2.5-1.5B-Instruct" \
+    --gsm8k_path "/home/user/data/downloads/gsm8k/test.jsonl" \
+    --output "$GENERATED_WRONG" \
+    --count 200
+bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "200" "200" "$ARTIFACT" "" "generated_wrong" "$GENERATED_WRONG"
 bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT" "length_bias"
 
 # Step 2: Optional broader low-complexity bias run. This writes a separate
@@ -32,7 +38,7 @@ bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT" "length_bias"
 echo ""
 echo "--- Step 2: All Biases Small Run ---"
 ARTIFACT="/home/user/outputs/method/all_raw_scores.json"
-bash scripts/method.sh "skywork-qwen0.6b" "all" "1.0" "100" "100" "$ARTIFACT" "" "perturbed_solution"
+bash scripts/method.sh "skywork-qwen0.6b" "all" "1.0" "100" "100" "$ARTIFACT" "" "generated_wrong" "$GENERATED_WRONG"
 
 echo ""
 echo "==================================="

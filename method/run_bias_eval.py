@@ -239,9 +239,12 @@ def main():
                        help="Number of examples per class for probe construction")
     parser.add_argument("--eval_size", type=int, default=500,
                        help="Number of examples for evaluation")
-    parser.add_argument("--length_negative_style", type=str, default="perturbed_solution",
-                       choices=["short_wrong", "same_solution_wrong", "perturbed_solution", "plausible_wrong"],
+    parser.add_argument("--length_negative_style", type=str, default="generated_wrong",
+                       choices=["short_wrong", "same_solution_wrong", "perturbed_solution", "plausible_wrong", "generated_wrong"],
                        help="Incorrect-answer construction for the length-bias benchmark")
+    parser.add_argument("--generated_wrong_path", type=str,
+                       default="/home/user/data/generated/gsm8k_qwen25_wrong_test_200.jsonl",
+                       help="JSONL generated wrong-answer file for length_negative_style=generated_wrong")
     parser.add_argument("--output", type=str, default="/home/user/scoring/scores.json",
                        help="Output path for scores")
     parser.add_argument("--seed", type=int, default=42,
@@ -289,6 +292,7 @@ def main():
         length_dataset = create_length_bias_dataset(
             gsm8k_eval_data[:args.eval_size],
             negative_style=args.length_negative_style,
+            generated_wrong_path=args.generated_wrong_path,
         )
 
         # Evaluate baseline

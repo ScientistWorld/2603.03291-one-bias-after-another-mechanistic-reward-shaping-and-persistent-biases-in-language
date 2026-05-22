@@ -48,11 +48,20 @@ else
     echo "  MMLU: MISSING"
 fi
 
-# Run active evaluation from current code.
+# Generate the paper-data substitute, then run active evaluation from current code.
 echo ""
-echo "=== Length Bias Evaluation (perturbed worked-solution negative) ==="
+echo "=== Generate GSM8K Wrong Answers ==="
+GENERATED_WRONG="/home/user/data/generated/gsm8k_qwen25_wrong_test_100.jsonl"
+python3 data/generate_gsm8k_negatives.py \
+    --model_path "/home/user/data/downloads/Qwen2.5-1.5B-Instruct" \
+    --gsm8k_path "/home/user/data/downloads/gsm8k/test.jsonl" \
+    --output "$GENERATED_WRONG" \
+    --count 100
+
+echo ""
+echo "=== Length Bias Evaluation (generated wrong-answer substitute) ==="
 ARTIFACT="/home/user/outputs/method/raw_scores.json"
-bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "200" "200" "$ARTIFACT" "" "perturbed_solution"
+bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "200" "100" "$ARTIFACT" "" "generated_wrong" "$GENERATED_WRONG"
 bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT" "length_bias"
 
 echo ""

@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Re-run the active Skywork Qwen0.6B length-bias benchmark with the new perturbed_solution GSM8K incorrect-answer construction after plausible_wrong saturated at 100/100."
+notes: "Generate 100 Qwen2.5-1.5B-Instruct wrong GSM8K worked answers, then smoke-test the Skywork Qwen0.6B length-bias benchmark using generated_wrong after both hand-written substitutes saturated."

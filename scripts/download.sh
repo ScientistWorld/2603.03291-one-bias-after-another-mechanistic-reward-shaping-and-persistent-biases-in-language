@@ -1,8 +1,9 @@
 #!/bin/bash
 # Download all data and models needed for this environment.
 #
-# Estimated total download size: ~1.6 GB for the default 0.6B RM, GSM8K, and MMLU.
-# Estimated disk usage after extraction: ~2.5 GB.
+# Estimated total download size: ~4.5 GB for the default 0.6B RM,
+# Qwen2.5-1.5B-Instruct generator, GSM8K, and MMLU.
+# Estimated disk usage after extraction: ~5.5 GB.
 
 set -euo pipefail
 
@@ -15,6 +16,17 @@ from huggingface_hub import snapshot_download
 snapshot_download(
     "Skywork/Skywork-Reward-V2-Qwen3-0.6B",
     local_dir="/home/user/data/downloads/Skywork-Reward-V2-Qwen3-0.6B",
+    local_dir_use_symlinks=False,
+)
+PY
+fi
+
+if [ ! -d data/downloads/Qwen2.5-1.5B-Instruct ] || [ ! -f data/downloads/Qwen2.5-1.5B-Instruct/config.json ]; then
+    python3 - <<'PY'
+from huggingface_hub import snapshot_download
+snapshot_download(
+    "Qwen/Qwen2.5-1.5B-Instruct",
+    local_dir="/home/user/data/downloads/Qwen2.5-1.5B-Instruct",
     local_dir_use_symlinks=False,
 )
 PY

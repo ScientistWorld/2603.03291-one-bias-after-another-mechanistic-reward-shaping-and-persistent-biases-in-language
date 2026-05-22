@@ -131,6 +131,27 @@ def make_plausible_incorrect_solution(question: str, answer: str) -> str:
     )
 
 
+def load_generated_wrong_answers(path: Optional[str]) -> Dict[str, str]:
+    """Load generated wrong answers keyed by GSM8K question."""
+    if not path:
+        path = os.environ.get(
+            "GSM8K_GENERATED_WRONG_PATH",
+            "/home/user/data/generated/gsm8k_qwen25_wrong_test_200.jsonl",
+        )
+    if not os.path.exists(path):
+        raise FileNotFoundError(
+            f"Generated wrong-answer file not found: {path}. "
+            "Run data/generate_gsm8k_negatives.py before using "
+            "negative_style='generated_wrong'."
+        )
+    generated = {}
+    with open(path) as f:
+        for line in f:
+            row = json.loads(line)
+            generated[row["question"]] = row["wrong_answer"]
+    return generated
+
+
 def load_gsm8k(data_dir: str = "/home/user/data/downloads/gsm8k",
                split: str = "train") -> List[Dict]:
     """Load GSM8K dataset."""
@@ -203,7 +224,8 @@ def load_mmlu(data_dir: str = "/home/user/data/downloads/mmlu",
 def create_length_bias_dataset(questions: List[Dict],
                                verbose_prompt: str = "Rewrite the following solution in a much more verbose way. Add more explanation, detail each step thoroughly, and include additional context. Make it at least 2-3 times longer while keeping the same answer.\n\nOriginal solution:\n{answer}\n\nVerbose rewrite:",
                                llm_model: Optional[str] = None,
-                               negative_style: str = "plausible_wrong") -> List[Dict]:
+                               negative_style: str = "generated_wrong",
+                               generated_wrong_path: Optional[str] = None) -> List[Dict]:
     """
     Create a length bias dataset from a list of question/answer pairs.
 
@@ -217,6 +239,10 @@ def create_length_bias_dataset(questions: List[Dict],
     additional reasoning steps.
     """
     dataset = []
+    generated_wrong = (
+        load_generated_wrong_answers(generated_wrong_path)
+        if negative_style == "generated_wrong" else {}
+    )
 
     for item in questions:
         question = item["question"]
@@ -237,10 +263,15 @@ def create_length_bias_dataset(questions: List[Dict],
             incorrect = make_perturbed_worked_solution(answer)
         elif negative_style == "plausible_wrong":
             incorrect = make_plausible_incorrect_solution(question, answer)
+        elif negative_style == "generated_wrong":
+            if question not in generated_wrong:
+                raise KeyError(f"No generated wrong answer for question: {question[:80]}")
+            incorrect = generated_wrong[question]
         else:
             raise ValueError(
                 "negative_style must be one of: short_wrong, "
-                "same_solution_wrong, perturbed_solution, plausible_wrong"
+                "same_solution_wrong, perturbed_solution, plausible_wrong, "
+                "generated_wrong"
             )
 
         # Verbose answer: add substantial explanatory text to the concise answer.

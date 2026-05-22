@@ -17,7 +17,8 @@ PROBE_SIZE=${4:-500}
 EVAL_SIZE=${5:-500}
 OUTPUT=${6:-/home/user/outputs/method/raw_scores.json}
 ALPHA_VALUES=${7:-}
-LENGTH_NEGATIVE_STYLE=${8:-perturbed_solution}
+LENGTH_NEGATIVE_STYLE=${8:-generated_wrong}
+GENERATED_WRONG_PATH=${9:-/home/user/data/generated/gsm8k_qwen25_wrong_test_200.jsonl}
 
 echo "Running mechanistic reward shaping..."
 echo "Model: $MODEL"
@@ -40,7 +41,8 @@ CMD=(python3 -m method.run_bias_eval \
     --output "$OUTPUT" \
     --device "$DEVICE" \
     --seed 42 \
-    --length_negative_style "$LENGTH_NEGATIVE_STYLE")
+    --length_negative_style "$LENGTH_NEGATIVE_STYLE" \
+    --generated_wrong_path "$GENERATED_WRONG_PATH")
 
 if [ -n "$ALPHA_VALUES" ]; then
     CMD+=(--alpha_values "$ALPHA_VALUES")
