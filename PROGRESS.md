@@ -42,15 +42,15 @@ Continuation job `37336b32-358` completed that alpha sweep. The selected positio
 | Experiment | Baseline | Debiased | Assessment |
 | --- | ---: | ---: | --- |
 | length gap | 0.0 | 0.0 | saturated under harder same-style GSM8K negatives |
-| position std_dev | 4.93 | 3.90 | variance reduced |
+| position std_dev | 4.93 | 3.90 | variance reduced, but magnitude too far from paper |
 | position mean accuracy | 38.13 | 38.38 | non-degrading |
 
-The current `scoring/scores.json` therefore records two active experiments: a saturated harder length-bias rerun, and a position-bias rerun that supports the paper's low-complexity-bias mitigation claim without sacrificing average accuracy. The earlier validated length-bias core run remains documented above; the new position-bias result is the additional setting that supports `core_claim_plus`.
+Validation rejected the position-bias result as an active scored target because the reproduced standard deviations are 3-4x smaller than the paper's Table 9 values. This likely reflects the scaled MMLU subset and evaluation construction rather than a reference transcription error. The active score contract has therefore been restored to the validated length-bias run from job `2172fe9d-775`, whose numbers came from the actual method artifact printed in that job log.
 
 ## Remaining
 
-- Uncertainty and calibration remain paper-context entries in `reference.json`, but they are not active scored targets.
-- A higher milestone beyond `core_claim_plus` would require improving the uncertainty setup enough to match the paper within validation tolerance or adding honest raw-record scoring for calibration.
+- Position, uncertainty, and calibration remain paper-context entries in `reference.json`, but they are not active scored targets.
+- A higher milestone beyond `core_claim` would require improving one of the additional settings enough to match paper-scale metric magnitudes within validation tolerance.
 
 ## Issues
 
@@ -69,7 +69,7 @@ The current `scoring/scores.json` therefore records two active experiments: a sa
 - Heavy model inference has not been run on the login node.
 - Continuation audit found that the previous length-bias task was likely too easy because the incorrect response was a short numeric perturbation. The dataset builder now creates same-style worked incorrect responses before the next submitted run.
 - Job `3a288ec0-00d` showed that making GSM8K negatives same-style removed the measurable length artifact entirely. This is more honest than the prior easy setup, but it means length no longer supports an expanded milestone under the current synthetic construction.
-- Job `37336b32-358` fixed the position-bias overcorrection by selecting alpha `0.75`: answer-position accuracy variance dropped from 4.93 to 3.90 percentage points while mean accuracy stayed essentially unchanged.
+- Job `37336b32-358` fixed the position-bias overcorrection by selecting alpha `0.75`: answer-position accuracy variance dropped from 4.93 to 3.90 percentage points while mean accuracy stayed essentially unchanged. The result is retained as exploratory only because validation rejects the metric magnitude relative to Table 9.
 
 ## Deviations from Paper
 
@@ -79,5 +79,5 @@ The current `scoring/scores.json` therefore records two active experiments: a sa
 - Evaluation set sizes may be limited based on compute budget
 
 **Current benchmark scope:**
-- The active reusable benchmark covers length bias on held-out GSM8K test examples and answer-position bias on MMLU-style multiple-choice examples.
-- Uncertainty and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets.
+- The active reusable benchmark covers length bias on held-out GSM8K test examples.
+- Position, uncertainty, and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets.

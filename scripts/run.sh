@@ -48,12 +48,12 @@ else
     echo "  MMLU: MISSING"
 fi
 
-# Run evaluations
+# Run validated active evaluation.
 echo ""
-echo "=== Length + Position Bias Evaluation (core claim plus candidate) ==="
+echo "=== Length Bias Evaluation (validated core claim) ==="
 ARTIFACT="/home/user/outputs/method/raw_scores.json"
-bash scripts/method.sh "skywork-qwen0.6b" "length_position" "1.0" "200" "200" "$ARTIFACT" "0.05,0.1,0.2,0.35,0.5,0.75,1.0"
-bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT"
+bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "200" "200" "$ARTIFACT"
+bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT" "length_bias"
 
 echo ""
 echo "=== Results ==="

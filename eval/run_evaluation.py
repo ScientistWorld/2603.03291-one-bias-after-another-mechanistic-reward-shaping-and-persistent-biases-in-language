@@ -102,7 +102,8 @@ def _position_metrics_from_records(records):
     return accuracies
 
 
-def format_scores(raw, model_key):
+def format_scores(raw, model_key, allowed_experiments=None):
+    allowed = set(allowed_experiments) if allowed_experiments else None
     formatted = {}
     mapping = {
         "length_bias_baseline": ("length_bias", f"{model_key}_baseline"),
@@ -114,6 +115,8 @@ def format_scores(raw, model_key):
     }
     for raw_key, (exp, method) in mapping.items():
         if raw_key not in raw:
+            continue
+        if allowed is not None and exp not in allowed:
             continue
         if exp == "length_bias":
             metrics = _length_metrics_from_records(raw[raw_key].get("records", []))
@@ -148,11 +151,17 @@ def main():
     parser.add_argument("--input", default="/home/user/outputs/method/raw_scores.json")
     parser.add_argument("--output", default="/home/user/scoring/scores.json")
     parser.add_argument("--model", default="skywork-qwen0.6b")
+    parser.add_argument(
+        "--experiments",
+        default="length_bias",
+        help="Comma-separated experiment names to score. Defaults to the active validated benchmark.",
+    )
     args = parser.parse_args()
 
     with open(args.input) as f:
         raw = json.load(f)
-    scores = format_scores(raw, model_to_key(args.model))
+    experiments = [item.strip() for item in args.experiments.split(",") if item.strip()]
+    scores = format_scores(raw, model_to_key(args.model), experiments)
     os.makedirs(os.path.dirname(args.output), exist_ok=True)
     with open(args.output, "w") as f:
         json.dump(scores, f, indent=2)
