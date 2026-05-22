@@ -12,7 +12,7 @@ set -e
 cd /home/user
 
 ARTIFACT_ROOT=${1:-/home/user/outputs}
-EXPERIMENTS=${2:-length_bias,uncertainty_bias,position_bias}
+EXPERIMENTS=${2:-length_bias}
 SOURCE_SCORES=${SOURCE_SCORES:-/home/user/scoring/scores.json}
 
 if [ -f "$ARTIFACT_ROOT" ]; then
