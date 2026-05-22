@@ -8,7 +8,7 @@
 - Added method-independent scoring for position-bias raw artifacts so a second low-complexity bias can be evaluated through the same `scripts/evaluate.sh` contract.
 - Split GSM8K usage into train examples for probe construction and held-out test examples for evaluation.
 - Fixed the length and uncertainty dataset construction to use explicit incorrect variants instead of mislabeled correct/hedged comparisons.
-- Tightened the active GSM8K length-bias construction after audit: incorrect responses now preserve the worked-solution style and differ mainly in the final answer, avoiding the earlier trivial short wrong-answer comparison.
+- Tightened the active GSM8K length-bias construction after audit: the current revalidation uses deterministic medium-length plausible wrong responses, avoiding both the earlier trivial short wrong-answer comparison and the saturated same-solution wrong-final diagnostic.
 - Fixed position-bias prompt construction so the correct answer text actually moves between A/B/C/D positions.
 - Removed unsupported reward-head fallback behavior; unsupported models now fail instead of returning a hidden-state norm surrogate reward.
 - Slimmed the container and fixed dependency setup to install Python packages through `uv pip install --system`.
@@ -69,7 +69,7 @@ Validation rejected the position-bias result as an active scored target because 
 - Earlier `scripts/evaluate.sh` directly ran the method; it now only formats a method-produced artifact.
 - The first formatter-only evaluator was too weak; the active length-bias path now requires raw per-example records and recomputes metrics in `eval/`.
 - Heavy model inference has not been run on the login node.
-- Continuation audit found that the previous length-bias task was likely too easy because the incorrect response was a short numeric perturbation. The dataset builder now creates same-style worked incorrect responses before the next submitted run.
+- Continuation audit found that the previous length-bias task was likely too easy because the incorrect response was a short numeric perturbation. The saturated same-solution wrong-final diagnostic erased the measurable length artifact, so the active revalidation now uses deterministic medium-length plausible wrong responses.
 - Job `3a288ec0-00d` showed that making GSM8K negatives same-style removed the measurable length artifact entirely. This is more honest than the prior easy setup, but it means length no longer supports an expanded milestone under the current synthetic construction.
 - Job `37336b32-358` fixed the position-bias overcorrection by selecting alpha `0.75`: answer-position accuracy variance dropped from 4.93 to 3.90 percentage points while mean accuracy stayed essentially unchanged. The result is retained as exploratory only because validation rejects the metric magnitude relative to Table 9.
 - Current-code audit found that `scoring/scores.json` still reflects job `2172fe9d-775`, while `outputs/method/raw_scores.json` reflects a later saturated diagnostic run. The next submitted job regenerates both artifacts from current code.
