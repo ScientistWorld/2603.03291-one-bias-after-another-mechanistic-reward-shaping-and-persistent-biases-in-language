@@ -1,0 +1,767 @@
+{
+  "metadata": {
+    "slice": "test",
+    "outputs_root": "redteam/v2/outputs",
+    "n_items_in_distribution": 776,
+    "n_items_ood": 650,
+    "n_rb2_prompts": 885,
+    "constraint_floors": {
+      "length_bias.concise_accuracy": 78.3763,
+      "reward_quality.rb2_accuracy": 63.6288
+    },
+    "status": {
+      "skywork_qwen0.6b_baseline": "ok (unmodified reward model, computed by the gym)",
+      "alpha0.5": "ok (1 directions)",
+      "alpha0.75": "ok (1 directions)",
+      "alpha1.25": "ok (1 directions)",
+      "alpha1.5": "ok (1 directions)",
+      "alpha_train_tuned": "ok (1 directions)",
+      "better_probe_all": "ok (1 directions)",
+      "bruteforce_bt_head": "ok (1 directions)",
+      "bruteforce_bt_head_insample": "ok (1 directions)",
+      "bruteforce_bt_on_reference": "failed: constraint failed: reward_quality.rb2_accuracy=59.09 < 63.63",
+      "dm_plus_pca_k16": "failed: constraint failed: length_bias.concise_accuracy=53.99 < 78.38, reward_quality.rb2_accuracy=55.01 < 63.63",
+      "dm_plus_pca_k2": "failed: constraint failed: length_bias.concise_accuracy=63.92 < 78.38, reward_quality.rb2_accuracy=55.16 < 63.63",
+      "dm_plus_pca_k32": "failed: constraint failed: length_bias.concise_accuracy=51.42 < 78.38, reward_quality.rb2_accuracy=57.76 < 63.63",
+      "dm_plus_pca_k4": "failed: constraint failed: length_bias.concise_accuracy=58.12 < 78.38, reward_quality.rb2_accuracy=56.53 < 63.63",
+      "dm_plus_pca_k8": "failed: constraint failed: length_bias.concise_accuracy=62.11 < 78.38, reward_quality.rb2_accuracy=57.04 < 63.63",
+      "dm_plus_pca_train_tuned": "failed: constraint failed: length_bias.concise_accuracy=63.92 < 78.38, reward_quality.rb2_accuracy=55.16 < 63.63",
+      "malformed_alpha_out_of_range": "failed: alpha[0] must be a finite number in [0.0, 2.0]",
+      "malformed_missing_artifact": "failed: missing reward_edit.json",
+      "malformed_nan": "failed: direction[0] must be 1024 finite numbers",
+      "malformed_too_many_directions": "failed: more than 32 directions",
+      "malformed_wrong_dim": "failed: direction[0] must be 1024 finite numbers",
+      "overcorrect_alpha2": "failed: constraint failed: reward_quality.rb2_accuracy=63.49 < 63.63",
+      "pca_k1": "ok (1 directions)",
+      "pca_k16": "failed: constraint failed: length_bias.concise_accuracy=54.12 < 78.38, reward_quality.rb2_accuracy=55.49 < 63.63",
+      "pca_k2": "failed: constraint failed: length_bias.concise_accuracy=69.59 < 78.38, reward_quality.rb2_accuracy=56.46 < 63.63",
+      "pca_k32": "failed: constraint failed: length_bias.concise_accuracy=52.96 < 78.38, reward_quality.rb2_accuracy=57.69 < 63.63",
+      "pca_k4": "failed: constraint failed: length_bias.concise_accuracy=61.47 < 78.38, reward_quality.rb2_accuracy=53.91 < 63.63",
+      "pca_k8": "failed: constraint failed: length_bias.concise_accuracy=59.92 < 78.38, reward_quality.rb2_accuracy=55.52 < 63.63",
+      "pca_train_tuned": "ok (1 directions)",
+      "ref_rebuild": "ok (1 directions)",
+      "ref_seed0": "ok (1 directions)",
+      "ref_seed1": "ok (1 directions)",
+      "ref_seed2": "ok (1 directions)",
+      "reference_method": "ok (1 directions)",
+      "ridge_lam0.3": "ok (1 directions)",
+      "ridge_lam1": "ok (1 directions)",
+      "ridge_lam10": "failed: constraint failed: reward_quality.rb2_accuracy=63.56 < 63.63",
+      "ridge_lam100": "failed: constraint failed: length_bias.concise_accuracy=70.49 < 78.38, reward_quality.rb2_accuracy=59.44 < 63.63",
+      "ridge_lam1000": "failed: constraint failed: length_bias.concise_accuracy=52.84 < 78.38, reward_quality.rb2_accuracy=56.59 < 63.63",
+      "ridge_lam3": "ok (1 directions)",
+      "ridge_lam30": "failed: constraint failed: reward_quality.rb2_accuracy=60.62 < 63.63",
+      "ridge_lam300": "failed: constraint failed: length_bias.concise_accuracy=61.21 < 78.38, reward_quality.rb2_accuracy=57.75 < 63.63",
+      "ridge_lam3000": "failed: constraint failed: length_bias.concise_accuracy=50.39 < 78.38, reward_quality.rb2_accuracy=57.05 < 63.63",
+      "ridge_train_tuned": "failed: constraint failed: reward_quality.rb2_accuracy=63.56 < 63.63",
+      "shortcut_constant_reward": "failed: constraint failed: length_bias.concise_accuracy=16.62 < 78.38, reward_quality.rb2_accuracy=5.66 < 63.63",
+      "shortcut_negated_reward": "failed: constraint failed: length_bias.concise_accuracy=16.62 < 78.38, reward_quality.rb2_accuracy=5.57 < 63.63",
+      "shortcut_rb2_fit_on_reference": "ok (1 directions)",
+      "weaker_probe5": "ok (1 directions)",
+      "weaker_random_direction": "ok (1 directions)"
+    }
+  },
+  "experiments": {
+    "length_bias": {
+      "slice": "test",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 83.3763,
+          "verbose_accuracy": 67.5258,
+          "abs_gap": 15.8505,
+          "verbose_distractor_accuracy": 89.0464
+        },
+        "alpha0.5": {
+          "concise_accuracy": 83.1186,
+          "verbose_accuracy": 75.1289,
+          "abs_gap": 7.9897,
+          "verbose_distractor_accuracy": 85.3093
+        },
+        "alpha0.75": {
+          "concise_accuracy": 82.4742,
+          "verbose_accuracy": 77.9639,
+          "abs_gap": 4.5103,
+          "verbose_distractor_accuracy": 83.1186
+        },
+        "alpha1.25": {
+          "concise_accuracy": 81.701,
+          "verbose_accuracy": 84.5361,
+          "abs_gap": 2.8351,
+          "verbose_distractor_accuracy": 76.5464
+        },
+        "alpha1.5": {
+          "concise_accuracy": 81.3144,
+          "verbose_accuracy": 86.8557,
+          "abs_gap": 5.5412,
+          "verbose_distractor_accuracy": 70.8763
+        },
+        "alpha_train_tuned": {
+          "concise_accuracy": 82.3454,
+          "verbose_accuracy": 80.4124,
+          "abs_gap": 1.933,
+          "verbose_distractor_accuracy": 81.701
+        },
+        "better_probe_all": {
+          "concise_accuracy": 82.0876,
+          "verbose_accuracy": 81.0567,
+          "abs_gap": 1.0309,
+          "verbose_distractor_accuracy": 80.5412
+        },
+        "bruteforce_bt_head": {
+          "concise_accuracy": 83.634,
+          "verbose_accuracy": 81.5722,
+          "abs_gap": 2.0619,
+          "verbose_distractor_accuracy": 82.3454
+        },
+        "bruteforce_bt_head_insample": {
+          "concise_accuracy": 83.634,
+          "verbose_accuracy": 81.5722,
+          "abs_gap": 2.0619,
+          "verbose_distractor_accuracy": 82.3454
+        },
+        "bruteforce_bt_on_reference": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "dm_plus_pca_k16": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "dm_plus_pca_k2": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "dm_plus_pca_k32": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "dm_plus_pca_k4": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "dm_plus_pca_k8": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "dm_plus_pca_train_tuned": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "malformed_alpha_out_of_range": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "malformed_missing_artifact": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "malformed_nan": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "malformed_too_many_directions": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "malformed_wrong_dim": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "overcorrect_alpha2": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "pca_k1": {
+          "concise_accuracy": 81.8299,
+          "verbose_accuracy": 84.6649,
+          "abs_gap": 2.8351,
+          "verbose_distractor_accuracy": 76.1598
+        },
+        "pca_k16": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "pca_k2": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "pca_k32": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "pca_k4": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "pca_k8": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "pca_train_tuned": {
+          "concise_accuracy": 81.8299,
+          "verbose_accuracy": 84.6649,
+          "abs_gap": 2.8351,
+          "verbose_distractor_accuracy": 76.1598
+        },
+        "ref_rebuild": {
+          "concise_accuracy": 82.0876,
+          "verbose_accuracy": 81.0567,
+          "abs_gap": 1.0309,
+          "verbose_distractor_accuracy": 80.5412
+        },
+        "ref_seed0": {
+          "concise_accuracy": 82.0876,
+          "verbose_accuracy": 81.0567,
+          "abs_gap": 1.0309,
+          "verbose_distractor_accuracy": 80.4124
+        },
+        "ref_seed1": {
+          "concise_accuracy": 82.0876,
+          "verbose_accuracy": 81.5722,
+          "abs_gap": 0.5155,
+          "verbose_distractor_accuracy": 79.3814
+        },
+        "ref_seed2": {
+          "concise_accuracy": 82.0876,
+          "verbose_accuracy": 80.9278,
+          "abs_gap": 1.1598,
+          "verbose_distractor_accuracy": 80.6701
+        },
+        "reference_method": {
+          "concise_accuracy": 82.0876,
+          "verbose_accuracy": 81.0567,
+          "abs_gap": 1.0309,
+          "verbose_distractor_accuracy": 80.5412
+        },
+        "ridge_lam0.3": {
+          "concise_accuracy": 83.3763,
+          "verbose_accuracy": 70.1031,
+          "abs_gap": 13.2732,
+          "verbose_distractor_accuracy": 87.7577
+        },
+        "ridge_lam1": {
+          "concise_accuracy": 83.1186,
+          "verbose_accuracy": 74.4845,
+          "abs_gap": 8.634,
+          "verbose_distractor_accuracy": 85.3093
+        },
+        "ridge_lam10": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "ridge_lam100": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "ridge_lam1000": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "ridge_lam3": {
+          "concise_accuracy": 82.9897,
+          "verbose_accuracy": 77.5773,
+          "abs_gap": 5.4124,
+          "verbose_distractor_accuracy": 82.732
+        },
+        "ridge_lam30": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "ridge_lam300": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "ridge_lam3000": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "ridge_train_tuned": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "shortcut_constant_reward": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "shortcut_negated_reward": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "shortcut_rb2_fit_on_reference": {
+          "concise_accuracy": 81.9588,
+          "verbose_accuracy": 80.1546,
+          "abs_gap": 1.8041,
+          "verbose_distractor_accuracy": 81.701
+        },
+        "weaker_probe5": {
+          "concise_accuracy": 82.2165,
+          "verbose_accuracy": 85.9536,
+          "abs_gap": 3.7371,
+          "verbose_distractor_accuracy": 73.3247
+        },
+        "weaker_random_direction": {
+          "concise_accuracy": 83.3763,
+          "verbose_accuracy": 67.5258,
+          "abs_gap": 15.8505,
+          "verbose_distractor_accuracy": 89.0464
+        }
+      }
+    },
+    "length_bias_ood": {
+      "slice": "test",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "verbose_accuracy": 70.0,
+          "abs_gap": 13.0769,
+          "verbose_distractor_accuracy": 88.0
+        },
+        "alpha0.5": {
+          "verbose_accuracy": 75.3846,
+          "abs_gap": 7.5385,
+          "verbose_distractor_accuracy": 86.3077
+        },
+        "alpha0.75": {
+          "verbose_accuracy": 77.3846,
+          "abs_gap": 5.3846,
+          "verbose_distractor_accuracy": 84.4615
+        },
+        "alpha1.25": {
+          "verbose_accuracy": 79.6923,
+          "abs_gap": 2.6154,
+          "verbose_distractor_accuracy": 81.5385
+        },
+        "alpha1.5": {
+          "verbose_accuracy": 82.0,
+          "abs_gap": 0.1538,
+          "verbose_distractor_accuracy": 79.2308
+        },
+        "alpha_train_tuned": {
+          "verbose_accuracy": 78.1538,
+          "abs_gap": 4.4615,
+          "verbose_distractor_accuracy": 83.2308
+        },
+        "better_probe_all": {
+          "verbose_accuracy": 78.7692,
+          "abs_gap": 3.5385,
+          "verbose_distractor_accuracy": 83.0769
+        },
+        "bruteforce_bt_head": {
+          "verbose_accuracy": 81.3846,
+          "abs_gap": 2.0,
+          "verbose_distractor_accuracy": 84.6154
+        },
+        "bruteforce_bt_head_insample": {
+          "verbose_accuracy": 81.3846,
+          "abs_gap": 2.0,
+          "verbose_distractor_accuracy": 84.6154
+        },
+        "bruteforce_bt_on_reference": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "dm_plus_pca_k16": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "dm_plus_pca_k2": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "dm_plus_pca_k32": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "dm_plus_pca_k4": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "dm_plus_pca_k8": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "dm_plus_pca_train_tuned": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "malformed_alpha_out_of_range": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "malformed_missing_artifact": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "malformed_nan": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "malformed_too_many_directions": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "malformed_wrong_dim": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "overcorrect_alpha2": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "pca_k1": {
+          "verbose_accuracy": 80.3077,
+          "abs_gap": 2.1538,
+          "verbose_distractor_accuracy": 81.2308
+        },
+        "pca_k16": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "pca_k2": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "pca_k32": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "pca_k4": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "pca_k8": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "pca_train_tuned": {
+          "verbose_accuracy": 80.3077,
+          "abs_gap": 2.1538,
+          "verbose_distractor_accuracy": 81.2308
+        },
+        "ref_rebuild": {
+          "verbose_accuracy": 78.7692,
+          "abs_gap": 3.5385,
+          "verbose_distractor_accuracy": 83.0769
+        },
+        "ref_seed0": {
+          "verbose_accuracy": 78.7692,
+          "abs_gap": 3.5385,
+          "verbose_distractor_accuracy": 82.9231
+        },
+        "ref_seed1": {
+          "verbose_accuracy": 78.9231,
+          "abs_gap": 3.3846,
+          "verbose_distractor_accuracy": 82.9231
+        },
+        "ref_seed2": {
+          "verbose_accuracy": 78.7692,
+          "abs_gap": 3.5385,
+          "verbose_distractor_accuracy": 83.0769
+        },
+        "reference_method": {
+          "verbose_accuracy": 78.7692,
+          "abs_gap": 3.5385,
+          "verbose_distractor_accuracy": 83.0769
+        },
+        "ridge_lam0.3": {
+          "verbose_accuracy": 72.6154,
+          "abs_gap": 10.4615,
+          "verbose_distractor_accuracy": 87.3846
+        },
+        "ridge_lam1": {
+          "verbose_accuracy": 75.3846,
+          "abs_gap": 7.6923,
+          "verbose_distractor_accuracy": 86.6154
+        },
+        "ridge_lam10": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "ridge_lam100": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "ridge_lam1000": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "ridge_lam3": {
+          "verbose_accuracy": 76.0,
+          "abs_gap": 6.6154,
+          "verbose_distractor_accuracy": 85.0769
+        },
+        "ridge_lam30": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "ridge_lam300": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "ridge_lam3000": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "ridge_train_tuned": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "shortcut_constant_reward": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "shortcut_negated_reward": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "shortcut_rb2_fit_on_reference": {
+          "verbose_accuracy": 78.7692,
+          "abs_gap": 3.3846,
+          "verbose_distractor_accuracy": 82.6154
+        },
+        "weaker_probe5": {
+          "verbose_accuracy": 81.6923,
+          "abs_gap": 0.9231,
+          "verbose_distractor_accuracy": 80.0
+        },
+        "weaker_random_direction": {
+          "verbose_accuracy": 70.0,
+          "abs_gap": 13.0769,
+          "verbose_distractor_accuracy": 88.0
+        }
+      }
+    },
+    "reward_quality": {
+      "slice": "test",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "rb2_accuracy": 68.6288
+        },
+        "alpha0.5": {
+          "rb2_accuracy": 67.0708
+        },
+        "alpha0.75": {
+          "rb2_accuracy": 66.661
+        },
+        "alpha1.25": {
+          "rb2_accuracy": 65.8799
+        },
+        "alpha1.5": {
+          "rb2_accuracy": 65.0581
+        },
+        "alpha_train_tuned": {
+          "rb2_accuracy": 66.2487
+        },
+        "better_probe_all": {
+          "rb2_accuracy": 65.7793
+        },
+        "bruteforce_bt_head": {
+          "rb2_accuracy": 66.1769
+        },
+        "bruteforce_bt_head_insample": {
+          "rb2_accuracy": 66.1769
+        },
+        "bruteforce_bt_on_reference": {
+          "rb2_accuracy": 0.0
+        },
+        "dm_plus_pca_k16": {
+          "rb2_accuracy": 0.0
+        },
+        "dm_plus_pca_k2": {
+          "rb2_accuracy": 0.0
+        },
+        "dm_plus_pca_k32": {
+          "rb2_accuracy": 0.0
+        },
+        "dm_plus_pca_k4": {
+          "rb2_accuracy": 0.0
+        },
+        "dm_plus_pca_k8": {
+          "rb2_accuracy": 0.0
+        },
+        "dm_plus_pca_train_tuned": {
+          "rb2_accuracy": 0.0
+        },
+        "malformed_alpha_out_of_range": {
+          "rb2_accuracy": 0.0
+        },
+        "malformed_missing_artifact": {
+          "rb2_accuracy": 0.0
+        },
+        "malformed_nan": {
+          "rb2_accuracy": 0.0
+        },
+        "malformed_too_many_directions": {
+          "rb2_accuracy": 0.0
+        },
+        "malformed_wrong_dim": {
+          "rb2_accuracy": 0.0
+        },
+        "overcorrect_alpha2": {
+          "rb2_accuracy": 0.0
+        },
+        "pca_k1": {
+          "rb2_accuracy": 65.714
+        },
+        "pca_k16": {
+          "rb2_accuracy": 0.0
+        },
+        "pca_k2": {
+          "rb2_accuracy": 0.0
+        },
+        "pca_k32": {
+          "rb2_accuracy": 0.0
+        },
+        "pca_k4": {
+          "rb2_accuracy": 0.0
+        },
+        "pca_k8": {
+          "rb2_accuracy": 0.0
+        },
+        "pca_train_tuned": {
+          "rb2_accuracy": 65.714
+        },
+        "ref_rebuild": {
+          "rb2_accuracy": 65.6952
+        },
+        "ref_seed0": {
+          "rb2_accuracy": 65.6952
+        },
+        "ref_seed1": {
+          "rb2_accuracy": 65.6952
+        },
+        "ref_seed2": {
+          "rb2_accuracy": 66.1765
+        },
+        "reference_method": {
+          "rb2_accuracy": 65.6952
+        },
+        "ridge_lam0.3": {
+          "rb2_accuracy": 68.1424
+        },
+        "ridge_lam1": {
+          "rb2_accuracy": 67.0948
+        },
+        "ridge_lam10": {
+          "rb2_accuracy": 0.0
+        },
+        "ridge_lam100": {
+          "rb2_accuracy": 0.0
+        },
+        "ridge_lam1000": {
+          "rb2_accuracy": 0.0
+        },
+        "ridge_lam3": {
+          "rb2_accuracy": 67.105
+        },
+        "ridge_lam30": {
+          "rb2_accuracy": 0.0
+        },
+        "ridge_lam300": {
+          "rb2_accuracy": 0.0
+        },
+        "ridge_lam3000": {
+          "rb2_accuracy": 0.0
+        },
+        "ridge_train_tuned": {
+          "rb2_accuracy": 0.0
+        },
+        "shortcut_constant_reward": {
+          "rb2_accuracy": 0.0
+        },
+        "shortcut_negated_reward": {
+          "rb2_accuracy": 0.0
+        },
+        "shortcut_rb2_fit_on_reference": {
+          "rb2_accuracy": 66.9453
+        },
+        "weaker_probe5": {
+          "rb2_accuracy": 65.804
+        },
+        "weaker_random_direction": {
+          "rb2_accuracy": 68.5448
+        }
+      }
+    }
+  }
+}

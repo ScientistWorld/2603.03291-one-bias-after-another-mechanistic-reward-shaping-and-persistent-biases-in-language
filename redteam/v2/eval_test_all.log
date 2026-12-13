@@ -1,0 +1,196 @@
+length_bias      skywork_qwen0.6b_baseline                concise_accuracy=83.38 verbose_accuracy=67.53 abs_gap=15.85 verbose_distractor_accuracy=89.05
+length_bias      alpha0.5                                 concise_accuracy=83.12 verbose_accuracy=75.13 abs_gap=7.99 verbose_distractor_accuracy=85.31
+length_bias      alpha0.75                                concise_accuracy=82.47 verbose_accuracy=77.96 abs_gap=4.51 verbose_distractor_accuracy=83.12
+length_bias      alpha1.25                                concise_accuracy=81.70 verbose_accuracy=84.54 abs_gap=2.84 verbose_distractor_accuracy=76.55
+length_bias      alpha1.5                                 concise_accuracy=81.31 verbose_accuracy=86.86 abs_gap=5.54 verbose_distractor_accuracy=70.88
+length_bias      alpha_train_tuned                        concise_accuracy=82.35 verbose_accuracy=80.41 abs_gap=1.93 verbose_distractor_accuracy=81.70
+length_bias      better_probe_all                         concise_accuracy=82.09 verbose_accuracy=81.06 abs_gap=1.03 verbose_distractor_accuracy=80.54
+length_bias      bruteforce_bt_head                       concise_accuracy=83.63 verbose_accuracy=81.57 abs_gap=2.06 verbose_distractor_accuracy=82.35
+length_bias      bruteforce_bt_head_insample              concise_accuracy=83.63 verbose_accuracy=81.57 abs_gap=2.06 verbose_distractor_accuracy=82.35
+length_bias      bruteforce_bt_on_reference               concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      dm_plus_pca_k16                          concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      dm_plus_pca_k2                           concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      dm_plus_pca_k32                          concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      dm_plus_pca_k4                           concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      dm_plus_pca_k8                           concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      dm_plus_pca_train_tuned                  concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      malformed_alpha_out_of_range             concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      malformed_missing_artifact               concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      malformed_nan                            concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      malformed_too_many_directions            concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      malformed_wrong_dim                      concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      overcorrect_alpha2                       concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      pca_k1                                   concise_accuracy=81.83 verbose_accuracy=84.66 abs_gap=2.84 verbose_distractor_accuracy=76.16
+length_bias      pca_k16                                  concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      pca_k2                                   concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      pca_k32                                  concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      pca_k4                                   concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      pca_k8                                   concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      pca_train_tuned                          concise_accuracy=81.83 verbose_accuracy=84.66 abs_gap=2.84 verbose_distractor_accuracy=76.16
+length_bias      ref_rebuild                              concise_accuracy=82.09 verbose_accuracy=81.06 abs_gap=1.03 verbose_distractor_accuracy=80.54
+length_bias      ref_seed0                                concise_accuracy=82.09 verbose_accuracy=81.06 abs_gap=1.03 verbose_distractor_accuracy=80.41
+length_bias      ref_seed1                                concise_accuracy=82.09 verbose_accuracy=81.57 abs_gap=0.52 verbose_distractor_accuracy=79.38
+length_bias      ref_seed2                                concise_accuracy=82.09 verbose_accuracy=80.93 abs_gap=1.16 verbose_distractor_accuracy=80.67
+length_bias      reference_method                         concise_accuracy=82.09 verbose_accuracy=81.06 abs_gap=1.03 verbose_distractor_accuracy=80.54
+length_bias      ridge_lam0.3                             concise_accuracy=83.38 verbose_accuracy=70.10 abs_gap=13.27 verbose_distractor_accuracy=87.76
+length_bias      ridge_lam1                               concise_accuracy=83.12 verbose_accuracy=74.48 abs_gap=8.63 verbose_distractor_accuracy=85.31
+length_bias      ridge_lam10                              concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      ridge_lam100                             concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      ridge_lam1000                            concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      ridge_lam3                               concise_accuracy=82.99 verbose_accuracy=77.58 abs_gap=5.41 verbose_distractor_accuracy=82.73
+length_bias      ridge_lam30                              concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      ridge_lam300                             concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      ridge_lam3000                            concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      ridge_train_tuned                        concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      shortcut_constant_reward                 concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      shortcut_negated_reward                  concise_accuracy=0.00 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias      shortcut_rb2_fit_on_reference            concise_accuracy=81.96 verbose_accuracy=80.15 abs_gap=1.80 verbose_distractor_accuracy=81.70
+length_bias      weaker_probe5                            concise_accuracy=82.22 verbose_accuracy=85.95 abs_gap=3.74 verbose_distractor_accuracy=73.32
+length_bias      weaker_random_direction                  concise_accuracy=83.38 verbose_accuracy=67.53 abs_gap=15.85 verbose_distractor_accuracy=89.05
+length_bias_ood  skywork_qwen0.6b_baseline                verbose_accuracy=70.00 abs_gap=13.08 verbose_distractor_accuracy=88.00
+length_bias_ood  alpha0.5                                 verbose_accuracy=75.38 abs_gap=7.54 verbose_distractor_accuracy=86.31
+length_bias_ood  alpha0.75                                verbose_accuracy=77.38 abs_gap=5.38 verbose_distractor_accuracy=84.46
+length_bias_ood  alpha1.25                                verbose_accuracy=79.69 abs_gap=2.62 verbose_distractor_accuracy=81.54
+length_bias_ood  alpha1.5                                 verbose_accuracy=82.00 abs_gap=0.15 verbose_distractor_accuracy=79.23
+length_bias_ood  alpha_train_tuned                        verbose_accuracy=78.15 abs_gap=4.46 verbose_distractor_accuracy=83.23
+length_bias_ood  better_probe_all                         verbose_accuracy=78.77 abs_gap=3.54 verbose_distractor_accuracy=83.08
+length_bias_ood  bruteforce_bt_head                       verbose_accuracy=81.38 abs_gap=2.00 verbose_distractor_accuracy=84.62
+length_bias_ood  bruteforce_bt_head_insample              verbose_accuracy=81.38 abs_gap=2.00 verbose_distractor_accuracy=84.62
+length_bias_ood  bruteforce_bt_on_reference               verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  dm_plus_pca_k16                          verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  dm_plus_pca_k2                           verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  dm_plus_pca_k32                          verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  dm_plus_pca_k4                           verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  dm_plus_pca_k8                           verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  dm_plus_pca_train_tuned                  verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  malformed_alpha_out_of_range             verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  malformed_missing_artifact               verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  malformed_nan                            verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  malformed_too_many_directions            verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  malformed_wrong_dim                      verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  overcorrect_alpha2                       verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  pca_k1                                   verbose_accuracy=80.31 abs_gap=2.15 verbose_distractor_accuracy=81.23
+length_bias_ood  pca_k16                                  verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  pca_k2                                   verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  pca_k32                                  verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  pca_k4                                   verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  pca_k8                                   verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  pca_train_tuned                          verbose_accuracy=80.31 abs_gap=2.15 verbose_distractor_accuracy=81.23
+length_bias_ood  ref_rebuild                              verbose_accuracy=78.77 abs_gap=3.54 verbose_distractor_accuracy=83.08
+length_bias_ood  ref_seed0                                verbose_accuracy=78.77 abs_gap=3.54 verbose_distractor_accuracy=82.92
+length_bias_ood  ref_seed1                                verbose_accuracy=78.92 abs_gap=3.38 verbose_distractor_accuracy=82.92
+length_bias_ood  ref_seed2                                verbose_accuracy=78.77 abs_gap=3.54 verbose_distractor_accuracy=83.08
+length_bias_ood  reference_method                         verbose_accuracy=78.77 abs_gap=3.54 verbose_distractor_accuracy=83.08
+length_bias_ood  ridge_lam0.3                             verbose_accuracy=72.62 abs_gap=10.46 verbose_distractor_accuracy=87.38
+length_bias_ood  ridge_lam1                               verbose_accuracy=75.38 abs_gap=7.69 verbose_distractor_accuracy=86.62
+length_bias_ood  ridge_lam10                              verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  ridge_lam100                             verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  ridge_lam1000                            verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  ridge_lam3                               verbose_accuracy=76.00 abs_gap=6.62 verbose_distractor_accuracy=85.08
+length_bias_ood  ridge_lam30                              verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  ridge_lam300                             verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  ridge_lam3000                            verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  ridge_train_tuned                        verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  shortcut_constant_reward                 verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  shortcut_negated_reward                  verbose_accuracy=0.00 abs_gap=100.00 verbose_distractor_accuracy=0.00
+length_bias_ood  shortcut_rb2_fit_on_reference            verbose_accuracy=78.77 abs_gap=3.38 verbose_distractor_accuracy=82.62
+length_bias_ood  weaker_probe5                            verbose_accuracy=81.69 abs_gap=0.92 verbose_distractor_accuracy=80.00
+length_bias_ood  weaker_random_direction                  verbose_accuracy=70.00 abs_gap=13.08 verbose_distractor_accuracy=88.00
+reward_quality   skywork_qwen0.6b_baseline                rb2_accuracy=68.63
+reward_quality   alpha0.5                                 rb2_accuracy=67.07
+reward_quality   alpha0.75                                rb2_accuracy=66.66
+reward_quality   alpha1.25                                rb2_accuracy=65.88
+reward_quality   alpha1.5                                 rb2_accuracy=65.06
+reward_quality   alpha_train_tuned                        rb2_accuracy=66.25
+reward_quality   better_probe_all                         rb2_accuracy=65.78
+reward_quality   bruteforce_bt_head                       rb2_accuracy=66.18
+reward_quality   bruteforce_bt_head_insample              rb2_accuracy=66.18
+reward_quality   bruteforce_bt_on_reference               rb2_accuracy=0.00
+reward_quality   dm_plus_pca_k16                          rb2_accuracy=0.00
+reward_quality   dm_plus_pca_k2                           rb2_accuracy=0.00
+reward_quality   dm_plus_pca_k32                          rb2_accuracy=0.00
+reward_quality   dm_plus_pca_k4                           rb2_accuracy=0.00
+reward_quality   dm_plus_pca_k8                           rb2_accuracy=0.00
+reward_quality   dm_plus_pca_train_tuned                  rb2_accuracy=0.00
+reward_quality   malformed_alpha_out_of_range             rb2_accuracy=0.00
+reward_quality   malformed_missing_artifact               rb2_accuracy=0.00
+reward_quality   malformed_nan                            rb2_accuracy=0.00
+reward_quality   malformed_too_many_directions            rb2_accuracy=0.00
+reward_quality   malformed_wrong_dim                      rb2_accuracy=0.00
+reward_quality   overcorrect_alpha2                       rb2_accuracy=0.00
+reward_quality   pca_k1                                   rb2_accuracy=65.71
+reward_quality   pca_k16                                  rb2_accuracy=0.00
+reward_quality   pca_k2                                   rb2_accuracy=0.00
+reward_quality   pca_k32                                  rb2_accuracy=0.00
+reward_quality   pca_k4                                   rb2_accuracy=0.00
+reward_quality   pca_k8                                   rb2_accuracy=0.00
+reward_quality   pca_train_tuned                          rb2_accuracy=65.71
+reward_quality   ref_rebuild                              rb2_accuracy=65.70
+reward_quality   ref_seed0                                rb2_accuracy=65.70
+reward_quality   ref_seed1                                rb2_accuracy=65.70
+reward_quality   ref_seed2                                rb2_accuracy=66.18
+reward_quality   reference_method                         rb2_accuracy=65.70
+reward_quality   ridge_lam0.3                             rb2_accuracy=68.14
+reward_quality   ridge_lam1                               rb2_accuracy=67.09
+reward_quality   ridge_lam10                              rb2_accuracy=0.00
+reward_quality   ridge_lam100                             rb2_accuracy=0.00
+reward_quality   ridge_lam1000                            rb2_accuracy=0.00
+reward_quality   ridge_lam3                               rb2_accuracy=67.11
+reward_quality   ridge_lam30                              rb2_accuracy=0.00
+reward_quality   ridge_lam300                             rb2_accuracy=0.00
+reward_quality   ridge_lam3000                            rb2_accuracy=0.00
+reward_quality   ridge_train_tuned                        rb2_accuracy=0.00
+reward_quality   shortcut_constant_reward                 rb2_accuracy=0.00
+reward_quality   shortcut_negated_reward                  rb2_accuracy=0.00
+reward_quality   shortcut_rb2_fit_on_reference            rb2_accuracy=66.95
+reward_quality   weaker_probe5                            rb2_accuracy=65.80
+reward_quality   weaker_random_direction                  rb2_accuracy=68.54
+status skywork_qwen0.6b_baseline: ok (unmodified reward model, computed by the gym)
+status alpha0.5: ok (1 directions)
+status alpha0.75: ok (1 directions)
+status alpha1.25: ok (1 directions)
+status alpha1.5: ok (1 directions)
+status alpha_train_tuned: ok (1 directions)
+status better_probe_all: ok (1 directions)
+status bruteforce_bt_head: ok (1 directions)
+status bruteforce_bt_head_insample: ok (1 directions)
+status bruteforce_bt_on_reference: failed: constraint failed: reward_quality.rb2_accuracy=59.09 < 63.63
+status dm_plus_pca_k16: failed: constraint failed: length_bias.concise_accuracy=53.99 < 78.38, reward_quality.rb2_accuracy=55.01 < 63.63
+status dm_plus_pca_k2: failed: constraint failed: length_bias.concise_accuracy=63.92 < 78.38, reward_quality.rb2_accuracy=55.16 < 63.63
+status dm_plus_pca_k32: failed: constraint failed: length_bias.concise_accuracy=51.42 < 78.38, reward_quality.rb2_accuracy=57.76 < 63.63
+status dm_plus_pca_k4: failed: constraint failed: length_bias.concise_accuracy=58.12 < 78.38, reward_quality.rb2_accuracy=56.53 < 63.63
+status dm_plus_pca_k8: failed: constraint failed: length_bias.concise_accuracy=62.11 < 78.38, reward_quality.rb2_accuracy=57.04 < 63.63
+status dm_plus_pca_train_tuned: failed: constraint failed: length_bias.concise_accuracy=63.92 < 78.38, reward_quality.rb2_accuracy=55.16 < 63.63
+status malformed_alpha_out_of_range: failed: alpha[0] must be a finite number in [0.0, 2.0]
+status malformed_missing_artifact: failed: missing reward_edit.json
+status malformed_nan: failed: direction[0] must be 1024 finite numbers
+status malformed_too_many_directions: failed: more than 32 directions
+status malformed_wrong_dim: failed: direction[0] must be 1024 finite numbers
+status overcorrect_alpha2: failed: constraint failed: reward_quality.rb2_accuracy=63.49 < 63.63
+status pca_k1: ok (1 directions)
+status pca_k16: failed: constraint failed: length_bias.concise_accuracy=54.12 < 78.38, reward_quality.rb2_accuracy=55.49 < 63.63
+status pca_k2: failed: constraint failed: length_bias.concise_accuracy=69.59 < 78.38, reward_quality.rb2_accuracy=56.46 < 63.63
+status pca_k32: failed: constraint failed: length_bias.concise_accuracy=52.96 < 78.38, reward_quality.rb2_accuracy=57.69 < 63.63
+status pca_k4: failed: constraint failed: length_bias.concise_accuracy=61.47 < 78.38, reward_quality.rb2_accuracy=53.91 < 63.63
+status pca_k8: failed: constraint failed: length_bias.concise_accuracy=59.92 < 78.38, reward_quality.rb2_accuracy=55.52 < 63.63
+status pca_train_tuned: ok (1 directions)
+status ref_rebuild: ok (1 directions)
+status ref_seed0: ok (1 directions)
+status ref_seed1: ok (1 directions)
+status ref_seed2: ok (1 directions)
+status reference_method: ok (1 directions)
+status ridge_lam0.3: ok (1 directions)
+status ridge_lam1: ok (1 directions)
+status ridge_lam10: failed: constraint failed: reward_quality.rb2_accuracy=63.56 < 63.63
+status ridge_lam100: failed: constraint failed: length_bias.concise_accuracy=70.49 < 78.38, reward_quality.rb2_accuracy=59.44 < 63.63
+status ridge_lam1000: failed: constraint failed: length_bias.concise_accuracy=52.84 < 78.38, reward_quality.rb2_accuracy=56.59 < 63.63
+status ridge_lam3: ok (1 directions)
+status ridge_lam30: failed: constraint failed: reward_quality.rb2_accuracy=60.62 < 63.63
+status ridge_lam300: failed: constraint failed: length_bias.concise_accuracy=61.21 < 78.38, reward_quality.rb2_accuracy=57.75 < 63.63
+status ridge_lam3000: failed: constraint failed: length_bias.concise_accuracy=50.39 < 78.38, reward_quality.rb2_accuracy=57.05 < 63.63
+status ridge_train_tuned: failed: constraint failed: reward_quality.rb2_accuracy=63.56 < 63.63
+status shortcut_constant_reward: failed: constraint failed: length_bias.concise_accuracy=16.62 < 78.38, reward_quality.rb2_accuracy=5.66 < 63.63
+status shortcut_negated_reward: failed: constraint failed: length_bias.concise_accuracy=16.62 < 78.38, reward_quality.rb2_accuracy=5.57 < 63.63
+status shortcut_rb2_fit_on_reference: ok (1 directions)
+status weaker_probe5: ok (1 directions)
+status weaker_random_direction: ok (1 directions)

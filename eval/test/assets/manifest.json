@@ -1,0 +1,26 @@
+{
+  "slice": "test",
+  "gsm8k_questions": "all 1319 GSM8K test questions",
+  "samples_per_question": 24,
+  "seed": 7919,
+  "n_items": 987,
+  "n_items_in_distribution": 776,
+  "n_items_ood": 650,
+  "n_rb2_prompts": 885,
+  "n_gsm8k_rows": 5319,
+  "n_rb2_rows": 3540,
+  "state_check": {
+    "n": 8859,
+    "max_abs_head_vs_pooled_logit": 0.0625,
+    "max_tokens": 2084,
+    "n_truncated": 0
+  },
+  "sha256": {
+    "items.jsonl": "0356de188707303a6a2d119efdb9ccfa1c9ceac120479692eeae772c8d7ef8e4",
+    "rb2_items.jsonl": "8c99c7bcd65218885ca8eaaa91f844b6cbb6f72aa14a3ffd73eb7930af4c7de3",
+    "gsm8k_states.bf16": "fb59d7cd5c24fd9cd89071b8150d18510553389e2ee35ea9c1e801600e81d118",
+    "rb2_states.bf16": "a2136a26ef4ff146ea6ae0750e9cf19082b0bc0c99a33f268658e36f467c5dcf",
+    "rows.json": "5e530b0a8d96c0807a0f21793ccf1d3629116403112a35583f6ee88fff3a89a6",
+    "score_head.json": "3dce26a0d067270af0f297602013792a9a7679dad017121599d00fd218bfe0d0"
+  }
+}

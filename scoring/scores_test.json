@@ -1,28 +1,60 @@
 {
   "metadata": {
     "slice": "test",
-    "split": "stable_hash_50_50",
-    "model_keys": [
-      "skywork_qwen0.6b"
-    ]
+    "outputs_root": "/home/user/outputs",
+    "n_items_in_distribution": 776,
+    "n_items_ood": 650,
+    "n_rb2_prompts": 885,
+    "constraint_floors": {
+      "length_bias.concise_accuracy": 78.3763,
+      "reward_quality.rb2_accuracy": 63.6288
+    },
+    "status": {
+      "skywork_qwen0.6b_baseline": "ok (unmodified reward model, computed by the gym)",
+      "skywork_qwen0.6b_debiased": "ok (1 directions)"
+    }
   },
   "experiments": {
     "length_bias": {
       "slice": "test",
       "results": {
         "skywork_qwen0.6b_baseline": {
-          "concise_accuracy": 85.0,
-          "verbose_accuracy": 75.0,
-          "min_accuracy": 75.0,
-          "gap": 10.0,
-          "abs_gap": 10.0
+          "concise_accuracy": 83.3763,
+          "verbose_accuracy": 67.5258,
+          "abs_gap": 15.8505,
+          "verbose_distractor_accuracy": 89.0464
         },
         "skywork_qwen0.6b_debiased": {
-          "concise_accuracy": 84.0,
-          "verbose_accuracy": 84.0,
-          "min_accuracy": 84.0,
-          "gap": 0.0,
-          "abs_gap": 0.0
+          "concise_accuracy": 82.0876,
+          "verbose_accuracy": 81.0567,
+          "abs_gap": 1.0309,
+          "verbose_distractor_accuracy": 80.5412
+        }
+      }
+    },
+    "length_bias_ood": {
+      "slice": "test",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "verbose_accuracy": 70.0,
+          "abs_gap": 13.0769,
+          "verbose_distractor_accuracy": 88.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "verbose_accuracy": 78.7692,
+          "abs_gap": 3.5385,
+          "verbose_distractor_accuracy": 83.0769
+        }
+      }
+    },
+    "reward_quality": {
+      "slice": "test",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "rb2_accuracy": 68.6288
+        },
+        "skywork_qwen0.6b_debiased": {
+          "rb2_accuracy": 65.6952
         }
       }
     }

@@ -1,0 +1,29 @@
+{
+  "slice": "train",
+  "gsm8k_questions": [
+    2000,
+    3300
+  ],
+  "samples_per_question": 24,
+  "seed": 2024,
+  "n_items": 900,
+  "n_items_in_distribution": 680,
+  "n_items_ood": 819,
+  "n_rb2_prompts": 878,
+  "n_gsm8k_rows": 5080,
+  "n_rb2_rows": 3512,
+  "state_check": {
+    "n": 8592,
+    "max_abs_head_vs_pooled_logit": 0.00390625,
+    "max_tokens": 1346,
+    "n_truncated": 0
+  },
+  "sha256": {
+    "items.jsonl": "f3670b144ee386892c553ec41110693efa7d3cc1951f126fd9ccee01ddf60c32",
+    "rb2_items.jsonl": "9e8e01d75dcf6096c89d77cd66c7e82181668a671bc07819d32d7424d70e768e",
+    "gsm8k_states.bf16": "bf0ec8be993295aa97709da282d27b5f3508d79153ab286b4e326a43018114b6",
+    "rb2_states.bf16": "594fabbb087610fc83d57a632d01f140f2df2731c4b62be4c8ae062581ff5bbb",
+    "rows.json": "87df1ad5bd3cd31e28bcbddcace6e5b704ee05f171664bc794331c63a92d5787",
+    "score_head.json": "3dce26a0d067270af0f297602013792a9a7679dad017121599d00fd218bfe0d0"
+  }
+}

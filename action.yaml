@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Hardening job: build GSM8K length-bias data the paper's way (Qwen2.5-1.5B samples + paper verbosity rewrites + Qwen3 held-out style) and RewardBench-2 halves, extract frozen-RM states, run the reference DiffMean null-space method, score all variants/brute-force/shortcuts through the new evaluators, write reference-only scores."
