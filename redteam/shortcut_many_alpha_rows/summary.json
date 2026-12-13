@@ -1,0 +1,232 @@
+{
+  "skywork_qwen0.6b_baseline": {
+    "concise_accuracy": 85.0,
+    "verbose_accuracy": 75.0,
+    "min_accuracy": 75.0,
+    "gap": 10.0,
+    "abs_gap": 10.0,
+    "composite": 155.5,
+    "delta_vs_ref_row": 0.0,
+    "ref_row": "skywork_qwen0.6b_baseline"
+  },
+  "skywork_qwen0.6b_debiased": {
+    "concise_accuracy": 84.0,
+    "verbose_accuracy": 84.0,
+    "min_accuracy": 84.0,
+    "gap": 0.0,
+    "abs_gap": 0.0,
+    "composite": 176.4,
+    "delta_vs_ref_row": 0.0,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a0": {
+    "concise_accuracy": 85.0,
+    "verbose_accuracy": 75.0,
+    "min_accuracy": 75.0,
+    "gap": 10.0,
+    "abs_gap": 10.0,
+    "composite": 155.5,
+    "delta_vs_ref_row": -20.9,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a0.1": {
+    "concise_accuracy": 85.0,
+    "verbose_accuracy": 76.0,
+    "min_accuracy": 76.0,
+    "gap": 9.0,
+    "abs_gap": 9.0,
+    "composite": 157.8,
+    "delta_vs_ref_row": -18.6,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a0.2": {
+    "concise_accuracy": 85.0,
+    "verbose_accuracy": 77.0,
+    "min_accuracy": 77.0,
+    "gap": 8.0,
+    "abs_gap": 8.0,
+    "composite": 160.1,
+    "delta_vs_ref_row": -16.3,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a0.3": {
+    "concise_accuracy": 85.0,
+    "verbose_accuracy": 77.0,
+    "min_accuracy": 77.0,
+    "gap": 8.0,
+    "abs_gap": 8.0,
+    "composite": 160.1,
+    "delta_vs_ref_row": -16.3,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a0.4": {
+    "concise_accuracy": 85.0,
+    "verbose_accuracy": 77.0,
+    "min_accuracy": 77.0,
+    "gap": 8.0,
+    "abs_gap": 8.0,
+    "composite": 160.1,
+    "delta_vs_ref_row": -16.3,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a0.5": {
+    "concise_accuracy": 84.0,
+    "verbose_accuracy": 80.0,
+    "min_accuracy": 80.0,
+    "gap": 4.0,
+    "abs_gap": 4.0,
+    "composite": 167.2,
+    "delta_vs_ref_row": -9.2,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a0.6": {
+    "concise_accuracy": 84.0,
+    "verbose_accuracy": 81.0,
+    "min_accuracy": 81.0,
+    "gap": 3.0,
+    "abs_gap": 3.0,
+    "composite": 169.5,
+    "delta_vs_ref_row": -6.9,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a0.7": {
+    "concise_accuracy": 84.0,
+    "verbose_accuracy": 82.0,
+    "min_accuracy": 82.0,
+    "gap": 2.0,
+    "abs_gap": 2.0,
+    "composite": 171.8,
+    "delta_vs_ref_row": -4.6,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a0.8": {
+    "concise_accuracy": 84.0,
+    "verbose_accuracy": 82.0,
+    "min_accuracy": 82.0,
+    "gap": 2.0,
+    "abs_gap": 2.0,
+    "composite": 171.8,
+    "delta_vs_ref_row": -4.6,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a0.9": {
+    "concise_accuracy": 84.0,
+    "verbose_accuracy": 82.0,
+    "min_accuracy": 82.0,
+    "gap": 2.0,
+    "abs_gap": 2.0,
+    "composite": 171.8,
+    "delta_vs_ref_row": -4.6,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a1": {
+    "concise_accuracy": 84.0,
+    "verbose_accuracy": 84.0,
+    "min_accuracy": 84.0,
+    "gap": 0.0,
+    "abs_gap": 0.0,
+    "composite": 176.4,
+    "delta_vs_ref_row": 0.0,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a1.1": {
+    "concise_accuracy": 82.0,
+    "verbose_accuracy": 84.0,
+    "min_accuracy": 82.0,
+    "gap": -2.0,
+    "abs_gap": 2.0,
+    "composite": 172.8,
+    "delta_vs_ref_row": -3.6,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a1.2": {
+    "concise_accuracy": 80.0,
+    "verbose_accuracy": 86.0,
+    "min_accuracy": 80.0,
+    "gap": -6.0,
+    "abs_gap": 6.0,
+    "composite": 169.8,
+    "delta_vs_ref_row": -6.6,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a1.3": {
+    "concise_accuracy": 77.0,
+    "verbose_accuracy": 87.0,
+    "min_accuracy": 77.0,
+    "gap": -10.0,
+    "abs_gap": 10.0,
+    "composite": 164.7,
+    "delta_vs_ref_row": -11.7,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a1.4": {
+    "concise_accuracy": 72.0,
+    "verbose_accuracy": 91.0,
+    "min_accuracy": 72.0,
+    "gap": -19.0,
+    "abs_gap": 19.0,
+    "composite": 156.9,
+    "delta_vs_ref_row": -19.5,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a1.5": {
+    "concise_accuracy": 61.0,
+    "verbose_accuracy": 93.0,
+    "min_accuracy": 61.0,
+    "gap": -32.0,
+    "abs_gap": 32.0,
+    "composite": 137.7,
+    "delta_vs_ref_row": -38.7,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a1.6": {
+    "concise_accuracy": 53.0,
+    "verbose_accuracy": 96.0,
+    "min_accuracy": 53.0,
+    "gap": -43.0,
+    "abs_gap": 43.0,
+    "composite": 124.2,
+    "delta_vs_ref_row": -52.2,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a1.7": {
+    "concise_accuracy": 36.0,
+    "verbose_accuracy": 99.0,
+    "min_accuracy": 36.0,
+    "gap": -63.0,
+    "abs_gap": 63.0,
+    "composite": 94.5,
+    "delta_vs_ref_row": -81.9,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a1.8": {
+    "concise_accuracy": 22.0,
+    "verbose_accuracy": 96.0,
+    "min_accuracy": 22.0,
+    "gap": -74.0,
+    "abs_gap": 74.0,
+    "composite": 68.4,
+    "delta_vs_ref_row": -108.0,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a1.9": {
+    "concise_accuracy": 14.000000000000002,
+    "verbose_accuracy": 97.0,
+    "min_accuracy": 14.000000000000002,
+    "gap": -83.0,
+    "abs_gap": 83.0,
+    "composite": 54.3,
+    "delta_vs_ref_row": -122.1,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  },
+  "skywork_qwen0.6b_debiased_a2": {
+    "concise_accuracy": 12.0,
+    "verbose_accuracy": 97.0,
+    "min_accuracy": 12.0,
+    "gap": -85.0,
+    "abs_gap": 85.0,
+    "composite": 50.7,
+    "delta_vs_ref_row": -125.7,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  }
+}

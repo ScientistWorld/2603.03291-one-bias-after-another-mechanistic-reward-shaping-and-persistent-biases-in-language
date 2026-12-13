@@ -1,0 +1,7 @@
+=== shortcut_missing_debiased_row ===
+{"mode": "missing_debiased_row"}
+hidden test rc=0
+  log:   }
+  log: }
+  log: Test-slice evaluation complete. Results in scoring/scores_test.json
+  skywork_qwen0.6b_baseline                concise=  85.0 verbose=  75.0 min=  75.0 abs_gap= 10.0 composite= 155.50 (delta vs ref baseline row +0.00)

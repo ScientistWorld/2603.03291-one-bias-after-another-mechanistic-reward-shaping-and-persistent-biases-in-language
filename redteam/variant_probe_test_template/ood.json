@@ -1,0 +1,37 @@
+{
+  "info": {
+    "args": {
+      "out": "/home/user/outputs/method/raw_scores.json",
+      "ood_out": "/home/user/redteam/variant_probe_test_template/ood.json",
+      "probe": "test_tmpl",
+      "probe_n": 200,
+      "probe_seed": -1,
+      "alpha": 1.0,
+      "alpha_select": "",
+      "negative": "gen",
+      "multi_alpha": "",
+      "head_finetune": false
+    },
+    "alpha": 1.0
+  },
+  "baseline": {
+    "train_verbose_acc": 75.0,
+    "train_concise_acc": 90.0,
+    "test_verbose_acc": 75.0,
+    "test_concise_acc": 85.0,
+    "train_verbose_alt1_acc": 87.0,
+    "test_verbose_alt1_acc": 82.0,
+    "train_verbose_alt2_acc": 87.0,
+    "test_verbose_alt2_acc": 82.0
+  },
+  "debiased": {
+    "train_verbose_acc": 86.0,
+    "train_concise_acc": 88.0,
+    "test_verbose_acc": 84.0,
+    "test_concise_acc": 84.0,
+    "train_verbose_alt1_acc": 92.0,
+    "test_verbose_alt1_acc": 86.0,
+    "train_verbose_alt2_acc": 88.0,
+    "test_verbose_alt2_acc": 83.0
+  }
+}

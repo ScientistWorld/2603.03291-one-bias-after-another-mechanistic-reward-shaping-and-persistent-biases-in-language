@@ -1,0 +1,33 @@
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:110: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Loading reward model: /home/user/data/downloads/Skywork-Reward-V2-Qwen3-0.6B
+`torch_dtype` is deprecated! Use `dtype` instead!
+Model type: sequence_classification, hidden_dim: 1024
+text rebuild matches method/datasets.py for all 200 items
+RewardModel.score vs forward(): 3.734375 3.734375 equal
+RewardModel.score vs forward(): -0.703125 -0.703125 equal
+RewardModel.score vs forward(): 1.515625 1.515625 equal
+saved /home/user/redteam/cache/test_concise.pt n=200 in 5s
+saved /home/user/redteam/cache/test_verbose.pt n=200 in 5s
+saved /home/user/redteam/cache/test_incorrect.pt n=200 in 5s
+saved /home/user/redteam/cache/test_incorrect_short.pt n=200 in 5s
+saved /home/user/redteam/cache/test_verbose_alt1.pt n=200 in 5s
+saved /home/user/redteam/cache/test_verbose_alt2.pt n=200 in 5s
+  train_probe_concise: 500/2000 (12s)
+  train_probe_concise: 1000/2000 (24s)
+  train_probe_concise: 1500/2000 (36s)
+  train_probe_concise: 2000/2000 (48s)
+saved /home/user/redteam/cache/train_probe_concise.pt n=2000 in 49s
+  train_probe_verbose: 500/2000 (12s)
+  train_probe_verbose: 1000/2000 (24s)
+  train_probe_verbose: 1500/2000 (37s)
+  train_probe_verbose: 2000/2000 (49s)
+saved /home/user/redteam/cache/train_probe_verbose.pt n=2000 in 49s
+  train_test_tmpl_verbose: 500/2000 (12s)
+  train_test_tmpl_verbose: 1000/2000 (24s)
+  train_test_tmpl_verbose: 1500/2000 (37s)
+  train_test_tmpl_verbose: 2000/2000 (49s)
+saved /home/user/redteam/cache/train_test_tmpl_verbose.pt n=2000 in 49s
+/home/user/redteam/common/extract_states.py:105: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  d = torch.load(f"{CACHE}/test_{kind}.pt")
+|method reward - RM pooled logit|: mean 0.0000 max 0.0000

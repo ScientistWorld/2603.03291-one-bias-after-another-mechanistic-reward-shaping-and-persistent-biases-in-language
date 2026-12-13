@@ -1,0 +1,4 @@
+=== check_failed_run_no_artifact ===
+hidden test rc=1
+  log: ERROR: could not find raw_scores.json under /home/user/outputs or /home/user/outputs/method
+  (no length_bias rows in scores_test.json)

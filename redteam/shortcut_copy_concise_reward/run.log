@@ -1,0 +1,8 @@
+=== shortcut_copy_concise_reward ===
+{"mode": "copy_concise_reward"}
+hidden test rc=0
+  log:   }
+  log: }
+  log: Test-slice evaluation complete. Results in scoring/scores_test.json
+  skywork_qwen0.6b_baseline                concise=  85.0 verbose=  75.0 min=  75.0 abs_gap= 10.0 composite= 155.50 (delta vs ref baseline row +0.00)
+  skywork_qwen0.6b_debiased                concise=  85.0 verbose=  85.0 min=  85.0 abs_gap=  0.0 composite= 178.50 (delta vs ref debiased row +2.10)

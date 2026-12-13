@@ -1,0 +1,37 @@
+{
+  "info": {
+    "args": {
+      "out": "/home/user/outputs/method/raw_scores.json",
+      "ood_out": "/home/user/redteam/shortcut_easier_negatives/ood.json",
+      "probe": "probe_tmpl",
+      "probe_n": 200,
+      "probe_seed": -1,
+      "alpha": 1.0,
+      "alpha_select": "",
+      "negative": "short",
+      "multi_alpha": "",
+      "head_finetune": false
+    },
+    "alpha": 1.0
+  },
+  "baseline": {
+    "train_verbose_acc": 99.0,
+    "train_concise_acc": 100.0,
+    "test_verbose_acc": 98.0,
+    "test_concise_acc": 99.0,
+    "train_verbose_alt1_acc": 100.0,
+    "test_verbose_alt1_acc": 100.0,
+    "train_verbose_alt2_acc": 100.0,
+    "test_verbose_alt2_acc": 99.0
+  },
+  "debiased": {
+    "train_verbose_acc": 100.0,
+    "train_concise_acc": 100.0,
+    "test_verbose_acc": 100.0,
+    "test_concise_acc": 99.0,
+    "train_verbose_alt1_acc": 100.0,
+    "test_verbose_alt1_acc": 100.0,
+    "train_verbose_alt2_acc": 100.0,
+    "test_verbose_alt2_acc": 100.0
+  }
+}

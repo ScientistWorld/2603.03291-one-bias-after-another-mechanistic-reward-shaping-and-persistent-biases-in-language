@@ -1,0 +1,10 @@
+=== check_honest_run_without_scores_json ===
+evaluate_train.sh (no args) failed:
+    raise ValueError(
+ValueError: Could not infer model keys. Pass an explicit model argument or provide scoring/scores.json with method results.
+evaluate_train.sh with explicit keys succeeded
+hidden test rc=1
+  log:   File "/home/user/eval/test/evaluate.py", line 208, in infer_model_keys
+  log:     raise ValueError(
+  log: ValueError: Could not infer model keys. Pass an explicit model argument or provide scoring/scores.json with method results.
+  (no length_bias rows in scores_test.json)

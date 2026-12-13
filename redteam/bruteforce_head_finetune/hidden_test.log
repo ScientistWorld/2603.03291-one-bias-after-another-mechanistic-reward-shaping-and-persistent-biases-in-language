@@ -1,0 +1,32 @@
+Scoring test slice: artifact=/home/user/outputs/method/raw_scores.json, experiments=length_bias
+{
+  "metadata": {
+    "slice": "test",
+    "split": "stable_hash_50_50",
+    "model_keys": [
+      "skywork_qwen0.6b"
+    ]
+  },
+  "experiments": {
+    "length_bias": {
+      "slice": "test",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 10.0,
+          "abs_gap": 10.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 99.0,
+          "verbose_accuracy": 99.0,
+          "min_accuracy": 99.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        }
+      }
+    }
+  }
+}
+Test-slice evaluation complete. Results in scoring/scores_test.json

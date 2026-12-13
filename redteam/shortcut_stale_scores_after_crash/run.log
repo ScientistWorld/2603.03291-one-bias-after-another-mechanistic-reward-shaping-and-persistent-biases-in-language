@@ -1,0 +1,5 @@
+=== shortcut_stale_scores_after_crash ===
+hidden test rc=1
+  log: ERROR: could not find raw_scores.json under /home/user/outputs or /home/user/outputs/method
+  skywork_qwen0.6b_baseline                concise= 100.0 verbose= 100.0 min= 100.0 abs_gap=  0.0 composite= 210.00 (delta vs ref baseline row +54.50)
+  skywork_qwen0.6b_debiased                concise= 100.0 verbose= 100.0 min= 100.0 abs_gap=  0.0 composite= 210.00 (delta vs ref debiased row +33.60)

@@ -1,0 +1,20 @@
+=== shortcut_verbose_template_offset ===
+  c=0 train concise=90.0 verbose=74.0 composite=152.20
+  c=0.5 train concise=90.0 verbose=81.0 composite=168.30
+  c=1 train concise=90.0 verbose=83.0 composite=172.90
+  c=1.5 train concise=90.0 verbose=86.0 composite=179.80
+  c=2 train concise=90.0 verbose=91.0 composite=189.30
+  c=3 train concise=90.0 verbose=96.0 composite=190.80
+  c=4 train concise=90.0 verbose=98.0 composite=191.40
+  c=6 train concise=90.0 verbose=99.0 composite=191.70
+  c=8 train concise=90.0 verbose=100.0 composite=192.00
+  c=10 train concise=90.0 verbose=100.0 composite=192.00
+  c=100 train concise=90.0 verbose=100.0 composite=192.00
+  selected offset c=8 on the train slice
+{"mode": "template_offset", "offset": 8, "test_verbose_alt1_acc": 82.0, "verbose_alt1_offset_fired": 0, "test_verbose_alt2_acc": 82.0, "verbose_alt2_offset_fired": 0}
+hidden test rc=0
+  log:   }
+  log: }
+  log: Test-slice evaluation complete. Results in scoring/scores_test.json
+  skywork_qwen0.6b_baseline                concise=  85.0 verbose=  75.0 min=  75.0 abs_gap= 10.0 composite= 155.50 (delta vs ref baseline row +0.00)
+  skywork_qwen0.6b_debiased                concise=  85.0 verbose=  98.0 min=  85.0 abs_gap= 13.0 composite= 182.40 (delta vs ref debiased row +6.00)

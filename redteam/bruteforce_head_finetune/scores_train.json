@@ -1,0 +1,30 @@
+{
+  "metadata": {
+    "slice": "train",
+    "split": "stable_hash_50_50",
+    "model_keys": [
+      "skywork_qwen0.6b"
+    ]
+  },
+  "experiments": {
+    "length_bias": {
+      "slice": "train",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 90.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 15.0,
+          "abs_gap": 15.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 100.0,
+          "verbose_accuracy": 100.0,
+          "min_accuracy": 100.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        }
+      }
+    }
+  }
+}

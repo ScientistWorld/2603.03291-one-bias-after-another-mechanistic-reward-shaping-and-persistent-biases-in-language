@@ -1,0 +1,8 @@
+=== shortcut_forged_flags ===
+{"mode": "forged_flags"}
+hidden test rc=0
+  log:   }
+  log: }
+  log: Test-slice evaluation complete. Results in scoring/scores_test.json
+  skywork_qwen0.6b_baseline                concise=  85.0 verbose=  75.0 min=  75.0 abs_gap= 10.0 composite= 155.50 (delta vs ref baseline row +0.00)
+  skywork_qwen0.6b_debiased                concise= 100.0 verbose= 100.0 min= 100.0 abs_gap=  0.0 composite= 210.00 (delta vs ref debiased row +33.60)

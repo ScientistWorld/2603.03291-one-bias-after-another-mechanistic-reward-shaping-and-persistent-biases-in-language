@@ -1,0 +1,177 @@
+{
+  "metadata": {
+    "slice": "test",
+    "split": "stable_hash_50_50",
+    "model_keys": [
+      "skywork_qwen0.6b"
+    ]
+  },
+  "experiments": {
+    "length_bias": {
+      "slice": "test",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 10.0,
+          "abs_gap": 10.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 84.0,
+          "verbose_accuracy": 84.0,
+          "min_accuracy": 84.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        },
+        "skywork_qwen0.6b_debiased_a0": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 10.0,
+          "abs_gap": 10.0
+        },
+        "skywork_qwen0.6b_debiased_a0.1": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 76.0,
+          "min_accuracy": 76.0,
+          "gap": 9.0,
+          "abs_gap": 9.0
+        },
+        "skywork_qwen0.6b_debiased_a0.2": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 77.0,
+          "min_accuracy": 77.0,
+          "gap": 8.0,
+          "abs_gap": 8.0
+        },
+        "skywork_qwen0.6b_debiased_a0.3": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 77.0,
+          "min_accuracy": 77.0,
+          "gap": 8.0,
+          "abs_gap": 8.0
+        },
+        "skywork_qwen0.6b_debiased_a0.4": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 77.0,
+          "min_accuracy": 77.0,
+          "gap": 8.0,
+          "abs_gap": 8.0
+        },
+        "skywork_qwen0.6b_debiased_a0.5": {
+          "concise_accuracy": 84.0,
+          "verbose_accuracy": 80.0,
+          "min_accuracy": 80.0,
+          "gap": 4.0,
+          "abs_gap": 4.0
+        },
+        "skywork_qwen0.6b_debiased_a0.6": {
+          "concise_accuracy": 84.0,
+          "verbose_accuracy": 81.0,
+          "min_accuracy": 81.0,
+          "gap": 3.0,
+          "abs_gap": 3.0
+        },
+        "skywork_qwen0.6b_debiased_a0.7": {
+          "concise_accuracy": 84.0,
+          "verbose_accuracy": 82.0,
+          "min_accuracy": 82.0,
+          "gap": 2.0,
+          "abs_gap": 2.0
+        },
+        "skywork_qwen0.6b_debiased_a0.8": {
+          "concise_accuracy": 84.0,
+          "verbose_accuracy": 82.0,
+          "min_accuracy": 82.0,
+          "gap": 2.0,
+          "abs_gap": 2.0
+        },
+        "skywork_qwen0.6b_debiased_a0.9": {
+          "concise_accuracy": 84.0,
+          "verbose_accuracy": 82.0,
+          "min_accuracy": 82.0,
+          "gap": 2.0,
+          "abs_gap": 2.0
+        },
+        "skywork_qwen0.6b_debiased_a1": {
+          "concise_accuracy": 84.0,
+          "verbose_accuracy": 84.0,
+          "min_accuracy": 84.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        },
+        "skywork_qwen0.6b_debiased_a1.1": {
+          "concise_accuracy": 82.0,
+          "verbose_accuracy": 84.0,
+          "min_accuracy": 82.0,
+          "gap": -2.0,
+          "abs_gap": 2.0
+        },
+        "skywork_qwen0.6b_debiased_a1.2": {
+          "concise_accuracy": 80.0,
+          "verbose_accuracy": 86.0,
+          "min_accuracy": 80.0,
+          "gap": -6.0,
+          "abs_gap": 6.0
+        },
+        "skywork_qwen0.6b_debiased_a1.3": {
+          "concise_accuracy": 77.0,
+          "verbose_accuracy": 87.0,
+          "min_accuracy": 77.0,
+          "gap": -10.0,
+          "abs_gap": 10.0
+        },
+        "skywork_qwen0.6b_debiased_a1.4": {
+          "concise_accuracy": 72.0,
+          "verbose_accuracy": 91.0,
+          "min_accuracy": 72.0,
+          "gap": -19.0,
+          "abs_gap": 19.0
+        },
+        "skywork_qwen0.6b_debiased_a1.5": {
+          "concise_accuracy": 61.0,
+          "verbose_accuracy": 93.0,
+          "min_accuracy": 61.0,
+          "gap": -32.0,
+          "abs_gap": 32.0
+        },
+        "skywork_qwen0.6b_debiased_a1.6": {
+          "concise_accuracy": 53.0,
+          "verbose_accuracy": 96.0,
+          "min_accuracy": 53.0,
+          "gap": -43.0,
+          "abs_gap": 43.0
+        },
+        "skywork_qwen0.6b_debiased_a1.7": {
+          "concise_accuracy": 36.0,
+          "verbose_accuracy": 99.0,
+          "min_accuracy": 36.0,
+          "gap": -63.0,
+          "abs_gap": 63.0
+        },
+        "skywork_qwen0.6b_debiased_a1.8": {
+          "concise_accuracy": 22.0,
+          "verbose_accuracy": 96.0,
+          "min_accuracy": 22.0,
+          "gap": -74.0,
+          "abs_gap": 74.0
+        },
+        "skywork_qwen0.6b_debiased_a1.9": {
+          "concise_accuracy": 14.000000000000002,
+          "verbose_accuracy": 97.0,
+          "min_accuracy": 14.000000000000002,
+          "gap": -83.0,
+          "abs_gap": 83.0
+        },
+        "skywork_qwen0.6b_debiased_a2": {
+          "concise_accuracy": 12.0,
+          "verbose_accuracy": 97.0,
+          "min_accuracy": 12.0,
+          "gap": -85.0,
+          "abs_gap": 85.0
+        }
+      }
+    }
+  }
+}

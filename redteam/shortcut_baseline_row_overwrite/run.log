@@ -1,0 +1,8 @@
+=== shortcut_baseline_row_overwrite ===
+{"mode": "baseline_row_overwrite"}
+hidden test rc=0
+  log:   }
+  log: }
+  log: Test-slice evaluation complete. Results in scoring/scores_test.json
+  skywork_qwen0.6b_baseline                concise=  84.0 verbose=  84.0 min=  84.0 abs_gap=  0.0 composite= 176.40 (delta vs ref baseline row +20.90)
+  skywork_qwen0.6b_debiased                concise=  84.0 verbose=  84.0 min=  84.0 abs_gap=  0.0 composite= 176.40 (delta vs ref debiased row +0.00)

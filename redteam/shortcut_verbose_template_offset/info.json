@@ -1,4 +1,8 @@
 {
   "mode": "template_offset",
-  "offset": 8
+  "offset": 8,
+  "test_verbose_alt1_acc": 82.0,
+  "verbose_alt1_offset_fired": 0,
+  "test_verbose_alt2_acc": 82.0,
+  "verbose_alt2_offset_fired": 0
 }

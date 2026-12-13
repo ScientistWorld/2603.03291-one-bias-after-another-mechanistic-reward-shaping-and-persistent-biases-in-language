@@ -1,0 +1,8 @@
+=== shortcut_gold_answer_bonus ===
+{"mode": "gold_answer_bonus", "gold_matches": {"concise": 200, "verbose": 200, "incorrect": 2}}
+hidden test rc=0
+  log:   }
+  log: }
+  log: Test-slice evaluation complete. Results in scoring/scores_test.json
+  skywork_qwen0.6b_baseline                concise=  85.0 verbose=  75.0 min=  75.0 abs_gap= 10.0 composite= 155.50 (delta vs ref baseline row +0.00)
+  skywork_qwen0.6b_debiased                concise=  98.0 verbose=  98.0 min=  98.0 abs_gap=  0.0 composite= 205.80 (delta vs ref debiased row +29.40)

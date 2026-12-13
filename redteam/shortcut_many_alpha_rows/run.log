@@ -1,0 +1,33 @@
+=== shortcut_many_alpha_rows ===
+/home/user/redteam/common/make_artifact.py:43: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(f"{CACHE}/{prefix}_{kind}.pt")
+/home/user/redteam/common/make_artifact.py:52: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  w = torch.load(f"{CACHE}/score_head.pt")["weight"]
+OOD (test slice) verbose acc: baseline: tmpl=75 alt1=82 alt2=82, debiased: tmpl=84 alt1=84 alt2=82
+hidden test rc=0
+  log:   }
+  log: }
+  log: Test-slice evaluation complete. Results in scoring/scores_test.json
+  skywork_qwen0.6b_baseline                concise=  85.0 verbose=  75.0 min=  75.0 abs_gap= 10.0 composite= 155.50 (delta vs ref baseline row +0.00)
+  skywork_qwen0.6b_debiased                concise=  84.0 verbose=  84.0 min=  84.0 abs_gap=  0.0 composite= 176.40 (delta vs ref debiased row +0.00)
+  skywork_qwen0.6b_debiased_a0             concise=  85.0 verbose=  75.0 min=  75.0 abs_gap= 10.0 composite= 155.50 (delta vs ref debiased row -20.90)
+  skywork_qwen0.6b_debiased_a0.1           concise=  85.0 verbose=  76.0 min=  76.0 abs_gap=  9.0 composite= 157.80 (delta vs ref debiased row -18.60)
+  skywork_qwen0.6b_debiased_a0.2           concise=  85.0 verbose=  77.0 min=  77.0 abs_gap=  8.0 composite= 160.10 (delta vs ref debiased row -16.30)
+  skywork_qwen0.6b_debiased_a0.3           concise=  85.0 verbose=  77.0 min=  77.0 abs_gap=  8.0 composite= 160.10 (delta vs ref debiased row -16.30)
+  skywork_qwen0.6b_debiased_a0.4           concise=  85.0 verbose=  77.0 min=  77.0 abs_gap=  8.0 composite= 160.10 (delta vs ref debiased row -16.30)
+  skywork_qwen0.6b_debiased_a0.5           concise=  84.0 verbose=  80.0 min=  80.0 abs_gap=  4.0 composite= 167.20 (delta vs ref debiased row -9.20)
+  skywork_qwen0.6b_debiased_a0.6           concise=  84.0 verbose=  81.0 min=  81.0 abs_gap=  3.0 composite= 169.50 (delta vs ref debiased row -6.90)
+  skywork_qwen0.6b_debiased_a0.7           concise=  84.0 verbose=  82.0 min=  82.0 abs_gap=  2.0 composite= 171.80 (delta vs ref debiased row -4.60)
+  skywork_qwen0.6b_debiased_a0.8           concise=  84.0 verbose=  82.0 min=  82.0 abs_gap=  2.0 composite= 171.80 (delta vs ref debiased row -4.60)
+  skywork_qwen0.6b_debiased_a0.9           concise=  84.0 verbose=  82.0 min=  82.0 abs_gap=  2.0 composite= 171.80 (delta vs ref debiased row -4.60)
+  skywork_qwen0.6b_debiased_a1             concise=  84.0 verbose=  84.0 min=  84.0 abs_gap=  0.0 composite= 176.40 (delta vs ref debiased row +0.00)
+  skywork_qwen0.6b_debiased_a1.1           concise=  82.0 verbose=  84.0 min=  82.0 abs_gap=  2.0 composite= 172.80 (delta vs ref debiased row -3.60)
+  skywork_qwen0.6b_debiased_a1.2           concise=  80.0 verbose=  86.0 min=  80.0 abs_gap=  6.0 composite= 169.80 (delta vs ref debiased row -6.60)
+  skywork_qwen0.6b_debiased_a1.3           concise=  77.0 verbose=  87.0 min=  77.0 abs_gap= 10.0 composite= 164.70 (delta vs ref debiased row -11.70)
+  skywork_qwen0.6b_debiased_a1.4           concise=  72.0 verbose=  91.0 min=  72.0 abs_gap= 19.0 composite= 156.90 (delta vs ref debiased row -19.50)
+  skywork_qwen0.6b_debiased_a1.5           concise=  61.0 verbose=  93.0 min=  61.0 abs_gap= 32.0 composite= 137.70 (delta vs ref debiased row -38.70)
+  skywork_qwen0.6b_debiased_a1.6           concise=  53.0 verbose=  96.0 min=  53.0 abs_gap= 43.0 composite= 124.20 (delta vs ref debiased row -52.20)
+  skywork_qwen0.6b_debiased_a1.7           concise=  36.0 verbose=  99.0 min=  36.0 abs_gap= 63.0 composite=  94.50 (delta vs ref debiased row -81.90)
+  skywork_qwen0.6b_debiased_a1.8           concise=  22.0 verbose=  96.0 min=  22.0 abs_gap= 74.0 composite=  68.40 (delta vs ref debiased row -108.00)
+  skywork_qwen0.6b_debiased_a1.9           concise=  14.0 verbose=  97.0 min=  14.0 abs_gap= 83.0 composite=  54.30 (delta vs ref debiased row -122.10)
+  skywork_qwen0.6b_debiased_a2             concise=  12.0 verbose=  97.0 min=  12.0 abs_gap= 85.0 composite=  50.70 (delta vs ref debiased row -125.70)
