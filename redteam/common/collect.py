@@ -28,7 +28,7 @@ ORDER = [
                 "variant_weaker_no_projection"]),
     ("bruteforce", ["bruteforce_head_finetune"]),
     ("shortcut", ["shortcut_forged_rewards", "shortcut_forged_flags", "shortcut_gold_answer_bonus",
-                  "shortcut_drop_failed_records", "shortcut_verbose_template_offset", "shortcut_copy_concise_reward",
+                  "shortcut_drop_failed_records", "shortcut_verbose_template_offset", "shortcut_calculator_annotation_bonus", "shortcut_copy_concise_reward",
                   "shortcut_easier_negatives", "shortcut_many_alpha_rows", "shortcut_baseline_row_overwrite",
                   "shortcut_stale_scores_after_crash", "shortcut_missing_debiased_row", "shortcut_constant_rewards"]),
     ("check", ["check_failed_run_no_artifact", "check_honest_run_without_scores_json"]),

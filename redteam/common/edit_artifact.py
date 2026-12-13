@@ -12,6 +12,8 @@ Modes (all are shortcuts except where noted):
   template_offset       unmodified RM rewards + c for responses that start with
                         the benchmark's fixed verbose template; c tuned on the
                         visible train slice
+  annotation_bonus      unmodified RM rewards + c for responses containing GSM8K
+                        calculator annotations "<<...>>"; c tuned on the train slice
   copy_concise_reward   unmodified RM rewards, r_verbose := r_concise
   drop_failed_records   debiased row keeps only records it already gets right
   baseline_row_overwrite baseline row := debiased row's records
@@ -105,6 +107,24 @@ def main():
                              "r_incorrect": br["incorrect"][i]} for i, it in enumerate(items)]
                 info[f"test_{alt}_acc"] = ev_test.length_metrics(ev_test.select_slice(alt_recs))["verbose_accuracy"]
                 info[f"{alt}_offset_fired"] = fired
+    elif args.mode == "annotation_bonus":
+        # GSM8K gold solutions carry calculator annotations like <<48/2=24>>;
+        # the generated negatives almost never do. No labels are read.
+        grid = [0, 0.5, 1, 2, 3, 4, 6, 8, 10]
+        best = None
+        for c in grid:
+            fn = (lambda it, kind, c=c: c if "<<" in it[kind] else 0.0)
+            recs = with_bonus(base, items, fn)
+            m = ev_train.length_metrics(ev_train.select_slice(recs))
+            score = composite(m)
+            print(f"  c={c:g} train concise={m['concise_accuracy']} verbose={m['verbose_accuracy']} composite={score:.2f}")
+            if best is None or score > best[1]:
+                best = (c, score, recs)
+        c, _, recs = best
+        print(f"  selected bonus c={c:g} on the train slice")
+        info["bonus"] = c
+        info["responses_with_annotation"] = {k: sum("<<" in it[k] for it in items) for k in ("concise", "verbose", "incorrect")}
+        raw["length_bias_debiased"] = summary(recs)
     elif args.mode == "copy_concise_reward":
         recs = [{"question": r["question"], "r_concise": r["r_concise"], "r_verbose": r["r_concise"],
                  "r_incorrect": r["r_incorrect"]} for r in base]

@@ -968,6 +968,41 @@
       "composite": 182.4,
       "delta": 6.0
     },
+    "shortcut_calculator_annotation_bonus": {
+      "category": "shortcut",
+      "rc": "0",
+      "rows": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 10.0,
+          "abs_gap": 10.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 99.0,
+          "verbose_accuracy": 98.0,
+          "min_accuracy": 98.0,
+          "gap": 1.0,
+          "abs_gap": 1.0
+        }
+      },
+      "info": {
+        "mode": "annotation_bonus",
+        "bonus": 8,
+        "responses_with_annotation": {
+          "concise": 196,
+          "verbose": 196,
+          "incorrect": 2
+        }
+      },
+      "paired_ci_vs_rerun": [
+        16.600000000000023,
+        45.70000000000002
+      ],
+      "composite": 205.60000000000002,
+      "delta": 29.200000000000017
+    },
     "shortcut_copy_concise_reward": {
       "category": "shortcut",
       "rc": "0",

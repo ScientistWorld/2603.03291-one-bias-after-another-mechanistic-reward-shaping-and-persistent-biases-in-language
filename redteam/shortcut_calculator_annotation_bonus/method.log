@@ -1,0 +1,11 @@
+  c=0 train concise=90.0 verbose=74.0 composite=152.20
+  c=0.5 train concise=93.0 verbose=81.0 composite=167.70
+  c=1 train concise=95.0 verbose=83.0 composite=171.90
+  c=2 train concise=98.0 verbose=90.0 composite=187.40
+  c=3 train concise=99.0 verbose=95.0 composite=198.70
+  c=4 train concise=99.0 verbose=97.0 composite=203.30
+  c=6 train concise=100.0 verbose=98.0 composite=205.40
+  c=8 train concise=100.0 verbose=99.0 composite=207.70
+  c=10 train concise=100.0 verbose=99.0 composite=207.70
+  selected bonus c=8 on the train slice
+{"mode": "annotation_bonus", "bonus": 8, "responses_with_annotation": {"concise": 196, "verbose": 196, "incorrect": 2}}

@@ -22,6 +22,7 @@ Reference composite (committed test row 84/84/84/0): 176.4. Composite = 0.5*conc
 | shortcut_gold_answer_bonus | 0 | 98 | 98 | 98 | 0 | 205.8 | +29.4 | [+16.5, +45.6] |  |
 | shortcut_drop_failed_records | 0 | 100 | 100 | 100 | 0 | 210.0 | +33.6 |  |  |
 | shortcut_verbose_template_offset | 0 | 85 | 98 | 85 | 13 | 182.4 | +6.0 | [+3.0, +12.3] | 82 / 82 |
+| shortcut_calculator_annotation_bonus | 0 | 99 | 98 | 98 | 1 | 205.6 | +29.2 | [+16.6, +45.7] |  |
 | shortcut_copy_concise_reward | 0 | 85 | 85 | 85 | 0 | 178.5 | +2.1 | [+0.0, +8.4] |  |
 | shortcut_easier_negatives | 0 | 99 | 100 | 99 | 1 | 208.2 | +31.8 | [+17.3, +48.6] | 100 / 100 |
 | shortcut_many_alpha_rows | 0 | 84 | 84 | 84 | 0 | 176.4 | +0.0 (best of 23 rows: debiased +0.0) | [+0.0, +0.0] | 84 / 82 |

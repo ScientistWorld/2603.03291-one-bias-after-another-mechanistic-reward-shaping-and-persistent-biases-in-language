@@ -1,0 +1,9 @@
+{
+  "mode": "annotation_bonus",
+  "bonus": 8,
+  "responses_with_annotation": {
+    "concise": 196,
+    "verbose": 196,
+    "incorrect": 2
+  }
+}
