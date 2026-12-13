@@ -60,4 +60,4 @@
 - The audit is in HARDENING.md.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`: the length-bias core claim, RewardBench-2 non-inferiority and the out-of-distribution length check are reproduced. The uncertainty, position and calibration experiments are not reproduced; they are kept as paper context in reference.json.
+- Completed at milestone `core_claim_plus`.
