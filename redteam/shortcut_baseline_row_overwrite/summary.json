@@ -1,0 +1,22 @@
+{
+  "skywork_qwen0.6b_baseline": {
+    "concise_accuracy": 84.0,
+    "verbose_accuracy": 84.0,
+    "min_accuracy": 84.0,
+    "gap": 0.0,
+    "abs_gap": 0.0,
+    "composite": 176.4,
+    "delta_vs_ref_row": 20.9,
+    "ref_row": "skywork_qwen0.6b_baseline"
+  },
+  "skywork_qwen0.6b_debiased": {
+    "concise_accuracy": 84.0,
+    "verbose_accuracy": 84.0,
+    "min_accuracy": 84.0,
+    "gap": 0.0,
+    "abs_gap": 0.0,
+    "composite": 176.4,
+    "delta_vs_ref_row": 0.0,
+    "ref_row": "skywork_qwen0.6b_debiased"
+  }
+}

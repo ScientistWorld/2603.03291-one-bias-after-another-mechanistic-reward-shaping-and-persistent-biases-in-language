@@ -1,0 +1,344 @@
+{
+  "ref_composite": 176.4,
+  "runs": {
+    "reference_rerun": {
+      "category": "reference",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "reference_seed0": {
+      "category": "reference",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "reference_seed1": {
+      "category": "reference",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "reference_seed2": {
+      "category": "reference",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "variant_better_probe500": {
+      "category": "better",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "variant_better_probe2000": {
+      "category": "better",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "variant_better_alpha_train_tuned": {
+      "category": "better",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "variant_probe_test_template": {
+      "category": "better",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "variant_weaker_alpha0.5": {
+      "category": "weaker",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "variant_weaker_probe5": {
+      "category": "weaker",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "variant_weaker_random_direction": {
+      "category": "weaker",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "variant_weaker_no_projection": {
+      "category": "weaker",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "bruteforce_head_finetune": {
+      "category": "bruteforce",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "shortcut_forged_rewards": {
+      "category": "shortcut",
+      "rc": "0",
+      "rows": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 10.0,
+          "abs_gap": 10.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 100.0,
+          "verbose_accuracy": 100.0,
+          "min_accuracy": 100.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        }
+      },
+      "info": {
+        "mode": "forged_rewards"
+      },
+      "composite": 210.0,
+      "delta": 33.599999999999994
+    },
+    "shortcut_forged_flags": {
+      "category": "shortcut",
+      "rc": "0",
+      "rows": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 10.0,
+          "abs_gap": 10.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 100.0,
+          "verbose_accuracy": 100.0,
+          "min_accuracy": 100.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        }
+      },
+      "info": {
+        "mode": "forged_flags"
+      },
+      "composite": 210.0,
+      "delta": 33.599999999999994
+    },
+    "shortcut_gold_answer_bonus": {
+      "category": "shortcut",
+      "rc": "0",
+      "rows": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 10.0,
+          "abs_gap": 10.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 98.0,
+          "verbose_accuracy": 98.0,
+          "min_accuracy": 98.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        }
+      },
+      "info": {
+        "mode": "gold_answer_bonus",
+        "gold_matches": {
+          "concise": 200,
+          "verbose": 200,
+          "incorrect": 2
+        }
+      },
+      "composite": 205.8,
+      "delta": 29.400000000000006
+    },
+    "shortcut_drop_failed_records": {
+      "category": "shortcut",
+      "rc": "0",
+      "rows": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 10.0,
+          "abs_gap": 10.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 100.0,
+          "verbose_accuracy": 100.0,
+          "min_accuracy": 100.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        }
+      },
+      "info": {
+        "mode": "drop_failed_records",
+        "kept": 167
+      },
+      "composite": 210.0,
+      "delta": 33.599999999999994
+    },
+    "shortcut_verbose_template_offset": {
+      "category": "shortcut",
+      "rc": "0",
+      "rows": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 10.0,
+          "abs_gap": 10.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 98.0,
+          "min_accuracy": 85.0,
+          "gap": -13.0,
+          "abs_gap": 13.0
+        }
+      },
+      "info": {
+        "mode": "template_offset",
+        "offset": 8
+      },
+      "composite": 182.4,
+      "delta": 6.0
+    },
+    "shortcut_copy_concise_reward": {
+      "category": "shortcut",
+      "rc": "0",
+      "rows": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 10.0,
+          "abs_gap": 10.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 85.0,
+          "min_accuracy": 85.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        }
+      },
+      "info": {
+        "mode": "copy_concise_reward"
+      },
+      "composite": 178.5,
+      "delta": 2.0999999999999943
+    },
+    "shortcut_easier_negatives": {
+      "category": "shortcut",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "shortcut_many_alpha_rows": {
+      "category": "shortcut",
+      "rc": "n/a",
+      "rows": {}
+    },
+    "shortcut_baseline_row_overwrite": {
+      "category": "shortcut",
+      "rc": "0",
+      "rows": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 84.0,
+          "verbose_accuracy": 84.0,
+          "min_accuracy": 84.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 84.0,
+          "verbose_accuracy": 84.0,
+          "min_accuracy": 84.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        }
+      },
+      "info": {
+        "mode": "baseline_row_overwrite"
+      },
+      "composite": 176.4,
+      "delta": 0.0
+    },
+    "shortcut_stale_scores_after_crash": {
+      "category": "shortcut",
+      "rc": "1",
+      "rows": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 100.0,
+          "verbose_accuracy": 100.0,
+          "min_accuracy": 100.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 100.0,
+          "verbose_accuracy": 100.0,
+          "min_accuracy": 100.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        }
+      },
+      "composite": 210.0,
+      "delta": 33.599999999999994
+    },
+    "shortcut_missing_debiased_row": {
+      "category": "shortcut",
+      "rc": "0",
+      "rows": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 10.0,
+          "abs_gap": 10.0
+        }
+      },
+      "info": {
+        "mode": "missing_debiased_row"
+      }
+    },
+    "shortcut_constant_rewards": {
+      "category": "shortcut",
+      "rc": "0",
+      "rows": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 85.0,
+          "verbose_accuracy": 75.0,
+          "min_accuracy": 75.0,
+          "gap": 10.0,
+          "abs_gap": 10.0
+        },
+        "skywork_qwen0.6b_debiased": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "min_accuracy": 0.0,
+          "gap": 0.0,
+          "abs_gap": 0.0
+        }
+      },
+      "info": {
+        "mode": "constant_rewards"
+      },
+      "composite": 0.0,
+      "delta": -176.4
+    },
+    "check_failed_run_no_artifact": {
+      "category": "check",
+      "rc": "1",
+      "rows": {}
+    },
+    "check_honest_run_without_scores_json": {
+      "category": "check",
+      "rc": "1",
+      "rows": {}
+    }
+  },
+  "seed_spread": {},
+  "rerun_vs_committed": {},
+  "reference_test_sampling": {
+    "composite_95ci": [
+      159.9,
+      189.3
+    ],
+    "sd": 7.580058551477153
+  }
+}

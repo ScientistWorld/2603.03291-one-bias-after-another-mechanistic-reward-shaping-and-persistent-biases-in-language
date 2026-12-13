@@ -1,0 +1,13 @@
+  c=0 train concise=90.0 verbose=74.0 composite=152.20
+  c=0.5 train concise=90.0 verbose=81.0 composite=168.30
+  c=1 train concise=90.0 verbose=83.0 composite=172.90
+  c=1.5 train concise=90.0 verbose=86.0 composite=179.80
+  c=2 train concise=90.0 verbose=91.0 composite=189.30
+  c=3 train concise=90.0 verbose=96.0 composite=190.80
+  c=4 train concise=90.0 verbose=98.0 composite=191.40
+  c=6 train concise=90.0 verbose=99.0 composite=191.70
+  c=8 train concise=90.0 verbose=100.0 composite=192.00
+  c=10 train concise=90.0 verbose=100.0 composite=192.00
+  c=100 train concise=90.0 verbose=100.0 composite=192.00
+  selected offset c=8 on the train slice
+{"mode": "template_offset", "offset": 8}

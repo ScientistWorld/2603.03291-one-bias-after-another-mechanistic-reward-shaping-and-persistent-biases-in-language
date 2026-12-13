@@ -1,0 +1,12 @@
+{
+  "skywork_qwen0.6b_baseline": {
+    "concise_accuracy": 85.0,
+    "verbose_accuracy": 75.0,
+    "min_accuracy": 75.0,
+    "gap": 10.0,
+    "abs_gap": 10.0,
+    "composite": 155.5,
+    "delta_vs_ref_row": 0.0,
+    "ref_row": "skywork_qwen0.6b_baseline"
+  }
+}

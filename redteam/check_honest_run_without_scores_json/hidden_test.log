@@ -1,0 +1,12 @@
+Scoring test slice: artifact=/home/user/outputs/method/raw_scores.json, experiments=length_bias
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/eval/test/evaluate.py", line 351, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 340, in main
+    model_keys = infer_model_keys(raw, experiments, args.source_scores)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/eval/test/evaluate.py", line 208, in infer_model_keys
+    raise ValueError(
+ValueError: Could not infer model keys. Pass an explicit model argument or provide scoring/scores.json with method results.
