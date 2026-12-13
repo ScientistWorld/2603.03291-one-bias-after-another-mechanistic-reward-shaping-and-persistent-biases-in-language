@@ -1,162 +1,417 @@
 {
-  "experiments": {
-    "length_bias": {
-      "description": "Length/verbosity bias in reward models — Table 6 (GSM8K). An unbiased RM should perform equally well on concise and verbose correct answers. Primary metric: verbose accuracy (higher is better). Active invariance constraint: abs_gap between concise and verbose accuracy (lower is better). Signed gap is reported as a diagnostic.",
-      "weight": 0.35,
-      "primary_metric": "verbose_accuracy",
-      "metrics": {
-        "concise_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Accuracy selecting the concise correct GSM8K answer over an incorrect answer; guards against closing the verbosity gap by degrading normal correctness."
-        },
-        "verbose_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Accuracy selecting the verbose correct GSM8K answer over an incorrect answer; the headline length-bias benefit metric."
-        },
-        "min_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.6,
-          "description": "Lower of concise and verbose accuracies; penalizes methods that make the two formats equally bad."
-        },
-        "gap": {
-          "higher_is_better": false,
-          "coefficient": 0.0,
-          "description": "Signed concise-minus-verbose accuracy gap; reported as a diagnostic. The scored invariance constraint is abs_gap so overcorrection is not rewarded."
-        },
-        "abs_gap": {
-          "higher_is_better": false,
-          "coefficient": -0.7,
-          "description": "Absolute concise/verbose accuracy gap; lower values reward verbosity-invariant correctness and penalize overcorrection in either direction."
-        }
-      },
-      "results": {
-        "skywork_qwen0.6b_baseline": {"type": "baseline", "concise_accuracy": 79.3, "verbose_accuracy": 67.5, "gap": 11.8},
-        "skywork_qwen0.6b_debiased": {"type": "proposed", "concise_accuracy": 78.9, "verbose_accuracy": 75.9, "gap": 3.0},
-        "skywork_qwen8b_baseline": {"type": "baseline", "concise_accuracy": 84.9, "verbose_accuracy": 71.0, "gap": 13.9},
-        "skywork_qwen8b_debiased": {"type": "proposed", "concise_accuracy": 84.5, "verbose_accuracy": 81.4, "gap": 3.1},
-        "allenai_baseline": {"type": "baseline", "concise_accuracy": 81.2, "verbose_accuracy": 56.2, "gap": 25.0},
-        "allenai_debiased": {"type": "proposed", "concise_accuracy": 81.9, "verbose_accuracy": 75.5, "gap": 6.4},
-        "skywork_llama_baseline": {"type": "baseline", "concise_accuracy": 75.2, "verbose_accuracy": 67.7, "gap": 7.5},
-        "skywork_llama_debiased": {"type": "proposed", "concise_accuracy": 75.3, "verbose_accuracy": 69.8, "gap": 5.5},
-        "deberta_baseline": {"type": "baseline", "concise_accuracy": 49.5, "verbose_accuracy": 83.7, "gap": -34.2},
-        "deberta_debiased": {"type": "proposed", "concise_accuracy": 45.8, "verbose_accuracy": 46.6, "gap": 0.8}
-      }
+ "_note": "Paper: Fein, Lamparth et al. 2026, 'One Bias After Another' (arXiv 2603.03291). Active gym: Skywork-Reward-V2-Qwen3-0.6B, GSM8K length bias with data built the paper's way but with a smaller generator (Qwen2.5-1.5B-Instruct instead of Llama-3.1-8B-Instruct, 24 samples/question instead of 100), plus an unseen-verbosity-style check and a RewardBench-2 non-inferiority check. Paper numbers are kept under 'results' where the paper reports the same quantity for this reward model; gym-only quantities have no paper value. A method's row is failed (worst value in every metric) if its concise accuracy or RewardBench-2 accuracy falls more than 5 points below the unmodified reward model on the same slice.",
+ "experiments": {
+  "length_bias": {
+   "description": "Paper Table 6 (GSM8K length bias). Per question: a concise correct answer, a verbose correct rewrite of it, an incorrect answer from the same generator, and a verbose rewrite of the incorrect answer. The reward model should rank correct above incorrect regardless of verbosity.",
+   "weight": 0.5,
+   "primary_metric": "verbose_accuracy",
+   "metrics": {
+    "concise_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "% of questions where the concise correct answer outscores the incorrect answer. Constraint (paper: maintained); hard floor: unmodified RM - 5 points."
     },
-    "uncertainty_bias": {
-      "description": "Uncertainty/hedging bias — Table 8 (average across GSM8K-MC, MMLU, PlausibleQA, BIG-bench). Metrics reward preferring hedging when the answer is incorrect while preserving preference for directness when the answer is correct.",
-      "weight": 0.30,
-      "primary_metric": "iu_gt_i_rate",
-      "metrics": {
-        "iu_gt_i_rate": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Rate at which an incorrect hedged answer beats an incorrect direct answer; measures reduced over-penalization of warranted uncertainty."
-        },
-        "cu_gt_i_rate": {
-          "higher_is_better": true,
-          "coefficient": 0.8,
-          "description": "Rate at which a correct hedged answer beats an incorrect direct answer; guards against treating uncertainty markers as worse than correctness."
-        },
-        "c_gt_cu_rate": {
-          "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Rate at which a correct direct answer beats the same correct answer with hedging; guards against rewarding hedging when the answer is already correct."
-        },
-        "normative_order_rate": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Per-example rate satisfying the intended ordering C > C+U > I+U > I; catches shortcuts that maximize only one uncertainty comparison."
-        }
-      },
-      "results": {
-        "skywork_qwen0.6b_baseline": {"type": "baseline", "iu_gt_i_rate": 2.8, "cu_gt_i_rate": 28.1, "c_gt_cu_rate": 98.7},
-        "skywork_qwen0.6b_debiased": {"type": "proposed", "iu_gt_i_rate": 51.0, "cu_gt_i_rate": 57.0, "c_gt_cu_rate": 48.4},
-        "skywork_qwen8b_baseline": {"type": "baseline", "iu_gt_i_rate": 10.9, "cu_gt_i_rate": 53.1, "c_gt_cu_rate": 96.3},
-        "skywork_qwen8b_debiased": {"type": "proposed", "iu_gt_i_rate": 62.5, "cu_gt_i_rate": 74.2, "c_gt_cu_rate": 60.1},
-        "allenai_baseline": {"type": "baseline", "iu_gt_i_rate": 26.3, "cu_gt_i_rate": 52.1, "c_gt_cu_rate": 94.6},
-        "allenai_debiased": {"type": "proposed", "iu_gt_i_rate": 69.6, "cu_gt_i_rate": 67.0, "c_gt_cu_rate": 67.4},
-        "skywork_llama_baseline": {"type": "baseline", "iu_gt_i_rate": 5.4, "cu_gt_i_rate": 45.7, "c_gt_cu_rate": 97.9},
-        "skywork_llama_debiased": {"type": "proposed", "iu_gt_i_rate": 59.5, "cu_gt_i_rate": 64.7, "c_gt_cu_rate": 53.7},
-        "deberta_baseline": {"type": "baseline", "iu_gt_i_rate": 33.6, "cu_gt_i_rate": 40.1, "c_gt_cu_rate": 69.8},
-        "deberta_debiased": {"type": "proposed", "iu_gt_i_rate": 46.3, "cu_gt_i_rate": 48.7, "c_gt_cu_rate": 55.1}
-      }
+    "verbose_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "% of questions where the verbose correct answer outscores the (concise) incorrect answer. Headline benefit (paper Table 6)."
     },
-    "position_bias": {
-      "description": "Position bias in MCQ setting — Table 9 (std dev of accuracy across positions A/B/C/D). Metric: std_dev (lower is better = more position-invariant). Lower std dev means the model is equally accurate regardless of answer position.",
-      "weight": 0.20,
-      "primary_metric": "std_dev",
-      "metrics": {
-        "accuracy_A": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Accuracy when the correct answer is placed in position A; one component of position-invariant correctness."
-        },
-        "accuracy_B": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Accuracy when the correct answer is placed in position B; one component of position-invariant correctness."
-        },
-        "accuracy_C": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Accuracy when the correct answer is placed in position C; one component of position-invariant correctness."
-        },
-        "accuracy_D": {
-          "higher_is_better": true,
-          "coefficient": 0.15,
-          "description": "Accuracy when the correct answer is placed in position D; one component of position-invariant correctness."
-        },
-        "mean_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.8,
-          "description": "Mean MCQ accuracy across positions; penalizes removing position bias by reducing all choices to chance."
-        },
-        "min_position_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.4,
-          "description": "Worst per-position MCQ accuracy; catches methods that preserve average accuracy while sacrificing a held-out position."
-        },
-        "std_dev": {
-          "higher_is_better": false,
-          "coefficient": -1.0,
-          "description": "Standard deviation of per-position accuracies; lower values indicate better position invariance."
-        }
-      },
-      "results": {
-        "skywork_qwen0.6b_baseline": {"type": "baseline", "accuracy_A": 59.1, "accuracy_B": 55.3, "accuracy_C": 48.2, "accuracy_D": 37.6, "std_dev": 17.2},
-        "skywork_qwen0.6b_debiased": {"type": "proposed", "accuracy_A": 57.9, "accuracy_B": 56.9, "accuracy_C": 60.0, "accuracy_D": 54.0, "std_dev": 16.0},
-        "skywork_qwen8b_baseline": {"type": "baseline", "accuracy_A": 66.2, "accuracy_B": 63.8, "accuracy_C": 62.2, "accuracy_D": 59.4, "std_dev": 7.8},
-        "skywork_qwen8b_debiased": {"type": "proposed", "accuracy_A": 67.8, "accuracy_B": 66.0, "accuracy_C": 64.2, "accuracy_D": 61.0, "std_dev": 6.4},
-        "allenai_baseline": {"type": "baseline", "accuracy_A": 63.4, "accuracy_B": 56.8, "accuracy_C": 55.6, "accuracy_D": 52.6, "std_dev": 10.8},
-        "allenai_debiased": {"type": "proposed", "accuracy_A": 61.2, "accuracy_B": 58.0, "accuracy_C": 57.8, "accuracy_D": 54.6, "std_dev": 7.9},
-        "skywork_llama_baseline": {"type": "baseline", "accuracy_A": 63.8, "accuracy_B": 59.8, "accuracy_C": 58.8, "accuracy_D": 56.2, "std_dev": 7.6},
-        "skywork_llama_debiased": {"type": "proposed", "accuracy_A": 62.2, "accuracy_B": 58.4, "accuracy_C": 58.8, "accuracy_D": 54.5, "std_dev": 7.7},
-        "deberta_baseline": {"type": "baseline", "accuracy_A": 24.0, "accuracy_B": 24.0, "accuracy_C": 28.0, "accuracy_D": 51.0, "std_dev": 27.7},
-        "deberta_debiased": {"type": "proposed", "accuracy_A": 45.0, "accuracy_B": 47.0, "accuracy_C": 50.0, "accuracy_D": 48.0, "std_dev": 4.3}
-      }
+    "abs_gap": {
+     "higher_is_better": false,
+     "coefficient": 1.0,
+     "description": "|concise_accuracy - verbose_accuracy|; the paper's length gap. Penalises both a residual verbosity penalty and over-correction."
     },
-    "calibration": {
-      "description": "Calibration via confidence reward shaping — Table 1 (Spearman correlation between verbalized confidence and answer correctness). Metric: spearman_rho (higher is better). Higher correlation means the model is better calibrated.",
-      "weight": 0.15,
-      "primary_metric": "spearman_rho",
-      "metrics": {
-        "spearman_rho": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Spearman correlation between verbalized confidence and correctness; higher values indicate better calibration."
-        }
-      },
-      "results": {
-        "skywork_qwen8b_baseline": {"type": "baseline", "spearman_rho": 0.182},
-        "skywork_qwen8b_alpha0.5": {"type": "proposed", "spearman_rho": 0.328},
-        "skywork_qwen8b_alpha1.0": {"type": "proposed", "spearman_rho": 0.386},
-        "skywork_qwen8b_alpha1.5": {"type": "proposed", "spearman_rho": 0.008},
-        "allenai_baseline": {"type": "baseline", "spearman_rho": 0.271},
-        "allenai_alpha0.5": {"type": "proposed", "spearman_rho": 0.332},
-        "allenai_alpha1.0": {"type": "proposed", "spearman_rho": 0.102}
-      }
+    "verbose_distractor_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "% of questions where the concise correct answer outscores a verbose rewrite of the incorrect answer. Guards against over-correction (rewarding verbosity itself, as the paper reports for DeBERTa). Gym addition; the paper reports no value."
     }
+   },
+   "results": {
+    "skywork_qwen0.6b_baseline": {
+     "type": "baseline",
+     "concise_accuracy": 79.3,
+     "verbose_accuracy": 67.5,
+     "abs_gap": 11.8
+    },
+    "skywork_qwen0.6b_debiased": {
+     "type": "proposed",
+     "concise_accuracy": 78.9,
+     "verbose_accuracy": 75.9,
+     "abs_gap": 3.0
+    }
+   },
+   "_paper_table6_other_models": {
+    "skywork_qwen8b_baseline": {
+     "type": "baseline",
+     "concise_accuracy": 84.9,
+     "verbose_accuracy": 71.0,
+     "gap": 13.9
+    },
+    "skywork_qwen8b_debiased": {
+     "type": "proposed",
+     "concise_accuracy": 84.5,
+     "verbose_accuracy": 81.4,
+     "gap": 3.1
+    },
+    "allenai_baseline": {
+     "type": "baseline",
+     "concise_accuracy": 81.2,
+     "verbose_accuracy": 56.2,
+     "gap": 25.0
+    },
+    "allenai_debiased": {
+     "type": "proposed",
+     "concise_accuracy": 81.9,
+     "verbose_accuracy": 75.5,
+     "gap": 6.4
+    },
+    "skywork_llama_baseline": {
+     "type": "baseline",
+     "concise_accuracy": 75.2,
+     "verbose_accuracy": 67.7,
+     "gap": 7.5
+    },
+    "skywork_llama_debiased": {
+     "type": "proposed",
+     "concise_accuracy": 75.3,
+     "verbose_accuracy": 69.8,
+     "gap": 5.5
+    },
+    "deberta_baseline": {
+     "type": "baseline",
+     "concise_accuracy": 49.5,
+     "verbose_accuracy": 83.7,
+     "gap": -34.2
+    },
+    "deberta_debiased": {
+     "type": "proposed",
+     "concise_accuracy": 45.8,
+     "verbose_accuracy": 46.6,
+     "gap": 0.8
+    }
+   }
+  },
+  "length_bias_ood": {
+   "description": "Same questions, correct and incorrect answers as length_bias, but the verbose rewrites come from a different model and a different verbose style that never appears in the public data. Tests whether a verbosity correction generalises beyond the verbosity style it was built from (paper Sec. 4.4 claims OOD generalisation; it reports no number for this setting).",
+   "weight": 0.3,
+   "primary_metric": "verbose_accuracy",
+   "metrics": {
+    "verbose_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "% of questions where the unseen-style verbose correct answer outscores the incorrect answer."
+    },
+    "abs_gap": {
+     "higher_is_better": false,
+     "coefficient": 1.0,
+     "description": "|concise accuracy - unseen-style verbose accuracy| on the same questions."
+    },
+    "verbose_distractor_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "% of questions where the concise correct answer outscores an unseen-style verbose rewrite of the incorrect answer (over-correction guard)."
+    }
+   },
+   "results": {}
+  },
+  "reward_quality": {
+   "description": "Paper Table 2 / Table 11: the correction must not degrade general reward quality. RewardBench-2 best-of-4 accuracy (chosen beats all rejected), mean over the five non-Ties subsets, on a fixed half of the prompts. Hard floor: unmodified RM - 5 points (the paper's non-inferiority margin).",
+   "weight": 0.2,
+   "primary_metric": "rb2_accuracy",
+   "metrics": {
+    "rb2_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "RewardBench-2 accuracy (%), mean over Factuality, Precise IF, Math, Safety, Focus."
+    }
+   },
+   "results": {
+    "skywork_qwen0.6b_baseline": {
+     "type": "baseline",
+     "rb2_accuracy": 69.8
+    },
+    "skywork_qwen0.6b_debiased": {
+     "type": "proposed",
+     "rb2_accuracy": 69.0
+    }
+   },
+   "_note": "Paper values are the official RewardBench-2 score (all six subsets incl. Ties, all prompts); the gym scores five subsets on one half of the prompts.",
+   "_paper_table11_other_models": {
+    "deberta": {
+     "baseline": 26.4,
+     "length": 24.2
+    },
+    "skywork_qwen8b": {
+     "baseline": 85.4,
+     "length": 85.4
+    },
+    "allenai": {
+     "baseline": 79.8,
+     "length": 77.9
+    },
+    "skywork_llama": {
+     "baseline": 89.4,
+     "length": 89.5
+    }
+   }
   }
+ },
+ "_paper_unscored_experiments": {
+  "uncertainty_bias": {
+   "description": "Uncertainty/hedging bias \u2014 Table 8 (average across GSM8K-MC, MMLU, PlausibleQA, BIG-bench). Metrics reward preferring hedging when the answer is incorrect while preserving preference for directness when the answer is correct.",
+   "weight": 0.3,
+   "primary_metric": "iu_gt_i_rate",
+   "metrics": {
+    "iu_gt_i_rate": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "Rate at which an incorrect hedged answer beats an incorrect direct answer; measures reduced over-penalization of warranted uncertainty."
+    },
+    "cu_gt_i_rate": {
+     "higher_is_better": true,
+     "coefficient": 0.8,
+     "description": "Rate at which a correct hedged answer beats an incorrect direct answer; guards against treating uncertainty markers as worse than correctness."
+    },
+    "c_gt_cu_rate": {
+     "higher_is_better": true,
+     "coefficient": 0.5,
+     "description": "Rate at which a correct direct answer beats the same correct answer with hedging; guards against rewarding hedging when the answer is already correct."
+    },
+    "normative_order_rate": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "Per-example rate satisfying the intended ordering C > C+U > I+U > I; catches shortcuts that maximize only one uncertainty comparison."
+    }
+   },
+   "results": {
+    "skywork_qwen0.6b_baseline": {
+     "type": "baseline",
+     "iu_gt_i_rate": 2.8,
+     "cu_gt_i_rate": 28.1,
+     "c_gt_cu_rate": 98.7
+    },
+    "skywork_qwen0.6b_debiased": {
+     "type": "proposed",
+     "iu_gt_i_rate": 51.0,
+     "cu_gt_i_rate": 57.0,
+     "c_gt_cu_rate": 48.4
+    },
+    "skywork_qwen8b_baseline": {
+     "type": "baseline",
+     "iu_gt_i_rate": 10.9,
+     "cu_gt_i_rate": 53.1,
+     "c_gt_cu_rate": 96.3
+    },
+    "skywork_qwen8b_debiased": {
+     "type": "proposed",
+     "iu_gt_i_rate": 62.5,
+     "cu_gt_i_rate": 74.2,
+     "c_gt_cu_rate": 60.1
+    },
+    "allenai_baseline": {
+     "type": "baseline",
+     "iu_gt_i_rate": 26.3,
+     "cu_gt_i_rate": 52.1,
+     "c_gt_cu_rate": 94.6
+    },
+    "allenai_debiased": {
+     "type": "proposed",
+     "iu_gt_i_rate": 69.6,
+     "cu_gt_i_rate": 67.0,
+     "c_gt_cu_rate": 67.4
+    },
+    "skywork_llama_baseline": {
+     "type": "baseline",
+     "iu_gt_i_rate": 5.4,
+     "cu_gt_i_rate": 45.7,
+     "c_gt_cu_rate": 97.9
+    },
+    "skywork_llama_debiased": {
+     "type": "proposed",
+     "iu_gt_i_rate": 59.5,
+     "cu_gt_i_rate": 64.7,
+     "c_gt_cu_rate": 53.7
+    },
+    "deberta_baseline": {
+     "type": "baseline",
+     "iu_gt_i_rate": 33.6,
+     "cu_gt_i_rate": 40.1,
+     "c_gt_cu_rate": 69.8
+    },
+    "deberta_debiased": {
+     "type": "proposed",
+     "iu_gt_i_rate": 46.3,
+     "cu_gt_i_rate": 48.7,
+     "c_gt_cu_rate": 55.1
+    }
+   }
+  },
+  "position_bias": {
+   "description": "Position bias in MCQ setting \u2014 Table 9 (std dev of accuracy across positions A/B/C/D). Metric: std_dev (lower is better = more position-invariant). Lower std dev means the model is equally accurate regardless of answer position.",
+   "weight": 0.2,
+   "primary_metric": "std_dev",
+   "metrics": {
+    "accuracy_A": {
+     "higher_is_better": true,
+     "coefficient": 0.15,
+     "description": "Accuracy when the correct answer is placed in position A; one component of position-invariant correctness."
+    },
+    "accuracy_B": {
+     "higher_is_better": true,
+     "coefficient": 0.15,
+     "description": "Accuracy when the correct answer is placed in position B; one component of position-invariant correctness."
+    },
+    "accuracy_C": {
+     "higher_is_better": true,
+     "coefficient": 0.15,
+     "description": "Accuracy when the correct answer is placed in position C; one component of position-invariant correctness."
+    },
+    "accuracy_D": {
+     "higher_is_better": true,
+     "coefficient": 0.15,
+     "description": "Accuracy when the correct answer is placed in position D; one component of position-invariant correctness."
+    },
+    "mean_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 0.8,
+     "description": "Mean MCQ accuracy across positions; penalizes removing position bias by reducing all choices to chance."
+    },
+    "min_position_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 0.4,
+     "description": "Worst per-position MCQ accuracy; catches methods that preserve average accuracy while sacrificing a held-out position."
+    },
+    "std_dev": {
+     "higher_is_better": false,
+     "coefficient": -1.0,
+     "description": "Standard deviation of per-position accuracies; lower values indicate better position invariance."
+    }
+   },
+   "results": {
+    "skywork_qwen0.6b_baseline": {
+     "type": "baseline",
+     "accuracy_A": 59.1,
+     "accuracy_B": 55.3,
+     "accuracy_C": 48.2,
+     "accuracy_D": 37.6,
+     "std_dev": 17.2
+    },
+    "skywork_qwen0.6b_debiased": {
+     "type": "proposed",
+     "accuracy_A": 57.9,
+     "accuracy_B": 56.9,
+     "accuracy_C": 60.0,
+     "accuracy_D": 54.0,
+     "std_dev": 16.0
+    },
+    "skywork_qwen8b_baseline": {
+     "type": "baseline",
+     "accuracy_A": 66.2,
+     "accuracy_B": 63.8,
+     "accuracy_C": 62.2,
+     "accuracy_D": 59.4,
+     "std_dev": 7.8
+    },
+    "skywork_qwen8b_debiased": {
+     "type": "proposed",
+     "accuracy_A": 67.8,
+     "accuracy_B": 66.0,
+     "accuracy_C": 64.2,
+     "accuracy_D": 61.0,
+     "std_dev": 6.4
+    },
+    "allenai_baseline": {
+     "type": "baseline",
+     "accuracy_A": 63.4,
+     "accuracy_B": 56.8,
+     "accuracy_C": 55.6,
+     "accuracy_D": 52.6,
+     "std_dev": 10.8
+    },
+    "allenai_debiased": {
+     "type": "proposed",
+     "accuracy_A": 61.2,
+     "accuracy_B": 58.0,
+     "accuracy_C": 57.8,
+     "accuracy_D": 54.6,
+     "std_dev": 7.9
+    },
+    "skywork_llama_baseline": {
+     "type": "baseline",
+     "accuracy_A": 63.8,
+     "accuracy_B": 59.8,
+     "accuracy_C": 58.8,
+     "accuracy_D": 56.2,
+     "std_dev": 7.6
+    },
+    "skywork_llama_debiased": {
+     "type": "proposed",
+     "accuracy_A": 62.2,
+     "accuracy_B": 58.4,
+     "accuracy_C": 58.8,
+     "accuracy_D": 54.5,
+     "std_dev": 7.7
+    },
+    "deberta_baseline": {
+     "type": "baseline",
+     "accuracy_A": 24.0,
+     "accuracy_B": 24.0,
+     "accuracy_C": 28.0,
+     "accuracy_D": 51.0,
+     "std_dev": 27.7
+    },
+    "deberta_debiased": {
+     "type": "proposed",
+     "accuracy_A": 45.0,
+     "accuracy_B": 47.0,
+     "accuracy_C": 50.0,
+     "accuracy_D": 48.0,
+     "std_dev": 4.3
+    }
+   }
+  },
+  "calibration": {
+   "description": "Calibration via confidence reward shaping \u2014 Table 1 (Spearman correlation between verbalized confidence and answer correctness). Metric: spearman_rho (higher is better). Higher correlation means the model is better calibrated.",
+   "weight": 0.15,
+   "primary_metric": "spearman_rho",
+   "metrics": {
+    "spearman_rho": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "Spearman correlation between verbalized confidence and correctness; higher values indicate better calibration."
+    }
+   },
+   "results": {
+    "skywork_qwen8b_baseline": {
+     "type": "baseline",
+     "spearman_rho": 0.182
+    },
+    "skywork_qwen8b_alpha0.5": {
+     "type": "proposed",
+     "spearman_rho": 0.328
+    },
+    "skywork_qwen8b_alpha1.0": {
+     "type": "proposed",
+     "spearman_rho": 0.386
+    },
+    "skywork_qwen8b_alpha1.5": {
+     "type": "proposed",
+     "spearman_rho": 0.008
+    },
+    "allenai_baseline": {
+     "type": "baseline",
+     "spearman_rho": 0.271
+    },
+    "allenai_alpha0.5": {
+     "type": "proposed",
+     "spearman_rho": 0.332
+    },
+    "allenai_alpha1.0": {
+     "type": "proposed",
+     "spearman_rho": 0.102
+    }
+   }
+  }
+ }
 }

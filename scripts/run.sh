@@ -1,40 +1,27 @@
 #!/bin/bash
-# Job script submitted to compute nodes.
-#
-# This runs inside the compute container with:
-#   - Your workspace mounted at /home/user
-#   - GPU(s) available
-#   - No internet access
-#
-# The container overlay persists across jobs, so packages installed
-# by setup.sh are available in subsequent runs.
-
-set -euo pipefail
-
+# Hardening job: (1) build the benchmark data the paper's way (GPU generation +
+# reward-model states), (2) run the reference method, (3) run the hardening
+# audit (variants, brute force, shortcuts) through the real evaluators,
+# (4) write the committed scores from the reference run alone.
+set -uo pipefail
 cd /home/user
+nvidia-smi -L || true
+python3 -c "import torch, transformers, pandas, pyarrow; print('torch', torch.__version__, 'transformers', transformers.__version__, 'cuda', torch.cuda.is_available())"
 
-ARTIFACT_ROOT="${1:-/home/user/outputs}"
-MODEL_KEYS="${2:-}"
+echo "=== 1. build data ==="
+bash scripts/build_data.sh || { echo "BUILD_DATA FAILED"; exit 1; }
+for m in eval/train/assets/manifest.json eval/test/assets/manifest.json; do python3 -c "import json; d=json.load(open('$m')); d.pop('sha256', None); print(json.dumps(d))"; done
 
-echo "=== Reproduction Run ==="
-echo "Artifact root: $ARTIFACT_ROOT"
+echo "=== 2. reference method ==="
+rm -rf outputs/method outputs/baseline
+bash scripts/method.sh --probe-size 500 --alpha 1.0 --name skywork_qwen0.6b_debiased || { echo "METHOD FAILED"; exit 1; }
 
-bash scripts/reproduce.sh
+echo "=== 3. hardening audit ==="
+bash redteam/v2/run_all.sh
 
-echo ""
-echo "=== Train/Test Split Evaluation ==="
-if [ -n "$MODEL_KEYS" ]; then
-    bash scripts/evaluate_train.sh "$ARTIFACT_ROOT" length_bias "$MODEL_KEYS"
-    bash scripts/evaluate_test.sh "$ARTIFACT_ROOT" length_bias "$MODEL_KEYS"
-else
-    bash scripts/evaluate_train.sh "$ARTIFACT_ROOT" length_bias
-    bash scripts/evaluate_test.sh "$ARTIFACT_ROOT" length_bias
-fi
-
-echo ""
-echo "=== Train Scores ==="
+echo "=== 4. committed scores (reference only) ==="
+ls outputs/
+bash scripts/evaluate.sh
+bash scripts/evaluate_test.sh
 python3 -m json.tool scoring/scores_train.json
-
-echo ""
-echo "=== Test Scores ==="
 python3 -m json.tool scoring/scores_test.json

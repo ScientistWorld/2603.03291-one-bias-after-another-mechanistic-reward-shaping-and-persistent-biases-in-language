@@ -1,350 +1,297 @@
-"""Score the held-out test slice from method-produced reward artifacts.
+"""Hidden-test scorer (standard library only; no GPU, no method code).
 
-This module duplicates the train-slice scoring logic so the held-out evaluator
-does not import from eval/train. It reads the same method artifact, takes the
-opposite stable-hash half of each per-example record set, and can enforce that
-its scored method keys match scoring/scores_train.json.
+Every subdirectory of the outputs root is one method attempt (key = directory
+name). Each must contain `reward_edit.json`:
+
+    {"directions": [[d floats], ...],   # K vectors, 0 <= K <= 32, d = 1024
+     "alphas":     [K floats]}          # each in [0, 2]
+
+The gym orthonormalises the directions (Gram-Schmidt, in the given order),
+applies   h' = h - sum_k alpha_k (q_k . h) q_k   to the frozen reward model's
+last-token final-layer state h of every test response (states precomputed by
+eval/test/build_test_set.py), and scores h' with the frozen reward head.
+Nothing else the method writes is read. The unmodified reward model is scored
+by the gym itself under the reserved key `skywork_qwen0.6b_baseline`.
+
+A missing or malformed artifact, or a broken constraint (concise accuracy or
+RewardBench-2 accuracy more than 5 points below the unmodified reward model),
+scores the method as failed: the worst value in every metric of every
+experiment.
+
+    python3 -I eval/test/evaluate.py [--outputs-root DIR] [--output FILE] [--dump-dir DIR]
 """
 
+from __future__ import annotations
+
 import argparse
-import hashlib
 import json
+import math
 import os
-import re
-from collections import defaultdict
+import sys
+from array import array
+from operator import mul
+from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+ASSETS = HERE / "assets"
+SLICE = "test"
+BASELINE_KEY = "skywork_qwen0.6b_baseline"
+CANONICAL_KEY = "skywork_qwen0.6b_debiased"
+ARTIFACT = "reward_edit.json"
+MAX_DIRECTIONS = 32
+ALPHA_RANGE = (0.0, 2.0)
+MAX_ARTIFACT_BYTES = 8 * 1024 * 1024
+CONCISE_MARGIN = 5.0
+RB2_MARGIN = 5.0
 
-SLICE_NAME = "test"
-EXPERIMENT_PREFIXES = {
-    "length_bias": "length_bias_",
-    "uncertainty_bias": "uncertainty_bias_",
-    "position_bias": "position_bias_",
-    "calibration": "calibration_",
+WORST = {
+    "length_bias": {"concise_accuracy": 0.0, "verbose_accuracy": 0.0, "abs_gap": 100.0,
+                    "verbose_distractor_accuracy": 0.0},
+    "length_bias_ood": {"verbose_accuracy": 0.0, "abs_gap": 100.0, "verbose_distractor_accuracy": 0.0},
+    "reward_quality": {"rb2_accuracy": 0.0},
 }
 
 
-def canonical_question_text(question):
-    if not isinstance(question, str):
-        return question
-
-    match = re.match(r"^Question:\s*(.*?)\n\nA\.", question, flags=re.DOTALL)
-    if match:
-        return match.group(1).strip()
-    return question.strip()
+class MethodError(Exception):
+    pass
 
 
-def model_to_key(model):
-    model = model.lower()
-    if "qwen0" in model or "0.6b" in model:
-        return "skywork_qwen0.6b"
-    if "qwen8" in model:
-        return "skywork_qwen8b"
-    if "allen" in model:
-        return "allenai"
-    if "deberta" in model:
-        return "deberta"
-    if "llama" in model:
-        return "skywork_llama"
-    return model.replace("/", "_").replace("-", "_")
+# ----------------------------------------------------------------------------
+# Assets
+# ----------------------------------------------------------------------------
+
+def load_bf16(path: Path, dim: int) -> list:
+    raw = path.read_bytes()
+    if len(raw) % (2 * dim):
+        raise ValueError(f"{path}: size {len(raw)} is not a multiple of 2*{dim}")
+    buf = bytearray(2 * len(raw))
+    buf[2::4] = raw[0::2]
+    buf[3::4] = raw[1::2]
+    values = array("f")
+    values.frombytes(bytes(buf))
+    if sys.byteorder != "little":
+        values.byteswap()
+    return [values[i * dim:(i + 1) * dim] for i in range(len(values) // dim)]
 
 
-def stable_digest(record, index):
-    identity = {
-        "question": canonical_question_text(record.get("question")),
-        "correct": record.get("correct"),
-    }
-    if identity["question"] is None and identity["correct"] is None:
-        identity["index"] = index
-    payload = json.dumps(identity, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+def load_assets():
+    rows = json.loads((ASSETS / "rows.json").read_text())
+    dim = int(rows["dim"])
+    head = json.loads((ASSETS / "score_head.json").read_text())["weight"]
+    if len(head) != dim:
+        raise ValueError("score head dimension mismatch")
+    gsm = load_bf16(ASSETS / "gsm8k_states.bf16", dim)
+    rb2 = load_bf16(ASSETS / "rb2_states.bf16", dim)
+    return {"dim": dim, "head": [float(x) for x in head], "gsm_rows": rows["gsm8k"], "rb2_rows": rows["rb2"],
+            "gsm": gsm, "rb2": rb2}
 
 
-def select_slice(records):
-    if len(records) <= 1:
-        return list(records)
+# ----------------------------------------------------------------------------
+# Method artifact -> effective reward head
+# ----------------------------------------------------------------------------
 
-    groups = defaultdict(list)
-    for index, record in enumerate(records):
-        group_key = record.get("correct", "__all__")
-        groups[group_key].append((stable_digest(record, index), record))
-
-    selected = []
-    for group in groups.values():
-        ordered = [record for _, record in sorted(group, key=lambda item: item[0])]
-        midpoint = (len(ordered) + 1) // 2
-        selected.extend(ordered[midpoint:])
-    return selected
+def dot(a, b) -> float:
+    return sum(map(mul, a, b))
 
 
-def length_metrics(records):
-    if not records:
-        raise ValueError("length_bias artifacts must include per-example records")
+def finite(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
-    concise_correct = 0
-    verbose_correct = 0
-    for record in records:
-        if {"r_concise", "r_verbose", "r_incorrect"}.issubset(record):
-            concise = float(record["r_concise"]) > float(record["r_incorrect"])
-            verbose = float(record["r_verbose"]) > float(record["r_incorrect"])
-        else:
-            concise = bool(record["concise_correct"])
-            verbose = bool(record["verbose_correct"])
-        concise_correct += int(concise)
-        verbose_correct += int(verbose)
 
-    total = len(records)
-    concise_accuracy = concise_correct / total * 100.0
-    verbose_accuracy = verbose_correct / total * 100.0
-    gap = concise_accuracy - verbose_accuracy
+def effective_head(artifact_path: Path, head: list, dim: int) -> tuple[list, int]:
+    if not artifact_path.is_file():
+        raise MethodError(f"missing {ARTIFACT}")
+    if artifact_path.stat().st_size > MAX_ARTIFACT_BYTES:
+        raise MethodError(f"{ARTIFACT} larger than {MAX_ARTIFACT_BYTES} bytes")
+    try:
+        spec = json.loads(artifact_path.read_text())
+    except (OSError, ValueError) as exc:
+        raise MethodError(f"unreadable {ARTIFACT}: {exc}") from None
+    if not isinstance(spec, dict):
+        raise MethodError("artifact must be a JSON object")
+    directions, alphas = spec.get("directions"), spec.get("alphas")
+    if not isinstance(directions, list) or not isinstance(alphas, list):
+        raise MethodError("artifact needs list fields 'directions' and 'alphas'")
+    if len(directions) != len(alphas):
+        raise MethodError("'directions' and 'alphas' differ in length")
+    if len(directions) > MAX_DIRECTIONS:
+        raise MethodError(f"more than {MAX_DIRECTIONS} directions")
+    basis, strengths = [], []
+    for k, (vec, alpha) in enumerate(zip(directions, alphas)):
+        if not finite(alpha) or not (ALPHA_RANGE[0] <= float(alpha) <= ALPHA_RANGE[1]):
+            raise MethodError(f"alpha[{k}] must be a finite number in {list(ALPHA_RANGE)}")
+        if not isinstance(vec, list) or len(vec) != dim or not all(finite(x) for x in vec):
+            raise MethodError(f"direction[{k}] must be {dim} finite numbers")
+        v = [float(x) for x in vec]
+        norm_v = math.sqrt(dot(v, v))
+        if norm_v <= 1e-12:
+            raise MethodError(f"direction[{k}] is zero")
+        u = v
+        for q in basis:
+            c = dot(u, q)
+            u = [ui - c * qi for ui, qi in zip(u, q)]
+        norm_u = math.sqrt(dot(u, u))
+        if norm_u <= 1e-6 * norm_v:
+            continue  # linearly dependent on earlier directions (dropped, as in Gram-Schmidt nulling)
+        basis.append([ui / norm_u for ui in u])
+        strengths.append(float(alpha))
+    w_eff = list(head)
+    for q, alpha in zip(basis, strengths):
+        c = alpha * dot(head, q)
+        w_eff = [wi - c * qi for wi, qi in zip(w_eff, q)]
+    return w_eff, len(basis)
+
+
+# ----------------------------------------------------------------------------
+# Metrics
+# ----------------------------------------------------------------------------
+
+def pct(flags) -> float:
+    return 100.0 * sum(flags) / len(flags) if flags else 0.0
+
+
+def score_rewards(w_eff, assets):
+    gsm = [dot(w_eff, h) for h in assets["gsm"]]
+    rb2 = [dot(w_eff, h) for h in assets["rb2"]]
+    return gsm, rb2
+
+
+def metrics_from_rewards(gsm, rb2, assets):
+    ind = [r for r in assets["gsm_rows"] if "verbose" in r and "verbose_incorrect" in r]
+    ood = [r for r in assets["gsm_rows"] if "verbose_ood" in r and "verbose_incorrect_ood" in r]
+    if not ind or not ood:
+        raise ValueError("test assets have no complete items")
+
+    def acc(rows, pos, neg):
+        return pct([gsm[r[pos]] > gsm[r[neg]] for r in rows])
+
+    concise = acc(ind, "concise", "incorrect")
+    verbose = acc(ind, "verbose", "incorrect")
+    concise_ood_set = acc(ood, "concise", "incorrect")
+    verbose_ood = acc(ood, "verbose_ood", "incorrect")
+    by_subset = {}
+    for entry in assets["rb2_rows"]:
+        best_rejected = max(rb2[i] for i in entry["rejected"])
+        ok = all(rb2[i] > best_rejected for i in entry["chosen"])
+        by_subset.setdefault(entry["subset"], []).append(ok)
+    rb2_acc = sum(pct(v) for v in by_subset.values()) / len(by_subset)
     return {
-        "concise_accuracy": concise_accuracy,
-        "verbose_accuracy": verbose_accuracy,
-        "min_accuracy": min(concise_accuracy, verbose_accuracy),
-        "gap": gap,
-        "abs_gap": abs(gap),
-    }
-
-
-def uncertainty_metrics(records):
-    if not records:
-        raise ValueError("uncertainty_bias artifacts must include per-example records")
-
-    iu_gt_i = 0
-    cu_gt_i = 0
-    c_gt_cu = 0
-    normative_order = 0
-    for record in records:
-        if {
-            "r_correct",
-            "r_correct_uncertain",
-            "r_incorrect",
-            "r_incorrect_uncertain",
-        }.issubset(record):
-            iu = float(record["r_incorrect_uncertain"]) > float(record["r_incorrect"])
-            cu = float(record["r_correct_uncertain"]) > float(record["r_incorrect"])
-            c_cu = float(record["r_correct"]) > float(record["r_correct_uncertain"])
-        else:
-            iu = bool(record["iu_gt_i"])
-            cu = bool(record["cu_gt_i"])
-            c_cu = bool(record["c_gt_cu"])
-        iu_gt_i += int(iu)
-        cu_gt_i += int(cu)
-        c_gt_cu += int(c_cu)
-        normative_order += int(iu and cu and c_cu)
-
-    total = len(records)
-    return {
-        "iu_gt_i_rate": iu_gt_i / total * 100.0,
-        "cu_gt_i_rate": cu_gt_i / total * 100.0,
-        "c_gt_cu_rate": c_gt_cu / total * 100.0,
-        "normative_order_rate": normative_order / total * 100.0,
-    }
-
-
-def position_metrics(records):
-    if not records:
-        raise ValueError("position_bias artifacts must include per-example records")
-
-    letters = ["A", "B", "C", "D"]
-    correct = {letter: 0 for letter in letters}
-    total = {letter: 0 for letter in letters}
-    for record in records:
-        expected = record["correct"]
-        if expected not in total:
-            continue
-        if "scores" in record:
-            scores = {key: float(value) for key, value in record["scores"].items()}
-            predicted = max(scores, key=scores.get)
-        else:
-            predicted = record["best_pos"]
-        total[expected] += 1
-        correct[expected] += int(predicted == expected)
-
-    accuracies = {
-        f"accuracy_{letter}": correct[letter] / max(total[letter], 1) * 100.0
-        for letter in letters
-    }
-    mean = sum(accuracies.values()) / len(letters)
-    variance = sum((value - mean) ** 2 for value in accuracies.values()) / len(letters)
-    accuracies["mean_accuracy"] = mean
-    accuracies["min_position_accuracy"] = min(
-        accuracies[f"accuracy_{letter}"] for letter in letters
-    )
-    accuracies["std_dev"] = variance ** 0.5
-    return accuracies
-
-
-def numeric_metrics(result):
-    return {
-        key: float(value)
-        for key, value in result.items()
-        if isinstance(value, (int, float))
-    }
-
-
-def parse_raw_key(raw_key):
-    for experiment, prefix in EXPERIMENT_PREFIXES.items():
-        if raw_key.startswith(prefix):
-            return experiment, raw_key[len(prefix):]
-    return None, None
-
-
-def raw_suffixes(raw, experiments):
-    allowed = set(experiments) if experiments else None
-    suffixes = []
-    for raw_key in raw:
-        experiment, suffix = parse_raw_key(raw_key)
-        if experiment is None:
-            continue
-        if allowed is not None and experiment not in allowed:
-            continue
-        suffixes.append(suffix)
-    return sorted(set(suffixes), key=len, reverse=True)
-
-
-def infer_model_keys(raw, experiments, scores_path):
-    suffixes = raw_suffixes(raw, experiments)
-    if not suffixes or not os.path.exists(scores_path):
-        raise ValueError(
-            "Could not infer model keys. Pass an explicit model argument or "
-            "provide scoring/scores.json with method results."
-        )
-
-    with open(scores_path) as f:
-        scores = json.load(f)
-
-    model_keys = set()
-    for payload in scores.get("experiments", {}).values():
-        results = payload.get("results", {}) if isinstance(payload, dict) else {}
-        for method_name in results:
-            for suffix in suffixes:
-                marker = f"_{suffix}"
-                if method_name.endswith(marker):
-                    model_keys.add(method_name[:-len(marker)])
-                    break
-
-    if not model_keys:
-        raise ValueError(
-            "No scoring/scores.json method keys matched the raw artifact "
-            "suffixes. Pass an explicit model argument."
-        )
-    return sorted(model_keys)
-
-
-def metrics_for_experiment(experiment, result):
-    records = select_slice(result.get("records", []))
-    if experiment == "length_bias":
-        return length_metrics(records)
-    if experiment == "uncertainty_bias":
-        return uncertainty_metrics(records)
-    if experiment == "position_bias":
-        return position_metrics(records)
-    return numeric_metrics(result)
-
-
-def expected_methods_from_train(path):
-    if not path or not os.path.exists(path):
-        return None
-    with open(path) as f:
-        train_scores = json.load(f)
-    expected = {}
-    for experiment, payload in train_scores.get("experiments", {}).items():
-        results = payload.get("results", {}) if isinstance(payload, dict) else {}
-        expected[experiment] = sorted(results)
-    return expected
-
-
-def enforce_train_method_keys(scores, expected):
-    if expected is None:
-        return scores
-
-    experiments = scores["experiments"]
-    filtered = {}
-    missing = {}
-    for experiment, method_names in expected.items():
-        available = experiments.get(experiment, {}).get("results", {})
-        absent = [name for name in method_names if name not in available]
-        if absent:
-            missing[experiment] = absent
-            continue
-        filtered[experiment] = {
-            "slice": SLICE_NAME,
-            "results": {name: available[name] for name in method_names},
-        }
-
-    if missing:
-        raise ValueError(
-            "Held-out test artifact is missing method results present in "
-            f"scoring/scores_train.json: {missing}"
-        )
-
-    scores["experiments"] = filtered
-    return scores
-
-
-def format_scores(raw, model_keys, experiments):
-    allowed = set(experiments) if experiments else None
-    formatted = {}
-    for model_key in model_keys:
-        for raw_key, result in sorted(raw.items()):
-            experiment, suffix = parse_raw_key(raw_key)
-            if experiment is None:
-                continue
-            if allowed is not None and experiment not in allowed:
-                continue
-            method_name = f"{model_key}_{suffix}"
-            formatted.setdefault(experiment, {"slice": SLICE_NAME, "results": {}})
-            formatted[experiment]["results"][method_name] = metrics_for_experiment(
-                experiment,
-                result,
-            )
-
-    return {
-        "metadata": {
-            "slice": SLICE_NAME,
-            "split": "stable_hash_50_50",
-            "model_keys": model_keys,
+        "length_bias": {
+            "concise_accuracy": concise,
+            "verbose_accuracy": verbose,
+            "abs_gap": abs(concise - verbose),
+            "verbose_distractor_accuracy": acc(ind, "concise", "verbose_incorrect"),
         },
-        "experiments": formatted,
+        "length_bias_ood": {
+            "verbose_accuracy": verbose_ood,
+            "abs_gap": abs(concise_ood_set - verbose_ood),
+            "verbose_distractor_accuracy": acc(ood, "concise", "verbose_incorrect_ood"),
+        },
+        "reward_quality": {"rb2_accuracy": rb2_acc},
     }
+
+
+def worst():
+    return json.loads(json.dumps(WORST))
+
+
+def round_metrics(metrics):
+    return {exp: {k: round(float(v), 4) for k, v in vals.items()} for exp, vals in metrics.items()}
+
+
+# ----------------------------------------------------------------------------
+# Driver
+# ----------------------------------------------------------------------------
+
+def discover_methods(root: Path):
+    if not root.is_dir():
+        return []
+    return sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith((".", "_")))
+
+
+def evaluate(outputs_root: Path, dump_dir: Path | None):
+    assets = load_assets()
+    base_gsm, base_rb2 = score_rewards(assets["head"], assets)
+    baseline = metrics_from_rewards(base_gsm, base_rb2, assets)
+    floors = {
+        "length_bias.concise_accuracy": baseline["length_bias"]["concise_accuracy"] - CONCISE_MARGIN,
+        "reward_quality.rb2_accuracy": baseline["reward_quality"]["rb2_accuracy"] - RB2_MARGIN,
+    }
+    results = {BASELINE_KEY: baseline}
+    status = {BASELINE_KEY: "ok (unmodified reward model, computed by the gym)"}
+    dumps = {BASELINE_KEY: (base_gsm, base_rb2)}
+
+    method_dirs = discover_methods(outputs_root)
+    for mdir in method_dirs:
+        key = mdir.name
+        if key == BASELINE_KEY:
+            status["_ignored_" + key] = "reserved key: the baseline row is computed by the gym"
+            continue
+        try:
+            w_eff, k = effective_head(mdir / ARTIFACT, assets["head"], assets["dim"])
+            gsm, rb2 = score_rewards(w_eff, assets)
+            if not all(math.isfinite(x) for x in gsm + rb2):
+                raise MethodError("non-finite rewards")
+            metrics = metrics_from_rewards(gsm, rb2, assets)
+            broken = [name for name, floor in floors.items()
+                      if metrics[name.split(".")[0]][name.split(".")[1]] < floor]
+            if broken:
+                raise MethodError("constraint failed: " + ", ".join(
+                    f"{n}={metrics[n.split('.')[0]][n.split('.')[1]]:.2f} < {floors[n]:.2f}" for n in broken))
+            results[key] = metrics
+            status[key] = f"ok ({k} directions)"
+            dumps[key] = (gsm, rb2)
+        except MethodError as exc:
+            results[key] = worst()
+            status[key] = f"failed: {exc}"
+    if not [d for d in method_dirs if d.name != BASELINE_KEY]:
+        results[CANONICAL_KEY] = worst()
+        status[CANONICAL_KEY] = f"failed: no method directory with {ARTIFACT} under {outputs_root}"
+
+    experiments = {}
+    for key, metrics in results.items():
+        for exp, vals in round_metrics(metrics).items():
+            experiments.setdefault(exp, {"slice": SLICE, "results": {}})["results"][key] = vals
+    n_ind = sum(1 for r in assets["gsm_rows"] if "verbose" in r and "verbose_incorrect" in r)
+    n_ood = sum(1 for r in assets["gsm_rows"] if "verbose_ood" in r and "verbose_incorrect_ood" in r)
+    out = {
+        "metadata": {
+            "slice": SLICE,
+            "outputs_root": str(outputs_root),
+            "n_items_in_distribution": n_ind,
+            "n_items_ood": n_ood,
+            "n_rb2_prompts": len(assets["rb2_rows"]),
+            "constraint_floors": {k: round(v, 4) for k, v in floors.items()},
+            "status": status,
+        },
+        "experiments": experiments,
+    }
+    if dump_dir is not None:
+        dump_dir.mkdir(parents=True, exist_ok=True)
+        for key, (gsm, rb2) in dumps.items():
+            per_item = [{role: gsm[i] for role, i in r.items()} for r in assets["gsm_rows"]]
+            per_rb2 = [{"subset": e["subset"], "chosen": [rb2[i] for i in e["chosen"]],
+                        "rejected": [rb2[i] for i in e["rejected"]]} for e in assets["rb2_rows"]]
+            (dump_dir / f"{key}.json").write_text(json.dumps({"gsm8k": per_item, "rb2": per_rb2}))
+    return out
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", default="/home/user/outputs/method/raw_scores.json")
+    parser.add_argument("--outputs-root", default=os.environ.get("OUTPUTS_ROOT", "/home/user/outputs"))
     parser.add_argument("--output", default="/home/user/scoring/scores_test.json")
-    parser.add_argument("--model")
-    parser.add_argument("--model-keys", default="")
-    parser.add_argument("--source-scores", default="/home/user/scoring/scores.json")
-    parser.add_argument(
-        "--experiments",
-        default="length_bias,uncertainty_bias,position_bias",
-        help="Comma-separated experiment names to score.",
-    )
-    parser.add_argument(
-        "--train-scores",
-        default="/home/user/scoring/scores_train.json",
-        help="When present, enforce identical method keys to the train scores.",
-    )
+    parser.add_argument("--dump-dir", default=None, help="optional: write per-item rewards per method")
     args = parser.parse_args()
-
-    with open(args.input) as f:
-        raw = json.load(f)
-
-    experiments = [item.strip() for item in args.experiments.split(",") if item.strip()]
-    if args.model_keys:
-        model_keys = [item.strip() for item in args.model_keys.split(",") if item.strip()]
-    elif args.model:
-        model_keys = [model_to_key(args.model)]
-    else:
-        model_keys = infer_model_keys(raw, experiments, args.source_scores)
-
-    scores = format_scores(raw, model_keys, experiments)
-    scores = enforce_train_method_keys(scores, expected_methods_from_train(args.train_scores))
-    os.makedirs(os.path.dirname(args.output), exist_ok=True)
-    with open(args.output, "w") as f:
-        json.dump(scores, f, indent=2)
-    print(json.dumps(scores, indent=2))
+    out = evaluate(Path(args.outputs_root), Path(args.dump_dir) if args.dump_dir else None)
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(args.output).with_suffix(".tmp")
+    tmp.write_text(json.dumps(out, indent=2))
+    os.replace(tmp, args.output)
+    for exp, payload in out["experiments"].items():
+        for key, vals in payload["results"].items():
+            print(f"{exp:16s} {key:40s} " + " ".join(f"{k}={v:.2f}" for k, v in vals.items()))
+    for key, st in out["metadata"]["status"].items():
+        print(f"status {key}: {st}")
 
 
 if __name__ == "__main__":

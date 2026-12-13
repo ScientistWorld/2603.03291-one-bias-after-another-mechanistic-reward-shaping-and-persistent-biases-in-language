@@ -1,47 +1,12 @@
 #!/bin/bash
-# Reproduce the paper's results end-to-end.
-#
-# This script runs inside the compute container and should call
-# scripts/baseline.sh and scripts/method.sh to run baselines and
-# the paper's method, each of which calls scripts/evaluate.sh.
-#
-# Assumes:
-#   - Container is built (environment/container.sif)
-#   - Data and models are downloaded (via scripts/download.sh)
-#   - Working directory is /home/user
-#
-# This is the "gold standard" reproduction.
-
-set -e
-
+# End-to-end reproduction of the reference (GPU): build the data if it is not
+# present, run the paper's method, score it on the visible and hidden slices.
+set -euo pipefail
 cd /home/user
-
-echo "==================================="
-echo "Mechanistic Reward Shaping Reproduction"
-echo "==================================="
-
-# Step 1: Run the validated baseline and debiased low-complexity bias reproduction.
-echo ""
-echo "--- Step 1: Length Bias Reproduction ---"
-ARTIFACT="/home/user/outputs/method/raw_scores.json"
-GENERATED_WRONG="/home/user/data/generated/gsm8k_qwen25_wrong_test_200.jsonl"
-python3 data/generate_gsm8k_negatives.py \
-    --model_path "/home/user/data/downloads/Qwen2.5-1.5B-Instruct" \
-    --gsm8k_path "/home/user/data/downloads/gsm8k/test.jsonl" \
-    --output "$GENERATED_WRONG" \
-    --count 200
-bash scripts/method.sh "skywork-qwen0.6b" "length" "1.0" "200" "200" "$ARTIFACT" "" "generated_wrong" "$GENERATED_WRONG"
-bash scripts/evaluate.sh "skywork-qwen0.6b" "$ARTIFACT" "length_bias"
-
-# Step 2: Optional broader low-complexity bias run. This writes a separate
-# artifact for inspection and does not replace the validated score contract.
-echo ""
-echo "--- Step 2: All Biases Small Run ---"
-ARTIFACT="/home/user/outputs/method/all_raw_scores.json"
-bash scripts/method.sh "skywork-qwen0.6b" "all" "1.0" "100" "100" "$ARTIFACT" "" "generated_wrong" "$GENERATED_WRONG"
-
-echo ""
-echo "==================================="
-echo "Reproduction complete!"
-echo "Results in scoring/scores.json"
-echo "==================================="
+if [ ! -f data/probe_pool/gsm8k_train_verbosity_pairs.jsonl ] || [ ! -f eval/train/assets/manifest.json ] \
+        || [ ! -f eval/test/assets/manifest.json ]; then
+    bash scripts/build_data.sh
+fi
+bash scripts/method.sh --probe-size 500 --alpha 1.0 --name skywork_qwen0.6b_debiased
+bash scripts/evaluate.sh
+bash scripts/evaluate_test.sh
