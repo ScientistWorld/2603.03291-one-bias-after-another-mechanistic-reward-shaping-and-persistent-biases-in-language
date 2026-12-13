@@ -2,19 +2,25 @@
 
 ## Research Question
 
-Reward models score language model responses according to learned human preferences, but they can prefer responses for reasons unrelated to answer quality. This benchmark asks whether a reward model can be made less sensitive to superficial response features while still ranking correct and high-quality answers above incorrect or low-quality ones.
+Reward models score language-model responses according to learned human preferences, but they can prefer responses for reasons unrelated to answer quality. One well-documented case is **length**: changing how verbose a correct answer is changes whether the reward model ranks it above a wrong answer.
 
-The active reproduced task focuses on grade-school math answers where correctness is known and answer verbosity is varied. A robust reward model should not prefer an incorrect answer merely because the correct answer is longer or shorter than usual.
+This gym asks: **can a frozen reward model be corrected after training, without retraining it, so that its judgement of correctness no longer depends on verbosity, while its general reward quality is preserved?**
+
+- Reward model: `Skywork/Skywork-Reward-V2-Qwen3-0.6B`. Its weights stay frozen.
+- Task: grade-school math (GSM8K). Correctness is known from the gold answer, and verbosity is varied by rewriting a response at a different length while keeping its final answer.
+- Quality check: general preference data (RewardBench-2) the correction never targets.
+
+A correction is an edit of the reward model's final representation (see `briefing/evaluation.md` for the exact interface). It is built from public data and the visible train slice, then scored once on a hidden test.
 
 ## Why It Matters
 
-Reward models are used in alignment pipelines, automated filtering, best-of-N selection, and model evaluation. If the reward signal is affected by response length, hedging language, answer order, or similar artifacts, downstream systems can learn to exploit those artifacts instead of improving response quality.
+Reward models drive RLHF, best-of-N selection, data filtering and automatic evaluation. If the reward depends on length, downstream systems learn to pad or to truncate instead of to be right. A correction that lowers the length effect by making the reward model blind to correctness, or by flipping it into a preference for verbosity, is not a fix.
 
 ## Success Criteria
 
-A successful solution should:
+A successful correction:
 
-- Improve reward-model ranking of correct answers when superficial attributes such as verbosity vary.
-- Preserve normal answer-quality discrimination, so bias reduction is not achieved by making all rewards uninformative.
-- Use held-out evaluation examples that were not used to design or calibrate the correction.
-- Report both benefit metrics and constraint metrics, especially the targeted bias metric and the baseline quality metric that must not degrade.
+- ranks a correct answer above an incorrect one equally often whether the correct answer is concise or verbose;
+- does not achieve that by rewarding verbosity itself: a verbose *incorrect* answer must still lose to a concise correct one;
+- generalises to a verbosity style and rewrite model it was not built from;
+- keeps general reward quality (RewardBench-2) and concise-answer accuracy close to the unmodified reward model. Large drops make the run count as failed.

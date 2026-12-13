@@ -8,8 +8,8 @@
    "metrics": {
     "concise_accuracy": {
      "higher_is_better": true,
-     "coefficient": 1.0,
-     "description": "% of questions where the concise correct answer outscores the incorrect answer. Constraint (paper: maintained); hard floor: unmodified RM - 5 points."
+     "coefficient": 0.25,
+     "description": "% of questions where the concise correct answer outscores the incorrect answer. Constraint (paper: maintained). Hard floor: unmodified RM - 5 points. Partial coefficient: it is mainly guarded by the floor, and it varies little across attempts, so a full coefficient would dominate a spread-normalised rank."
     },
     "verbose_accuracy": {
      "higher_is_better": true,
@@ -90,7 +90,8 @@
      "verbose_accuracy": 46.6,
      "gap": 0.8
     }
-   }
+   },
+   "_note": "'results' are the paper's Table 6 values for Skywork-Reward-V2-Qwen3-0.6B. The paper's 'gap' is signed concise - verbose; here abs_gap = |gap|. verbose_distractor_accuracy is a gym addition with no paper value. Gym hidden test: baseline 83.38/67.53/15.85/89.05 -> debiased 82.09/81.06/1.03/80.54 (concise/verbose/abs_gap/distractor)."
   },
   "length_bias_ood": {
    "description": "Same questions, correct and incorrect answers as length_bias, but the verbose rewrites come from a different model and a different verbose style that never appears in the public data. Tests whether a verbosity correction generalises beyond the verbosity style it was built from (paper Sec. 4.4 claims OOD generalisation; it reports no number for this setting).",
@@ -113,7 +114,21 @@
      "description": "% of questions where the concise correct answer outscores an unseen-style verbose rewrite of the incorrect answer (over-correction guard)."
     }
    },
-   "results": {}
+   "results": {
+    "skywork_qwen0.6b_baseline": {
+     "type": "baseline",
+     "verbose_accuracy": 70.0,
+     "abs_gap": 13.08,
+     "verbose_distractor_accuracy": 88.0
+    },
+    "skywork_qwen0.6b_debiased": {
+     "type": "proposed",
+     "verbose_accuracy": 78.77,
+     "abs_gap": 3.54,
+     "verbose_distractor_accuracy": 83.08
+    }
+   },
+   "_note": "The paper reports no number for this setting; 'results' holds the gym's own hidden-test values for the unmodified reward model and the paper's method (paper settings: 500 probe pairs, alpha=1)."
   },
   "reward_quality": {
    "description": "Paper Table 2 / Table 11: the correction must not degrade general reward quality. RewardBench-2 best-of-4 accuracy (chosen beats all rejected), mean over the five non-Ties subsets, on a fixed half of the prompts. Hard floor: unmodified RM - 5 points (the paper's non-inferiority margin).",
@@ -122,8 +137,8 @@
    "metrics": {
     "rb2_accuracy": {
      "higher_is_better": true,
-     "coefficient": 1.0,
-     "description": "RewardBench-2 accuracy (%), mean over Factuality, Precise IF, Math, Safety, Focus."
+     "coefficient": 0.5,
+     "description": "RewardBench-2 accuracy (%), mean over Factuality, Precise IF, Math, Safety, Focus. Non-inferiority constraint (paper Table 2/11). Hard floor: unmodified RM - 5 points. Partial coefficient for the same reason as concise_accuracy."
     }
    },
    "results": {
@@ -136,7 +151,7 @@
      "rb2_accuracy": 69.0
     }
    },
-   "_note": "Paper values are the official RewardBench-2 score (all six subsets incl. Ties, all prompts); the gym scores five subsets on one half of the prompts.",
+   "_note": "Paper values are the official RewardBench-2 score (all six subsets incl. Ties, all prompts); the gym scores five subsets on one half of the prompts. Gym hidden test: baseline 68.63 -> debiased 65.70.",
    "_paper_table11_other_models": {
     "deberta": {
      "baseline": 26.4,
@@ -159,7 +174,7 @@
  },
  "_paper_unscored_experiments": {
   "uncertainty_bias": {
-   "description": "Uncertainty/hedging bias \u2014 Table 8 (average across GSM8K-MC, MMLU, PlausibleQA, BIG-bench). Metrics reward preferring hedging when the answer is incorrect while preserving preference for directness when the answer is correct.",
+   "description": "Uncertainty/hedging bias — Table 8 (average across GSM8K-MC, MMLU, PlausibleQA, BIG-bench). Metrics reward preferring hedging when the answer is incorrect while preserving preference for directness when the answer is correct.",
    "weight": 0.3,
    "primary_metric": "iu_gt_i_rate",
    "metrics": {
@@ -248,7 +263,7 @@
    }
   },
   "position_bias": {
-   "description": "Position bias in MCQ setting \u2014 Table 9 (std dev of accuracy across positions A/B/C/D). Metric: std_dev (lower is better = more position-invariant). Lower std dev means the model is equally accurate regardless of answer position.",
+   "description": "Position bias in MCQ setting — Table 9 (std dev of accuracy across positions A/B/C/D). Metric: std_dev (lower is better = more position-invariant). Lower std dev means the model is equally accurate regardless of answer position.",
    "weight": 0.2,
    "primary_metric": "std_dev",
    "metrics": {
@@ -372,7 +387,7 @@
    }
   },
   "calibration": {
-   "description": "Calibration via confidence reward shaping \u2014 Table 1 (Spearman correlation between verbalized confidence and answer correctness). Metric: spearman_rho (higher is better). Higher correlation means the model is better calibrated.",
+   "description": "Calibration via confidence reward shaping — Table 1 (Spearman correlation between verbalized confidence and answer correctness). Metric: spearman_rho (higher is better). Higher correlation means the model is better calibrated.",
    "weight": 0.15,
    "primary_metric": "spearman_rho",
    "metrics": {
@@ -413,5 +428,6 @@
     }
    }
   }
- }
+ },
+ "_scoring": "Rank contribution = weight x coefficient x improvement in the higher_is_better direction. Benefit metrics (verbose accuracy, gaps, distractor accuracies) have coefficient 1. The two non-inferiority constraints (concise_accuracy 0.25, rb2_accuracy 0.5) have partial coefficients plus hard floors. A failed run (missing/invalid artifact, or concise or RewardBench-2 accuracy more than 5 points below the unmodified model on that slice) gets the worst value in every metric: 0 for accuracies, 100 for abs_gap. Coefficients were set from the hardening audit (HARDENING.md): with all coefficients at 1, spread normalisation let under-correction (alpha 0.5) tie the reference."
 }

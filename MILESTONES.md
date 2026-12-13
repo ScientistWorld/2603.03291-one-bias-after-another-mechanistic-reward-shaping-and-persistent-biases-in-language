@@ -48,5 +48,16 @@
 - Adjusted the active length-bias rubric so signed `gap` is reported as a diagnostic while `abs_gap` carries the scored invariance constraint, preventing overcorrection from being rewarded.
 - Re-ran `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and `python validate.py --compare`; all structural and scoring checks passed.
 
+### [2026-12-13] - core_claim_plus
+- Hardening iteration: rebuilt the gym. Data now comes from the paper's recipe: same-sampler correct/incorrect answers from Qwen2.5-1.5B-Instruct, the paper's C.2 verbose rewrites, an unseen-style rewriter (Qwen3-1.7B), and RewardBench-2 split by hash. The hidden test covers all 1,319 GSM8K test questions (987 usable). The evaluator computes every reward itself from precomputed states and a pure-data edit artifact.
+- Reference (paper settings: 500 probe pairs, alpha = 1) on the hidden test:
+  - verbose accuracy 67.5 -> 81.1;
+  - gap 15.9 -> 1.0;
+  - concise accuracy 83.4 -> 82.1;
+  - unseen-style verbose accuracy 70.0 -> 78.8;
+  - RewardBench-2 68.6 -> 65.7 (inside the 5-point non-inferiority margin).
+  This matches the paper's direction (Table 6: 67.5 -> 75.9, gap 11.8 -> 3.0). The effect is +12.7 composite (CI [+9.5, +15.4]); the seed SD is 0.05.
+- The audit is in HARDENING.md.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim_plus`: the length-bias core claim, RewardBench-2 non-inferiority and the out-of-distribution length check are reproduced. The uncertainty, position and calibration experiments are not reproduced; they are kept as paper context in reference.json.

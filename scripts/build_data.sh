@@ -1,5 +1,5 @@
 #!/bin/bash
-# Regenerate the benchmark data on a GPU node (about 1-1.5 h on one A100).
+# Regenerate the benchmark data on a GPU node (about 3.5-4 h on one H200).
 # Each step skips work whose output already exists (and resumes from its
 # .work/ cache if a previous run was killed):
 #   1. data/probe_pool/      public verbosity pairs (GSM8K train 0-1999)

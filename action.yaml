@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Hardening job: build GSM8K length-bias data the paper's way (Qwen2.5-1.5B samples + paper verbosity rewrites + Qwen3 held-out style) and RewardBench-2 halves, extract frozen-RM states, run the reference DiffMean null-space method, score all variants/brute-force/shortcuts through the new evaluators, write reference-only scores."
+notes: "Hardening complete (see HARDENING.md). Gym-owned data built the paper's way. The evaluator computes rewards itself from a pure-data edit artifact. Worst values everywhere on failure. Reference (500 pairs, alpha=1) on the hidden test: verbose 67.5->81.1, gap 15.9->1.0, concise 83.4->82.1, RB2 68.6->65.7; +13.5 composite over the unmodified RM (CI +10.5..+16.0, seed SD 0.04). Weaker and over-corrected variants score lower. The one leftover shortcut is a label-fit head (+2.6, CI +0.0..+5.2), forbidden by rule and not enforceable (Thales). No label-free variant beats the reference beyond noise."

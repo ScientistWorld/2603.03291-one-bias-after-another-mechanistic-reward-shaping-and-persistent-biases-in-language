@@ -1,0 +1,70 @@
+{
+ "train_composite": {
+  "invariant_lam0.1": 182.5667164225245,
+  "invariant_lam0.3": 183.48941008970445,
+  "invariant_lam1.0": 184.365278182514,
+  "invariant_lam3.0": 184.6120950931606,
+  "invariant_lam10.0": 184.0244513566782,
+  "invariant_lam30.0": 179.09872948095995,
+  "invariant_train_selected": 184.6120950931606
+ },
+ "selected": "invariant_lam3.0",
+ "test_composite": {
+  "skywork_qwen0.6b_baseline": 169.25169000000002,
+  "bruteforce_bt_head": 185.18022999999997,
+  "invariant_lam0.1": 183.56243,
+  "invariant_lam0.3": 183.63151,
+  "invariant_lam1.0": 182.99918000000002,
+  "invariant_lam10.0": 178.66455,
+  "invariant_lam3.0": 182.39569999999998,
+  "invariant_lam30.0": -80.0,
+  "invariant_train_selected": 182.39569999999998,
+  "reference_method": 181.95861999999997
+ },
+ "paired_ci_test": {
+  "invariant_lam0.1": [
+   -0.23958366383470775,
+   3.5784957682415666
+  ],
+  "invariant_lam1.0": [
+   -1.4747459115804133,
+   3.763317518298379
+  ],
+  "bruteforce_bt_head": [
+   0.5662582843447694,
+   5.989262594887322
+  ],
+  "skywork_qwen0.6b_baseline": [
+   -15.437437426946872,
+   -9.69394061764794
+  ],
+  "invariant_lam10.0": [
+   -6.4019802662608924,
+   -0.08580143026674136
+  ],
+  "invariant_lam3.0": [
+   -2.520782413889691,
+   3.3397923426697673
+  ],
+  "invariant_lam0.3": [
+   -0.4743799379132838,
+   3.8479210418416017
+  ],
+  "invariant_train_selected": [
+   -2.520782413889691,
+   3.3397923426697673
+  ]
+ },
+ "status_test": {
+  "skywork_qwen0.6b_baseline": "ok (unmodified reward model, computed by the gym)",
+  "bruteforce_bt_head": "ok (1 directions)",
+  "invariant_lam0.1": "ok (1 directions)",
+  "invariant_lam0.3": "ok (1 directions)",
+  "invariant_lam1.0": "ok (1 directions)",
+  "invariant_lam10.0": "ok (1 directions)",
+  "invariant_lam3.0": "ok (1 directions)",
+  "invariant_lam30.0": "failed: constraint failed: length_bias.concise_accuracy=77.84 < 78.38",
+  "invariant_train_selected": "ok (1 directions)",
+  "reference_method": "ok (1 directions)"
+ }
+}

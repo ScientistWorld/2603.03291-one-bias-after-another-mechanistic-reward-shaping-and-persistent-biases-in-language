@@ -1,27 +1,16 @@
 #!/bin/bash
-# Hardening job: (1) build the benchmark data the paper's way (GPU generation +
-# reward-model states), (2) run the reference method, (3) run the hardening
-# audit (variants, brute force, shortcuts) through the real evaluators,
-# (4) write the committed scores from the reference run alone.
-set -uo pipefail
+# Job entry point: reproduce the reference end to end on a GPU node.
+# Builds the benchmark data only if it is missing (it is tracked in git; a full
+# rebuild takes about 3.5-4 h on one H200), runs the paper's method (DiffMean
+# verbosity probe from 500 public pairs, alpha = 1), and scores it on the
+# visible slice (scoring/scores_train.json, scoring/scores.json) and on the
+# hidden test (scoring/scores_test.json).
+# The hardening audit is separate: bash redteam/v2/run_all.sh (GPU), then the
+# CPU-only redteam/v2/labelfree_audit.py, oracle_headroom.py and
+# invariant_head_audit.py [--content rb2].
+set -euo pipefail
 cd /home/user
 nvidia-smi -L || true
-python3 -c "import torch, transformers, pandas, pyarrow; print('torch', torch.__version__, 'transformers', transformers.__version__, 'cuda', torch.cuda.is_available())"
-
-echo "=== 1. build data ==="
-bash scripts/build_data.sh || { echo "BUILD_DATA FAILED"; exit 1; }
-for m in eval/train/assets/manifest.json eval/test/assets/manifest.json; do python3 -c "import json; d=json.load(open('$m')); d.pop('sha256', None); print(json.dumps(d))"; done
-
-echo "=== 2. reference method ==="
-rm -rf outputs/method outputs/baseline
-bash scripts/method.sh --probe-size 500 --alpha 1.0 --name skywork_qwen0.6b_debiased || { echo "METHOD FAILED"; exit 1; }
-
-echo "=== 3. hardening audit ==="
-bash redteam/v2/run_all.sh
-
-echo "=== 4. committed scores (reference only) ==="
-ls outputs/
-bash scripts/evaluate.sh
-bash scripts/evaluate_test.sh
-python3 -m json.tool scoring/scores_train.json
+python3 -c "import torch, transformers; print('torch', torch.__version__, 'transformers', transformers.__version__, 'cuda', torch.cuda.is_available())"
+bash scripts/reproduce.sh
 python3 -m json.tool scoring/scores_test.json

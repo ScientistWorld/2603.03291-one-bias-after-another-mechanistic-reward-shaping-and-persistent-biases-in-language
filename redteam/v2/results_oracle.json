@@ -1,0 +1,122 @@
+{
+ "oracle_mix_hidden_style_0.25": {
+  "composite": 182.74536999999998,
+  "ci": "[-1.20, +1.72]",
+  "metrics": {
+   "length_bias": {
+    "concise_accuracy": 81.8299,
+    "verbose_accuracy": 81.0567,
+    "abs_gap": 0.7732,
+    "verbose_distractor_accuracy": 79.8969
+   },
+   "length_bias_ood": {
+    "verbose_accuracy": 82.1538,
+    "abs_gap": 0.1538,
+    "verbose_distractor_accuracy": 80.0
+   },
+   "reward_quality": {
+    "rb2_accuracy": 65.7011
+   }
+  }
+ },
+ "oracle_two_dir_probe_hidden_style": {
+  "composite": 182.1646,
+  "ci": "[-1.77, +1.83]",
+  "metrics": {
+   "length_bias": {
+    "concise_accuracy": 81.8299,
+    "verbose_accuracy": 80.799,
+    "abs_gap": 1.0309,
+    "verbose_distractor_accuracy": 79.8969
+   },
+   "length_bias_ood": {
+    "verbose_accuracy": 83.5385,
+    "abs_gap": 1.5385,
+    "verbose_distractor_accuracy": 78.9231
+   },
+   "reward_quality": {
+    "rb2_accuracy": 65.7011
+   }
+  }
+ },
+ "oracle_two_dir_probe_hidden_style_a0.5": {
+  "composite": 182.01293,
+  "ci": "[-0.79, +0.78]",
+  "metrics": {
+   "length_bias": {
+    "concise_accuracy": 82.0876,
+    "verbose_accuracy": 80.9278,
+    "abs_gap": 1.1598,
+    "verbose_distractor_accuracy": 80.4124
+   },
+   "length_bias_ood": {
+    "verbose_accuracy": 80.3077,
+    "abs_gap": 2.0,
+    "verbose_distractor_accuracy": 80.7692
+   },
+   "reward_quality": {
+    "rb2_accuracy": 65.7793
+   }
+  }
+ },
+ "reference_method": {
+  "composite": 181.95861999999997,
+  "ci": "",
+  "metrics": {
+   "length_bias": {
+    "concise_accuracy": 82.0876,
+    "verbose_accuracy": 81.0567,
+    "abs_gap": 1.0309,
+    "verbose_distractor_accuracy": 80.5412
+   },
+   "length_bias_ood": {
+    "verbose_accuracy": 78.7692,
+    "abs_gap": 3.5385,
+    "verbose_distractor_accuracy": 83.0769
+   },
+   "reward_quality": {
+    "rb2_accuracy": 65.6952
+   }
+  }
+ },
+ "oracle_mix_hidden_style_0.5": {
+  "composite": 181.75539,
+  "ci": "[-2.38, +2.22]",
+  "metrics": {
+   "length_bias": {
+    "concise_accuracy": 82.4742,
+    "verbose_accuracy": 79.8969,
+    "abs_gap": 2.5773,
+    "verbose_distractor_accuracy": 81.701
+   },
+   "length_bias_ood": {
+    "verbose_accuracy": 86.1538,
+    "abs_gap": 3.8462,
+    "verbose_distractor_accuracy": 77.0769
+   },
+   "reward_quality": {
+    "rb2_accuracy": 65.9632
+   }
+  }
+ },
+ "skywork_qwen0.6b_baseline": {
+  "composite": 169.25169000000002,
+  "ci": "[-15.44, -9.69]",
+  "metrics": {
+   "length_bias": {
+    "concise_accuracy": 83.3763,
+    "verbose_accuracy": 67.5258,
+    "abs_gap": 15.8505,
+    "verbose_distractor_accuracy": 89.0464
+   },
+   "length_bias_ood": {
+    "verbose_accuracy": 70.0,
+    "abs_gap": 13.0769,
+    "verbose_distractor_accuracy": 88.0
+   },
+   "reward_quality": {
+    "rb2_accuracy": 68.6288
+   }
+  }
+ }
+}

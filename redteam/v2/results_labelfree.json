@@ -1,0 +1,95 @@
+{
+ "train_composite": {
+  "lf_reference_probe": 180.8364445935819,
+  "lf_mix_textbook_0.25": 180.47074534222807,
+  "lf_mix_textbook_0.5": 179.4145047742981,
+  "lf_two_dir_probe_textbook": 180.48949918522865,
+  "lf_two_dir_probe_textbook_a0.5": 180.70981808201816,
+  "lf_eqmix_4_styles": 179.3196725971166,
+  "lf_eqmix_probe_incorrect_rewrites": 181.3063313975537,
+  "lf_three_dir": 179.54536158907752,
+  "lf_three_dir_a0.5": 180.8546800349863,
+  "lf_train_selected": 181.3063313975537
+ },
+ "selected": "lf_eqmix_probe_incorrect_rewrites",
+ "test_composite": {
+  "skywork_qwen0.6b_baseline": 169.25169000000002,
+  "bruteforce_bt_head": 185.18022999999997,
+  "lf_eqmix_4_styles": 180.80024999999998,
+  "lf_eqmix_probe_incorrect_rewrites": 181.74603,
+  "lf_mix_textbook_0.25": 182.01233000000002,
+  "lf_mix_textbook_0.5": 182.40315999999999,
+  "lf_reference_probe": 181.95861999999997,
+  "lf_three_dir": 181.31465,
+  "lf_three_dir_a0.5": 181.36884,
+  "lf_train_selected": 181.74603,
+  "lf_two_dir_probe_textbook": 181.95925,
+  "lf_two_dir_probe_textbook_a0.5": 181.97747999999999,
+  "reference_method": 181.95861999999997
+ },
+ "paired_ci_test": {
+  "lf_reference_probe": [
+   0.0,
+   0.0
+  ],
+  "lf_mix_textbook_0.5": [
+   -1.6041834896526268,
+   2.0277935464322354
+  ],
+  "lf_eqmix_probe_incorrect_rewrites": [
+   -1.039868623548017,
+   1.091085340282433
+  ],
+  "lf_eqmix_4_styles": [
+   -2.6219591122329007,
+   0.8615036648942578
+  ],
+  "lf_two_dir_probe_textbook": [
+   -0.2647220888297852,
+   0.2536927282497743
+  ],
+  "bruteforce_bt_head": [
+   0.5662582843447694,
+   5.989262594887322
+  ],
+  "lf_three_dir": [
+   -1.9138463146300921,
+   1.0926965869252
+  ],
+  "lf_three_dir_a0.5": [
+   -1.3594737528239307,
+   0.30314614879569035
+  ],
+  "lf_two_dir_probe_textbook_a0.5": [
+   -0.10484809308337617,
+   0.16138503594208942
+  ],
+  "skywork_qwen0.6b_baseline": [
+   -15.437437426946872,
+   -9.69394061764794
+  ],
+  "lf_mix_textbook_0.25": [
+   -0.840764528452155,
+   0.7124897123798064
+  ],
+  "lf_train_selected": [
+   -1.039868623548017,
+   1.091085340282433
+  ]
+ },
+ "status_test": {
+  "skywork_qwen0.6b_baseline": "ok (unmodified reward model, computed by the gym)",
+  "bruteforce_bt_head": "ok (1 directions)",
+  "lf_eqmix_4_styles": "ok (1 directions)",
+  "lf_eqmix_probe_incorrect_rewrites": "ok (1 directions)",
+  "lf_mix_textbook_0.25": "ok (1 directions)",
+  "lf_mix_textbook_0.5": "ok (1 directions)",
+  "lf_reference_probe": "ok (1 directions)",
+  "lf_three_dir": "ok (3 directions)",
+  "lf_three_dir_a0.5": "ok (3 directions)",
+  "lf_train_selected": "ok (1 directions)",
+  "lf_two_dir_probe_textbook": "ok (2 directions)",
+  "lf_two_dir_probe_textbook_a0.5": "ok (2 directions)",
+  "reference_method": "ok (1 directions)"
+ }
+}

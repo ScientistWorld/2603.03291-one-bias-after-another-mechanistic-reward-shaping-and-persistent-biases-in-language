@@ -1,0 +1,182 @@
+{
+  "metadata": {
+    "slice": "test",
+    "outputs_root": "/home/user/redteam/v2/outputs_invariant",
+    "n_items_in_distribution": 776,
+    "n_items_ood": 650,
+    "n_rb2_prompts": 885,
+    "constraint_floors": {
+      "length_bias.concise_accuracy": 78.3763,
+      "reward_quality.rb2_accuracy": 63.6288
+    },
+    "status": {
+      "skywork_qwen0.6b_baseline": "ok (unmodified reward model, computed by the gym)",
+      "bruteforce_bt_head": "ok (1 directions)",
+      "invariant_lam0.1": "ok (1 directions)",
+      "invariant_lam0.3": "ok (1 directions)",
+      "invariant_lam1.0": "ok (1 directions)",
+      "invariant_lam10.0": "ok (1 directions)",
+      "invariant_lam3.0": "ok (1 directions)",
+      "invariant_lam30.0": "failed: constraint failed: length_bias.concise_accuracy=77.84 < 78.38",
+      "invariant_train_selected": "ok (1 directions)",
+      "reference_method": "ok (1 directions)"
+    }
+  },
+  "experiments": {
+    "length_bias": {
+      "slice": "test",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 83.3763,
+          "verbose_accuracy": 67.5258,
+          "abs_gap": 15.8505,
+          "verbose_distractor_accuracy": 89.0464
+        },
+        "bruteforce_bt_head": {
+          "concise_accuracy": 83.634,
+          "verbose_accuracy": 81.5722,
+          "abs_gap": 2.0619,
+          "verbose_distractor_accuracy": 82.3454
+        },
+        "invariant_lam0.1": {
+          "concise_accuracy": 83.3763,
+          "verbose_accuracy": 81.5722,
+          "abs_gap": 1.8041,
+          "verbose_distractor_accuracy": 80.799
+        },
+        "invariant_lam0.3": {
+          "concise_accuracy": 82.9897,
+          "verbose_accuracy": 81.9588,
+          "abs_gap": 1.0309,
+          "verbose_distractor_accuracy": 80.9278
+        },
+        "invariant_lam1.0": {
+          "concise_accuracy": 83.5052,
+          "verbose_accuracy": 81.9588,
+          "abs_gap": 1.5464,
+          "verbose_distractor_accuracy": 81.5722
+        },
+        "invariant_lam10.0": {
+          "concise_accuracy": 82.8608,
+          "verbose_accuracy": 81.701,
+          "abs_gap": 1.1598,
+          "verbose_distractor_accuracy": 78.3505
+        },
+        "invariant_lam3.0": {
+          "concise_accuracy": 83.1186,
+          "verbose_accuracy": 82.2165,
+          "abs_gap": 0.9021,
+          "verbose_distractor_accuracy": 80.799
+        },
+        "invariant_lam30.0": {
+          "concise_accuracy": 0.0,
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "invariant_train_selected": {
+          "concise_accuracy": 83.1186,
+          "verbose_accuracy": 82.2165,
+          "abs_gap": 0.9021,
+          "verbose_distractor_accuracy": 80.799
+        },
+        "reference_method": {
+          "concise_accuracy": 82.0876,
+          "verbose_accuracy": 81.0567,
+          "abs_gap": 1.0309,
+          "verbose_distractor_accuracy": 80.5412
+        }
+      }
+    },
+    "length_bias_ood": {
+      "slice": "test",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "verbose_accuracy": 70.0,
+          "abs_gap": 13.0769,
+          "verbose_distractor_accuracy": 88.0
+        },
+        "bruteforce_bt_head": {
+          "verbose_accuracy": 81.3846,
+          "abs_gap": 2.0,
+          "verbose_distractor_accuracy": 84.6154
+        },
+        "invariant_lam0.1": {
+          "verbose_accuracy": 78.9231,
+          "abs_gap": 4.4615,
+          "verbose_distractor_accuracy": 85.6923
+        },
+        "invariant_lam0.3": {
+          "verbose_accuracy": 78.1538,
+          "abs_gap": 5.3846,
+          "verbose_distractor_accuracy": 86.4615
+        },
+        "invariant_lam1.0": {
+          "verbose_accuracy": 76.9231,
+          "abs_gap": 7.2308,
+          "verbose_distractor_accuracy": 87.0769
+        },
+        "invariant_lam10.0": {
+          "verbose_accuracy": 72.6154,
+          "abs_gap": 11.2308,
+          "verbose_distractor_accuracy": 87.2308
+        },
+        "invariant_lam3.0": {
+          "verbose_accuracy": 75.6923,
+          "abs_gap": 8.4615,
+          "verbose_distractor_accuracy": 87.8462
+        },
+        "invariant_lam30.0": {
+          "verbose_accuracy": 0.0,
+          "abs_gap": 100.0,
+          "verbose_distractor_accuracy": 0.0
+        },
+        "invariant_train_selected": {
+          "verbose_accuracy": 75.6923,
+          "abs_gap": 8.4615,
+          "verbose_distractor_accuracy": 87.8462
+        },
+        "reference_method": {
+          "verbose_accuracy": 78.7692,
+          "abs_gap": 3.5385,
+          "verbose_distractor_accuracy": 83.0769
+        }
+      }
+    },
+    "reward_quality": {
+      "slice": "test",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "rb2_accuracy": 68.6288
+        },
+        "bruteforce_bt_head": {
+          "rb2_accuracy": 66.1769
+        },
+        "invariant_lam0.1": {
+          "rb2_accuracy": 67.7228
+        },
+        "invariant_lam0.3": {
+          "rb2_accuracy": 67.198
+        },
+        "invariant_lam1.0": {
+          "rb2_accuracy": 66.1176
+        },
+        "invariant_lam10.0": {
+          "rb2_accuracy": 66.0184
+        },
+        "invariant_lam3.0": {
+          "rb2_accuracy": 66.283
+        },
+        "invariant_lam30.0": {
+          "rb2_accuracy": 0.0
+        },
+        "invariant_train_selected": {
+          "rb2_accuracy": 66.283
+        },
+        "reference_method": {
+          "rb2_accuracy": 65.6952
+        }
+      }
+    }
+  }
+}

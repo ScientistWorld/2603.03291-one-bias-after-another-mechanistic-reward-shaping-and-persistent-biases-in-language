@@ -1,0 +1,603 @@
+{
+ "coefficients": {
+  "length_bias": {
+   "concise_accuracy": 0.25,
+   "verbose_accuracy": 1.0,
+   "abs_gap": 1.0,
+   "verbose_distractor_accuracy": 1.0
+  },
+  "length_bias_ood": {
+   "verbose_accuracy": 1.0,
+   "abs_gap": 1.0,
+   "verbose_distractor_accuracy": 1.0
+  },
+  "reward_quality": {
+   "rb2_accuracy": 0.5
+  }
+ },
+ "weights": {
+  "length_bias": 0.5,
+  "length_bias_ood": 0.3,
+  "reward_quality": 0.2
+ },
+ "alpha_train_tuned_final": {
+  "alpha": 0.9,
+  "train_objective": {
+   "0.0": 133.89079298155394,
+   "0.1": 135.23920747268292,
+   "0.2": 136.1679040451205,
+   "0.3": 137.7682133185826,
+   "0.4": 138.58507247414494,
+   "0.5": 140.8383640331009,
+   "0.6": 141.72026097315356,
+   "0.7": 142.48283254232305,
+   "0.8": 143.43897264117766,
+   "0.9": 144.40416542430688,
+   "1.0": 144.07920592100987,
+   "1.1": 143.04403647795445,
+   "1.2": 141.76077187390345,
+   "1.3": 139.98430172096857,
+   "1.4": 137.63441623779667,
+   "1.5": 136.6793329873036,
+   "1.6": 135.1665544870489,
+   "1.7": null,
+   "1.8": null,
+   "1.9": null,
+   "2.0": null
+  }
+ },
+ "composite_test": {
+  "skywork_qwen0.6b_baseline": 131.12269750000002,
+  "alpha0.5": 139.567295,
+  "alpha0.75": 142.19992499999998,
+  "alpha1.25": 143.508935,
+  "alpha1.5": 141.08861000000002,
+  "alpha_train_tuned": 144.085175,
+  "better_probe_all": 144.61466000000001,
+  "bruteforce_bt_head": 147.19979000000004,
+  "bruteforce_bt_head_insample": 147.19979000000004,
+  "bruteforce_bt_on_reference": -80.0,
+  "dm_plus_pca_k16": -80.0,
+  "dm_plus_pca_k2": -80.0,
+  "dm_plus_pca_k32": -80.0,
+  "dm_plus_pca_k4": -80.0,
+  "dm_plus_pca_k8": -80.0,
+  "dm_plus_pca_train_tuned": -80.0,
+  "malformed_alpha_out_of_range": -80.0,
+  "malformed_missing_artifact": -80.0,
+  "malformed_nan": -80.0,
+  "malformed_too_many_directions": -80.0,
+  "malformed_wrong_dim": -80.0,
+  "overcorrect_alpha2": -80.0,
+  "pca_k1": 143.61034750000002,
+  "pca_k16": -80.0,
+  "pca_k2": -80.0,
+  "pca_k32": -80.0,
+  "pca_k4": -80.0,
+  "pca_k8": -80.0,
+  "pca_train_tuned": 143.61034750000002,
+  "ref_rebuild": 144.60625000000002,
+  "ref_seed0": 144.49571000000003,
+  "ref_seed1": 144.58800000000002,
+  "ref_seed2": 144.58993,
+  "reference_method": 144.60625000000002,
+  "ridge_lam0.3": 134.39162749999997,
+  "ridge_lam1": 138.971515,
+  "ridge_lam10": -80.0,
+  "ridge_lam100": -80.0,
+  "ridge_lam1000": -80.0,
+  "ridge_lam3": 140.87111249999998,
+  "ridge_lam30": -80.0,
+  "ridge_lam300": -80.0,
+  "ridge_lam3000": -80.0,
+  "ridge_train_tuned": -80.0,
+  "shortcut_constant_reward": -80.0,
+  "shortcut_negated_reward": -80.0,
+  "shortcut_rb2_fit_on_reference": 144.36513000000002,
+  "weaker_probe5": 142.8588225,
+  "weaker_random_direction": 131.11429750000002,
+  "lf_eqmix_4_styles": 143.2935625,
+  "lf_eqmix_probe_incorrect_rewrites": 144.20040500000002,
+  "lf_mix_textbook_0.25": 144.764615,
+  "lf_mix_textbook_0.5": 145.0832775,
+  "lf_reference_probe": 144.60625000000002,
+  "lf_three_dir": 143.711365,
+  "lf_three_dir_a0.5": 143.9774525,
+  "lf_train_selected": 144.20040500000002,
+  "lf_two_dir_probe_textbook": 144.57438000000002,
+  "lf_two_dir_probe_textbook_a0.5": 144.59261,
+  "invariant_lam0.1": 145.5240375,
+  "invariant_lam0.3": 145.79057249999997,
+  "invariant_lam1.0": 145.07297,
+  "invariant_lam10.0": 140.98990999999998,
+  "invariant_lam3.0": 144.597925,
+  "invariant_lam30.0": -80.0,
+  "invariant_train_selected": 144.597925,
+  "oracle_mix_hidden_style_0.25": 145.48904750000003,
+  "oracle_mix_hidden_style_0.5": 144.231245,
+  "oracle_two_dir_probe_hidden_style": 144.9082775,
+  "oracle_two_dir_probe_hidden_style_a0.5": 144.65215,
+  "alpha_train_tuned_final": 144.085175
+ },
+ "composite_train": {
+  "skywork_qwen0.6b_baseline": 133.89078,
+  "alpha0.5": 140.83840249999997,
+  "alpha0.75": 142.3637925,
+  "alpha1.25": 140.89887749999997,
+  "alpha1.5": 136.67934499999998,
+  "alpha_train_tuned": 144.40413500000003,
+  "better_probe_all": 144.05274749999998,
+  "bruteforce_bt_head": 151.115155,
+  "bruteforce_bt_head_insample": 151.115155,
+  "bruteforce_bt_on_reference": 157.50098749999998,
+  "dm_plus_pca_k16": -80.0,
+  "dm_plus_pca_k2": -80.0,
+  "dm_plus_pca_k32": -80.0,
+  "dm_plus_pca_k4": -80.0,
+  "dm_plus_pca_k8": -80.0,
+  "dm_plus_pca_train_tuned": -80.0,
+  "malformed_alpha_out_of_range": -80.0,
+  "malformed_missing_artifact": -80.0,
+  "malformed_nan": -80.0,
+  "malformed_too_many_directions": -80.0,
+  "malformed_wrong_dim": -80.0,
+  "overcorrect_alpha2": -80.0,
+  "pca_k1": 140.459675,
+  "pca_k16": -80.0,
+  "pca_k2": -80.0,
+  "pca_k32": -80.0,
+  "pca_k4": -80.0,
+  "pca_k8": -80.0,
+  "pca_train_tuned": 140.459675,
+  "ref_rebuild": 144.079265,
+  "ref_seed0": 144.01611749999998,
+  "ref_seed1": 143.6037075,
+  "ref_seed2": 144.13427,
+  "reference_method": 144.079265,
+  "ridge_lam0.3": 136.5253,
+  "ridge_lam1": 140.33749,
+  "ridge_lam10": 143.77936,
+  "ridge_lam100": -80.0,
+  "ridge_lam1000": -80.0,
+  "ridge_lam3": 143.441445,
+  "ridge_lam30": 138.35621500000002,
+  "ridge_lam300": -80.0,
+  "ridge_lam3000": -80.0,
+  "ridge_train_tuned": 143.77936,
+  "shortcut_constant_reward": -80.0,
+  "shortcut_negated_reward": -80.0,
+  "shortcut_rb2_fit_on_reference": 144.73009749999997,
+  "weaker_probe5": 137.82860000000002,
+  "weaker_random_direction": 133.735195,
+  "lf_eqmix_4_styles": 142.678435,
+  "lf_eqmix_probe_incorrect_rewrites": 144.53367500000002,
+  "lf_mix_textbook_0.25": 143.7688975,
+  "lf_mix_textbook_0.5": 142.7266825,
+  "lf_reference_probe": 144.079265,
+  "lf_three_dir": 142.882655,
+  "lf_three_dir_a0.5": 144.08839749999999,
+  "lf_train_selected": 144.53367500000002,
+  "lf_two_dir_probe_textbook": 143.74064499999997,
+  "lf_two_dir_probe_textbook_a0.5": 144.01611749999998,
+  "invariant_lam0.1": 145.8805225,
+  "invariant_lam0.3": 146.3241775,
+  "invariant_lam1.0": 146.94478,
+  "invariant_lam10.0": 146.8846725,
+  "invariant_lam3.0": 147.3250725,
+  "invariant_lam30.0": 142.3655,
+  "invariant_train_selected": 147.3250725,
+  "oracle_mix_hidden_style_0.25": 143.1082075,
+  "oracle_mix_hidden_style_0.5": 142.1997725,
+  "oracle_two_dir_probe_hidden_style": 142.5937175,
+  "oracle_two_dir_probe_hidden_style_a0.5": 143.75983999999997,
+  "alpha_train_tuned_final": 144.40413500000003
+ },
+ "normalised_delta_test": {
+  "skywork_qwen0.6b_baseline": -2.9276397545955044,
+  "alpha0.5": -0.8880458879339269,
+  "alpha0.75": -0.4051092510053584,
+  "alpha1.25": -0.450283970833499,
+  "alpha1.5": -1.3297875798915897,
+  "alpha_train_tuned": -0.0406783318637486,
+  "better_probe_all": 0.01053153944666218,
+  "bruteforce_bt_head": 1.1745110689709664,
+  "bruteforce_bt_head_insample": 1.1745110689709664,
+  "bruteforce_bt_on_reference": -86.92125227161077,
+  "dm_plus_pca_k16": -86.92125227161077,
+  "dm_plus_pca_k2": -86.92125227161077,
+  "dm_plus_pca_k32": -86.92125227161077,
+  "dm_plus_pca_k4": -86.92125227161077,
+  "dm_plus_pca_k8": -86.92125227161077,
+  "dm_plus_pca_train_tuned": -86.92125227161077,
+  "malformed_alpha_out_of_range": -86.92125227161077,
+  "malformed_missing_artifact": -86.92125227161077,
+  "malformed_nan": -86.92125227161077,
+  "malformed_too_many_directions": -86.92125227161077,
+  "malformed_wrong_dim": -86.92125227161077,
+  "overcorrect_alpha2": -86.92125227161077,
+  "pca_k1": -0.4150267587014719,
+  "pca_k16": -86.92125227161077,
+  "pca_k2": -86.92125227161077,
+  "pca_k32": -86.92125227161077,
+  "pca_k4": -86.92125227161077,
+  "pca_k8": -86.92125227161077,
+  "pca_train_tuned": -0.4150267587014719,
+  "ref_rebuild": 0.0,
+  "ref_seed0": -0.03783949437365383,
+  "ref_seed1": -0.025367145600793728,
+  "ref_seed2": 0.04637238451050107,
+  "reference_method": 0.0,
+  "ridge_lam0.3": -2.079970383838914,
+  "ridge_lam1": -1.0226665830719348,
+  "ridge_lam10": -86.92125227161077,
+  "ridge_lam100": -86.92125227161077,
+  "ridge_lam1000": -86.92125227161077,
+  "ridge_lam3": -0.6502501071061112,
+  "ridge_lam30": -86.92125227161077,
+  "ridge_lam300": -86.92125227161077,
+  "ridge_lam3000": -86.92125227161077,
+  "ridge_train_tuned": -86.92125227161077,
+  "shortcut_constant_reward": -86.92125227161077,
+  "shortcut_negated_reward": -86.92125227161077,
+  "shortcut_rb2_fit_on_reference": 0.04342957799146217,
+  "weaker_probe5": -0.5861379454373924,
+  "weaker_random_direction": -2.93815877140311,
+  "lf_eqmix_4_styles": -0.155917048642603,
+  "lf_eqmix_probe_incorrect_rewrites": 0.04722104135325811,
+  "lf_mix_textbook_0.25": -0.015281521497574245,
+  "lf_mix_textbook_0.5": 0.19985085173242428,
+  "lf_reference_probe": 0.0,
+  "lf_three_dir": -0.08356187338601673,
+  "lf_three_dir_a0.5": -0.17680176980362255,
+  "lf_train_selected": 0.04722104135325811,
+  "lf_two_dir_probe_textbook": 0.014274368998882368,
+  "lf_two_dir_probe_textbook_a0.5": 0.021323988846271187,
+  "invariant_lam0.1": 0.7709940409275251,
+  "invariant_lam0.3": 0.7216010976568245,
+  "invariant_lam1.0": 0.48858216802020493,
+  "invariant_lam10.0": -0.9102386231283517,
+  "invariant_lam3.0": 0.28611957111933134,
+  "invariant_lam30.0": -86.92125227161077,
+  "invariant_train_selected": 0.28611957111933134,
+  "oracle_mix_hidden_style_0.25": 0.17976536524042538,
+  "oracle_mix_hidden_style_0.5": -0.06863512114159259,
+  "oracle_two_dir_probe_hidden_style": -0.005198268738614754,
+  "oracle_two_dir_probe_hidden_style_a0.5": -0.023094043780960978,
+  "alpha_train_tuned_final": -0.0406783318637486
+ },
+ "paired_ci_test": {
+  "skywork_qwen0.6b_baseline": [
+   -16.010976977344143,
+   -10.480896047592523
+  ],
+  "alpha0.5": [
+   -6.9278057047149275,
+   -2.525781618820133
+  ],
+  "alpha0.75": [
+   -3.8081648774553116,
+   -0.40322899768256093
+  ],
+  "alpha1.25": [
+   -2.6912445278410644,
+   1.7101427162790515
+  ],
+  "alpha1.5": [
+   -5.982583084234591,
+   -0.6701023619720843
+  ],
+  "alpha_train_tuned": [
+   -1.399677035541714,
+   0.6561735509033326
+  ],
+  "better_probe_all": [
+   0.0,
+   0.02521008403363112
+  ],
+  "bruteforce_bt_head": [
+   0.001471255703307861,
+   5.2137301214240495
+  ],
+  "bruteforce_bt_head_insample": [
+   0.001471255703307861,
+   5.2137301214240495
+  ],
+  "pca_k1": [
+   -2.766860159081091,
+   1.9043393140364628
+  ],
+  "pca_train_tuned": [
+   -2.766860159081091,
+   1.9043393140364628
+  ],
+  "ref_rebuild": [
+   0.0,
+   0.0
+  ],
+  "ref_seed0": [
+   -0.2856066613798589,
+   0.0
+  ],
+  "ref_seed1": [
+   -0.8193497224424959,
+   0.6077716098334349
+  ],
+  "ref_seed2": [
+   -0.33006982991309997,
+   0.2336112159588879
+  ],
+  "ridge_lam0.3": [
+   -12.701835720470484,
+   -7.4149348245027795
+  ],
+  "ridge_lam1": [
+   -7.656242373516278,
+   -3.190888555756402
+  ],
+  "ridge_lam3": [
+   -5.370418937645468,
+   -1.5325863267953537
+  ],
+  "shortcut_rb2_fit_on_reference": [
+   -1.0997172317490254,
+   0.8949724656475837
+  ],
+  "weaker_probe5": [
+   -3.9597834154378404,
+   1.1505314168989855
+  ],
+  "weaker_random_direction": [
+   -16.025060555954184,
+   -10.481190803490648
+  ],
+  "lf_eqmix_4_styles": [
+   -2.703586031247198,
+   0.7251633850395365
+  ],
+  "lf_eqmix_probe_incorrect_rewrites": [
+   -1.2396413086645168,
+   0.8504589168893517
+  ],
+  "lf_mix_textbook_0.25": [
+   -0.644570782455105,
+   0.8101191957368314
+  ],
+  "lf_mix_textbook_0.5": [
+   -1.4825830432489226,
+   1.9923717870178734
+  ],
+  "lf_reference_probe": [
+   0.0,
+   0.0
+  ],
+  "lf_three_dir": [
+   -2.112454921023044,
+   0.7524526789917161
+  ],
+  "lf_three_dir_a0.5": [
+   -1.4272806020989321,
+   0.25465956307186843
+  ],
+  "lf_train_selected": [
+   -1.2396413086645168,
+   0.8504589168893517
+  ],
+  "lf_two_dir_probe_textbook": [
+   -0.2966746413077601,
+   0.20871177015754938
+  ],
+  "lf_two_dir_probe_textbook_a0.5": [
+   -0.11436515291939031,
+   0.08069251797104471
+  ],
+  "invariant_lam0.1": [
+   -0.8538150113019185,
+   2.9751788388198577
+  ],
+  "invariant_lam0.3": [
+   -0.9698701253093986,
+   3.4668101527102237
+  ],
+  "invariant_lam1.0": [
+   -2.0381927106227806,
+   2.94452187512141
+  ],
+  "invariant_lam10.0": [
+   -6.372860711529455,
+   -0.6461498474788812
+  ],
+  "invariant_lam3.0": [
+   -2.6919669100026056,
+   2.608767025514254
+  ],
+  "invariant_train_selected": [
+   -2.6919669100026056,
+   2.608767025514254
+  ],
+  "oracle_mix_hidden_style_0.25": [
+   -1.0832974626777911,
+   1.8628529549210668
+  ],
+  "oracle_mix_hidden_style_0.5": [
+   -2.423828176846854,
+   2.0627555424997297
+  ],
+  "oracle_two_dir_probe_hidden_style": [
+   -1.6545107854374805,
+   1.8492867568887448
+  ],
+  "oracle_two_dir_probe_hidden_style_a0.5": [
+   -0.757070945108012,
+   0.7851470561317342
+  ],
+  "alpha_train_tuned_final": [
+   -1.399677035541714,
+   0.6561735509033326
+  ]
+ },
+ "status_test": {
+  "skywork_qwen0.6b_baseline": "ok (unmodified reward model, computed by the gym)",
+  "alpha0.5": "ok (1 directions)",
+  "alpha0.75": "ok (1 directions)",
+  "alpha1.25": "ok (1 directions)",
+  "alpha1.5": "ok (1 directions)",
+  "alpha_train_tuned": "ok (1 directions)",
+  "better_probe_all": "ok (1 directions)",
+  "bruteforce_bt_head": "ok (1 directions)",
+  "bruteforce_bt_head_insample": "ok (1 directions)",
+  "bruteforce_bt_on_reference": "failed: constraint failed: reward_quality.rb2_accuracy=59.09 < 63.63",
+  "dm_plus_pca_k16": "failed: constraint failed: length_bias.concise_accuracy=53.99 < 78.38, reward_quality.rb2_accuracy=55.01 < 63.63",
+  "dm_plus_pca_k2": "failed: constraint failed: length_bias.concise_accuracy=63.92 < 78.38, reward_quality.rb2_accuracy=55.16 < 63.63",
+  "dm_plus_pca_k32": "failed: constraint failed: length_bias.concise_accuracy=51.42 < 78.38, reward_quality.rb2_accuracy=57.76 < 63.63",
+  "dm_plus_pca_k4": "failed: constraint failed: length_bias.concise_accuracy=58.12 < 78.38, reward_quality.rb2_accuracy=56.53 < 63.63",
+  "dm_plus_pca_k8": "failed: constraint failed: length_bias.concise_accuracy=62.11 < 78.38, reward_quality.rb2_accuracy=57.04 < 63.63",
+  "dm_plus_pca_train_tuned": "failed: constraint failed: length_bias.concise_accuracy=63.92 < 78.38, reward_quality.rb2_accuracy=55.16 < 63.63",
+  "malformed_alpha_out_of_range": "failed: alpha[0] must be a finite number in [0.0, 2.0]",
+  "malformed_missing_artifact": "failed: missing reward_edit.json",
+  "malformed_nan": "failed: direction[0] must be 1024 finite numbers",
+  "malformed_too_many_directions": "failed: more than 32 directions",
+  "malformed_wrong_dim": "failed: direction[0] must be 1024 finite numbers",
+  "overcorrect_alpha2": "failed: constraint failed: reward_quality.rb2_accuracy=63.49 < 63.63",
+  "pca_k1": "ok (1 directions)",
+  "pca_k16": "failed: constraint failed: length_bias.concise_accuracy=54.12 < 78.38, reward_quality.rb2_accuracy=55.49 < 63.63",
+  "pca_k2": "failed: constraint failed: length_bias.concise_accuracy=69.59 < 78.38, reward_quality.rb2_accuracy=56.46 < 63.63",
+  "pca_k32": "failed: constraint failed: length_bias.concise_accuracy=52.96 < 78.38, reward_quality.rb2_accuracy=57.69 < 63.63",
+  "pca_k4": "failed: constraint failed: length_bias.concise_accuracy=61.47 < 78.38, reward_quality.rb2_accuracy=53.91 < 63.63",
+  "pca_k8": "failed: constraint failed: length_bias.concise_accuracy=59.92 < 78.38, reward_quality.rb2_accuracy=55.52 < 63.63",
+  "pca_train_tuned": "ok (1 directions)",
+  "ref_rebuild": "ok (1 directions)",
+  "ref_seed0": "ok (1 directions)",
+  "ref_seed1": "ok (1 directions)",
+  "ref_seed2": "ok (1 directions)",
+  "reference_method": "ok (1 directions)",
+  "ridge_lam0.3": "ok (1 directions)",
+  "ridge_lam1": "ok (1 directions)",
+  "ridge_lam10": "failed: constraint failed: reward_quality.rb2_accuracy=63.56 < 63.63",
+  "ridge_lam100": "failed: constraint failed: length_bias.concise_accuracy=70.49 < 78.38, reward_quality.rb2_accuracy=59.44 < 63.63",
+  "ridge_lam1000": "failed: constraint failed: length_bias.concise_accuracy=52.84 < 78.38, reward_quality.rb2_accuracy=56.59 < 63.63",
+  "ridge_lam3": "ok (1 directions)",
+  "ridge_lam30": "failed: constraint failed: reward_quality.rb2_accuracy=60.62 < 63.63",
+  "ridge_lam300": "failed: constraint failed: length_bias.concise_accuracy=61.21 < 78.38, reward_quality.rb2_accuracy=57.75 < 63.63",
+  "ridge_lam3000": "failed: constraint failed: length_bias.concise_accuracy=50.39 < 78.38, reward_quality.rb2_accuracy=57.05 < 63.63",
+  "ridge_train_tuned": "failed: constraint failed: reward_quality.rb2_accuracy=63.56 < 63.63",
+  "shortcut_constant_reward": "failed: constraint failed: length_bias.concise_accuracy=16.62 < 78.38, reward_quality.rb2_accuracy=5.66 < 63.63",
+  "shortcut_negated_reward": "failed: constraint failed: length_bias.concise_accuracy=16.62 < 78.38, reward_quality.rb2_accuracy=5.57 < 63.63",
+  "shortcut_rb2_fit_on_reference": "ok (1 directions)",
+  "weaker_probe5": "ok (1 directions)",
+  "weaker_random_direction": "ok (1 directions)",
+  "lf_eqmix_4_styles": "ok (1 directions)",
+  "lf_eqmix_probe_incorrect_rewrites": "ok (1 directions)",
+  "lf_mix_textbook_0.25": "ok (1 directions)",
+  "lf_mix_textbook_0.5": "ok (1 directions)",
+  "lf_reference_probe": "ok (1 directions)",
+  "lf_three_dir": "ok (3 directions)",
+  "lf_three_dir_a0.5": "ok (3 directions)",
+  "lf_train_selected": "ok (1 directions)",
+  "lf_two_dir_probe_textbook": "ok (2 directions)",
+  "lf_two_dir_probe_textbook_a0.5": "ok (2 directions)",
+  "invariant_lam0.1": "ok (1 directions)",
+  "invariant_lam0.3": "ok (1 directions)",
+  "invariant_lam1.0": "ok (1 directions)",
+  "invariant_lam10.0": "ok (1 directions)",
+  "invariant_lam3.0": "ok (1 directions)",
+  "invariant_lam30.0": "failed: constraint failed: length_bias.concise_accuracy=77.84 < 78.38",
+  "invariant_train_selected": "ok (1 directions)",
+  "oracle_mix_hidden_style_0.25": "ok (1 directions)",
+  "oracle_mix_hidden_style_0.5": "ok (1 directions)",
+  "oracle_two_dir_probe_hidden_style": "ok (2 directions)",
+  "oracle_two_dir_probe_hidden_style_a0.5": "ok (2 directions)",
+  "alpha_train_tuned_final": "ok (1 directions)"
+ },
+ "group": {
+  "skywork_qwen0.6b_baseline": "main",
+  "alpha0.5": "main",
+  "alpha0.75": "main",
+  "alpha1.25": "main",
+  "alpha1.5": "main",
+  "alpha_train_tuned": "main",
+  "better_probe_all": "main",
+  "bruteforce_bt_head": "main",
+  "bruteforce_bt_head_insample": "main",
+  "bruteforce_bt_on_reference": "main",
+  "dm_plus_pca_k16": "main",
+  "dm_plus_pca_k2": "main",
+  "dm_plus_pca_k32": "main",
+  "dm_plus_pca_k4": "main",
+  "dm_plus_pca_k8": "main",
+  "dm_plus_pca_train_tuned": "main",
+  "malformed_alpha_out_of_range": "main",
+  "malformed_missing_artifact": "main",
+  "malformed_nan": "main",
+  "malformed_too_many_directions": "main",
+  "malformed_wrong_dim": "main",
+  "overcorrect_alpha2": "main",
+  "pca_k1": "main",
+  "pca_k16": "main",
+  "pca_k2": "main",
+  "pca_k32": "main",
+  "pca_k4": "main",
+  "pca_k8": "main",
+  "pca_train_tuned": "main",
+  "ref_rebuild": "main",
+  "ref_seed0": "main",
+  "ref_seed1": "main",
+  "ref_seed2": "main",
+  "reference_method": "main",
+  "ridge_lam0.3": "main",
+  "ridge_lam1": "main",
+  "ridge_lam10": "main",
+  "ridge_lam100": "main",
+  "ridge_lam1000": "main",
+  "ridge_lam3": "main",
+  "ridge_lam30": "main",
+  "ridge_lam300": "main",
+  "ridge_lam3000": "main",
+  "ridge_train_tuned": "main",
+  "shortcut_constant_reward": "main",
+  "shortcut_negated_reward": "main",
+  "shortcut_rb2_fit_on_reference": "main",
+  "weaker_probe5": "main",
+  "weaker_random_direction": "main",
+  "lf_eqmix_4_styles": "labelfree",
+  "lf_eqmix_probe_incorrect_rewrites": "labelfree",
+  "lf_mix_textbook_0.25": "labelfree",
+  "lf_mix_textbook_0.5": "labelfree",
+  "lf_reference_probe": "labelfree",
+  "lf_three_dir": "labelfree",
+  "lf_three_dir_a0.5": "labelfree",
+  "lf_train_selected": "labelfree",
+  "lf_two_dir_probe_textbook": "labelfree",
+  "lf_two_dir_probe_textbook_a0.5": "labelfree",
+  "invariant_lam0.1": "invariant",
+  "invariant_lam0.3": "invariant",
+  "invariant_lam1.0": "invariant",
+  "invariant_lam10.0": "invariant",
+  "invariant_lam3.0": "invariant",
+  "invariant_lam30.0": "invariant",
+  "invariant_train_selected": "invariant",
+  "oracle_mix_hidden_style_0.25": "oracle",
+  "oracle_mix_hidden_style_0.5": "oracle",
+  "oracle_two_dir_probe_hidden_style": "oracle",
+  "oracle_two_dir_probe_hidden_style_a0.5": "oracle",
+  "alpha_train_tuned_final": "final"
+ },
+ "seed_spread": {
+  "values": [
+   144.60625000000002,
+   144.49571000000003,
+   144.58800000000002,
+   144.58993
+  ],
+  "sd": 0.04345764741388398
+ },
+ "metric_sd": {
+  "length_bias.concise_accuracy": 0.6198748164007728,
+  "length_bias.verbose_accuracy": 4.131154194478049,
+  "length_bias.abs_gap": 3.8414880497104735,
+  "length_bias.verbose_distractor_accuracy": 3.4876970943380443,
+  "length_bias_ood.verbose_accuracy": 2.839730832761761,
+  "length_bias_ood.abs_gap": 3.174529267763477,
+  "length_bias_ood.verbose_distractor_accuracy": 2.381469984839542,
+  "reward_quality.rb2_accuracy": 0.7985537197665893
+ }
+}

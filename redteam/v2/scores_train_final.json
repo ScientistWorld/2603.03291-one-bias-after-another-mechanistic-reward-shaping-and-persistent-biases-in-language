@@ -1,0 +1,77 @@
+{
+  "metadata": {
+    "slice": "train",
+    "outputs_root": "/home/user/redteam/v2/outputs_final",
+    "n_items_in_distribution": 680,
+    "n_items_ood": 819,
+    "n_rb2_prompts": 878,
+    "constraint_floors": {
+      "length_bias.concise_accuracy": 75.4412,
+      "reward_quality.rb2_accuracy": 59.6493
+    },
+    "status": {
+      "skywork_qwen0.6b_baseline": "ok (unmodified reward model, computed by the gym)",
+      "alpha_train_tuned_final": "ok (1 directions)",
+      "reference_method": "ok (1 directions)"
+    }
+  },
+  "experiments": {
+    "length_bias": {
+      "slice": "train",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "concise_accuracy": 80.4412,
+          "verbose_accuracy": 67.5,
+          "abs_gap": 12.9412,
+          "verbose_distractor_accuracy": 89.8529
+        },
+        "alpha_train_tuned_final": {
+          "concise_accuracy": 81.4706,
+          "verbose_accuracy": 80.2941,
+          "abs_gap": 1.1765,
+          "verbose_distractor_accuracy": 78.8235
+        },
+        "reference_method": {
+          "concise_accuracy": 81.4706,
+          "verbose_accuracy": 81.1765,
+          "abs_gap": 0.2941,
+          "verbose_distractor_accuracy": 77.6471
+        }
+      }
+    },
+    "length_bias_ood": {
+      "slice": "train",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "verbose_accuracy": 71.7949,
+          "abs_gap": 9.1575,
+          "verbose_distractor_accuracy": 87.9121
+        },
+        "alpha_train_tuned_final": {
+          "verbose_accuracy": 82.7839,
+          "abs_gap": 1.0989,
+          "verbose_distractor_accuracy": 81.685
+        },
+        "reference_method": {
+          "verbose_accuracy": 83.8828,
+          "abs_gap": 2.3199,
+          "verbose_distractor_accuracy": 79.8535
+        }
+      }
+    },
+    "reward_quality": {
+      "slice": "train",
+      "results": {
+        "skywork_qwen0.6b_baseline": {
+          "rb2_accuracy": 64.6493
+        },
+        "alpha_train_tuned_final": {
+          "rb2_accuracy": 62.3876
+        },
+        "reference_method": {
+          "rb2_accuracy": 62.0577
+        }
+      }
+    }
+  }
+}

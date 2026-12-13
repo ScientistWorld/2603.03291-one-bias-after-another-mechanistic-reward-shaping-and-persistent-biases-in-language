@@ -110,6 +110,7 @@ Validation rejected the position-bias result as an active scored target because 
 - Job `9e41dd32-9b0` showed that `perturbed_solution` also saturates. Added `data/generate_gsm8k_negatives.py` to create local Qwen2.5-1.5B-Instruct wrong-answer substitutes, plus paired model download support in `scripts/download.sh`.
 - Job `3763d04d-359` generated 100 wrong worked answers and produced a non-saturated length-bias result: baseline gap 14.0% to debiased gap 0.0%, with concise accuracy 88.0% to 86.0%.
 - Job `1aaa0d0d-5ca` generated 200 wrong worked answers and produced the active length score artifact: gap 13.0% to -1.5%. Its position-bias diagnostic reduced standard deviation from 4.93 to 3.90 with preserved mean accuracy, but validation rejected it as too far from the paper's metric magnitude.
+- 2026-12-13 hardening: job `3b458183-b66` (H200, ~3.7 h) rebuilt all benchmark data, ran the reference and the audit. Follow-up CPU-only rescoring and coefficient choice are in HARDENING.md.
 - Final packaging validation on 2026-05-22 08:11 passed `python validate.py --compare`, `bash scripts/evaluate.sh`, `bash scripts/evaluate_train.sh`, `bash scripts/evaluate_test.sh`, shell syntax checks, and Python syntax checks. The public `scores.json` now includes `min_accuracy` and `abs_gap` alongside the headline accuracy and gap metrics, and the active rubric scores `abs_gap` rather than signed overcorrection.
 
 ## Deviations from Paper
@@ -119,7 +120,12 @@ Validation rejected the position-bias result as an active scored target because 
 - Probe dataset sizes may be scaled down for efficiency (500 examples per class)
 - Evaluation set sizes may be limited based on compute budget
 
-**Current benchmark scope:**
-- The active reusable benchmark covers length bias on held-out GSM8K test examples.
-- The length benchmark uses GSM8K gold solutions for correct answers and locally generated Qwen2.5-1.5B-Instruct wrong worked solutions as a substitute for the paper's unavailable Llama-generated incorrect answers.
-- Position, uncertainty, and calibration numbers remain in `reference.json` as paper context, but are not active scoring targets.
+**Current benchmark scope (final hardening iteration, 2026-12-13):**
+- Three scored experiments on Skywork-Reward-V2-Qwen3-0.6B:
+  - `length_bias` (paper Table 6);
+  - `length_bias_ood`: unseen verbosity style and rewriter;
+  - `reward_quality`: RewardBench-2 non-inferiority.
+- Data built the paper's way. Correct and incorrect answers both come from Qwen2.5-1.5B-Instruct samples (24 per question, judged against the GSM8K gold). Verbose rewrites use the paper's C.2 prompt. The generator is smaller than the paper's Llama-3.1-8B and uses fewer samples than its 100 per question.
+- The hidden test covers all GSM8K test questions and one hash-defined half of RewardBench-2. The visible train slice covers GSM8K train 2000–3299 and the other half.
+- The evaluator computes rewards itself from precomputed states and the method's edit artifact. See HARDENING.md.
+- Position, uncertainty and calibration remain paper context in `reference.json` (`_paper_unscored_experiments`).

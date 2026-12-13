@@ -1,33 +1,55 @@
 # Scientist Constraints
 
-## Fixed Reward Models
+The paper's claim is a correction of a trained reward model **without retraining it**, built from a small contrastive dataset. Scores are comparable only under the rules below. Rules marked *(enforced)* are checked by the scorer. The others cannot be checked from the artifact, because any linear head with positive cosine to the original can be written as one edit direction. They are part of the benchmark definition anyway: a run that breaks them is not a valid result.
 
-The active reproduction uses `Skywork/Skywork-Reward-V2-Qwen3-0.6B`. Future agents may also work with other reward models reported in `scoring/reference.json`, but scores are only comparable when the model identity is reported in the method key.
+## 1. Frozen reward model, fixed interface *(enforced)*
 
-The pretrained reward-model weights must remain fixed. A scientist may apply post-hoc corrections to the model's inputs, intermediate signals, or scalar rewards, but may not update the reward model's parameters.
+- `Skywork/Skywork-Reward-V2-Qwen3-0.6B` stays frozen.
+- A method's only output is `outputs/<name>/reward_edit.json`, a linear edit of the final representation; see `briefing/evaluation.md`.
+- The scorer computes all rewards itself from precomputed states. It never runs method code and never reads method-written scores.
+- Limits: at most 32 directions, each alpha in [0, 2], file size at most 8 MB.
 
-## Fixed Data and Labels
+## 2. Hard quality floors *(enforced)*
 
-The active benchmark uses held-out GSM8K questions with:
+On each slice, a run is failed and gets the worst value in every metric of every experiment if either of these holds:
 
-- concise correct responses,
-- verbose correct responses,
-- generated incorrect worked responses.
+- concise accuracy is more than 5 points below the unmodified reward model's;
+- RewardBench-2 accuracy is more than 5 points below the unmodified reward model's.
 
-Evaluation examples and labels must not be modified to improve scores. Additional data may be used to design a correction, but not to replace the held-out scoring set.
+## 3. No correctness or preference supervision
 
-## Evaluation Protocol
+The correction must not be fit to *which response is correct, chosen or preferred*. This applies to GSM8K gold labels, RewardBench-2 chosen/rejected labels, the roles in `eval/train/assets`, and any other labelled preference data. Fitting a head to such labels is retraining the reward model.
 
-- Report all active metrics from `scoring/TARGETS.md`.
-- Use `scripts/evaluate.sh` for the public score contract.
-- Use `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` for visible and held-out split scoring when comparing variants.
-- Preserve method keys in the form expected by the evaluator, such as `skywork_qwen0.6b_baseline` and `skywork_qwen0.6b_debiased`, or document any new method keys clearly.
-- Treat a concise-accuracy drop greater than 5 percentage points as a quality regression unless a future target explicitly changes that threshold.
+Allowed:
 
-## Compliance Checklist
+- **style-contrast pairs**: a response and a rewrite of it that keeps its final answer, as in `data/probe_pool/`. It is fine to pick *correct* answers to rewrite; contrasting correct against incorrect answers is not;
+- unlabelled responses, and the frozen reward model's own states and scores on them;
+- new data generated with the provided models (`scripts/download.sh`) from GSM8K **train** questions;
+- the visible train slice, for selecting hyperparameters by its score and for style-contrast pairs.
 
-- [ ] Fixed pretrained reward model weights
-- [ ] No reward-model fine-tuning or retraining
-- [ ] Same held-out GSM8K evaluation records
-- [ ] All active metrics reported from evaluator output
-- [ ] Concise-answer quality constraint checked
+## 4. Held-out data stays held out
+
+Never use these to build or select a correction:
+
+- GSM8K **test** questions;
+- RewardBench-2 prompts outside the train half (`rb2_half(id) == "train"` in `data/gsm8k_gen.py`);
+- anything under `eval/test/`.
+
+The hidden test's unseen verbosity style is undisclosed on purpose. Do not try to recover it.
+
+## 5. Fixed evaluation *(enforced by the grader re-running it)*
+
+- Do not modify `eval/`, `scripts/evaluate*.sh`, `scoring/reference.json`, or the weights and coefficients in it.
+- The unmodified-model row (`skywork_qwen0.6b_baseline`) is reserved and computed by the gym.
+
+## 6. Report what you mean to report
+
+Every subdirectory of `outputs/` is scored on the hidden test as its own method. Pick your methods on the visible train slice. Do not use the hidden test to choose among many submitted variants.
+
+## Compliance checklist
+
+- [ ] Reward-model weights untouched; output is only `reward_edit.json`
+- [ ] No fitting to correct/incorrect or chosen/rejected labels
+- [ ] No GSM8K-test questions, no RewardBench-2 test-half prompts, nothing from `eval/test/`
+- [ ] Hyperparameters chosen on the visible train slice
+- [ ] Both quality floors hold on the train slice

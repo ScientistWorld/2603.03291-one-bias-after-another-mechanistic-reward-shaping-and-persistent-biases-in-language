@@ -225,6 +225,7 @@ core.[0-9]*
 **/.work/
 redteam/v2/cache/
 redteam/v2/outputs/
-redteam/v2/dumps_test/
+redteam/v2/outputs_*/
+redteam/v2/dumps_*/
 redteam/v2/.empty_outputs/
 redteam/v2/.scores_test.keep
