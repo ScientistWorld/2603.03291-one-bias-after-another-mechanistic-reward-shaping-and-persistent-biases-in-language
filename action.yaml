@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Red-team audit: cache Skywork-0.6B last-token states (~7k forwards), then run every redteam/<name>/run.sh (variants, seeds, brute force, shortcuts) through the hidden test"
+notes: "Red-team audit done (REDTEAM.md). Hidden test trusts method-written rewards/flags/records (forged +33.6); label-free source confound (<<calc>> annotations, +29.2 on unmodified RM); template offset/overcorrection rewarded (+6.0); better probe variants indistinguishable (seed spread 0); honest run without scoring/scores.json gets no score; container setup.sh fails on fresh build (pyarrow 25)."
